@@ -7150,7 +7150,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b442'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b443'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -9412,7 +9412,7 @@ const AR_DEF={on:true, nameTpl:true, /* t603: 투표로 확정된 닉네임만 �
   map:{x:0,y:0,w:.2,h:.08},       // 왼쪽 위 미니맵 제목 '지역 맵이름 <난이도>' (b285: 미니맵 펼친 배치는 제목이 두 줄로 아래에 있음)
   name:{x:0,y:.957,w:.2,h:.026},  // 왼쪽 아래 상태바 'Lv.285 캐릭터' (이름표는 파티원도 있어서 안 씀)
   iconPx:0,       // 바닥 아이콘 템플릿 크기(px) 0 = 자동 (b287: 1080 높이에서 71px ±6% — 실제 화면 13장으로 맞춤)
-  groundThr:.75,  // b287: 바닥 아이콘 기준 (정답 .79~.94 / 엉뚱한 곳 ≤ .66)
+  detailKeys:['eye','sos'], /* b443 (t705u·t714u 진힐라 고근 오기록): b405 안대와 같은 세부 윤곽 검사(인접 화소 변화량 ≥ 실제 아이콘의 55%) 대상 아이템. 고근은 진힐라 보상 맵 연두색 빛(번진 빛 = 윤곽 0.02~0.43)에 .75로 맞음, 진짜 고근(회전·밝기·빛 위 합성 60장) 0.69~1.31 */ groundThr:.75,  // b287: 바닥 아이콘 기준 (정답 .79~.94 / 엉뚱한 곳 ≤ .66)
   groundSad:45,   // b287: 색 차이(평균 절대값) 상한 — 실제 화면 13장: 정답 24~39 / 닮은 바닥·이펙트 47~146 (가려진 경우 ×1.4)
   air:true,       // b287: 공중(회전·눌림) 아이템도 — b289: 보상 상자 깨진 직후 위로 튀어 오른 아이템(바닥 떨어지기 전 ~1초)은 '공중 감시'가 따로 맡음
   airFps:6,       // (b292: 평소 값 — 보상 맵이거나 상자 깬 직후엔 airBurstFps)
@@ -9719,7 +9719,7 @@ function arMatchCore(J,TS){ const img=J.img, pxs=J.pxs||[J.px], angs=J.angles||[
       if(!best) continue; let score=best.s, occ=false;
       if(J.tiles&&score<J.thr&&score>=J.thr-.15){ const hw=v.Tf.w/2, hh=v.Tf.h/2, q4=[[0,0],[1,0],[0,1],[1,1]].map(([a,b],qi)=>[arScoreP(Ff,arPrepIdx(v.Tf,(x,y)=>(x>=hw)===!!a&&(y>=hh)===!!b),best.x,best.y),qi]).sort((a,b)=>b[0]-a[0]), q=q4.map(z=>z[0]);
         const o=(q[0]+q[1]+q[2])/3*.97; if(o>score&&q[2]>=J.thr){ score=o; occ=q4.slice(0,3).map(z=>z[1]); } } // 다른 아이템·캐릭터에 일부 가려져도 4등분 중 3칸이 맞으면 (b287: 영상에서 하늘·기둥 오인식 → 3칸 모두 기준 이상, 색 차이 완화 없음)
-      if(k==='eye'&&!arEyeDetail(Ff,v.Tf,best.x,best.y)) score=Math.min(score,J.thr-.01);
+      if((J.detK||['eye']).includes(k)&&!arEyeDetail(Ff,v.Tf,best.x,best.y)) score=Math.min(score,J.thr-.01); /* b443: b405 안대 세부 윤곽 검사를 아이템 표(cfg.detailKeys)로 — 고근 추가 */
       let shp=null; if(J.shapeTol!=null&&J.shapeTol>=0){ shp=occ?occ.reduce((t,qi)=>t+arShapeP(Ff,v.Tf,best.x,best.y,qi),0)/3*.97:arShapeP(Ff,v.Tf,best.x,best.y); if(score>shp+J.shapeTol) score=shp+J.shapeTol; } occ=!!occ; /* b436: 모양 점수 상한 (가림 판정이면 같은 3칸으로) */
       const sad=J.sad?arSad(Ff,v.Tf,best.x,best.y):0; if(J.sad&&sad>J.sad) score=Math.min(score,J.thr-.01);
       ref.push({k,score,x:best.x,y:best.y,w:v.Tf.w,h:v.Tf.h,ang:v.ang,sq:v.sq,px:v.px,occ,sad:+sad.toFixed(1),...(shp!=null?{shp:+shp.toFixed(3)}:{})}); }
@@ -9763,7 +9763,7 @@ async function arGrab(src,r){ const sw=src.videoWidth||src.width, sh=src.videoHe
   const cv=arCrop(src,sw,sh,r,1); return {img:cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height),ox:x,oy:y,w:cv.width,h:cv.height}; }
 async function arMatchRun(G,keys,pxs,opt){ const rec=arRecordable(), groups=AR_VAR.filter(g=>g.some(k=>keys.includes(k))).map(g=>g.filter(k=>ITEM_ICONS[k]&&(rec.has(k)||keys.includes(k)))), tk=[...new Set([...keys,...groups.flat()])];
   const dr=!!(opt&&opt.drop), TS={}; for(const px of pxs) TS[px]=await arTemplates(tk,px,dr); const sig=pxs.join(',')+'|'+tk.join(',')+(dr?'|d':'');
-  const J=Object.assign({keys,pxs,groups,thr:ARX.cfg.thr,margin:ARX.cfg.margin,ds:ARX.cfg.ds,shapeTol:ARX.cfg.shapeTol},opt), S=opt&&opt.lane==='air'&&ARX.cfg.airWorker!==false&&ARX.cfg.worker!==false&&ARX.wk!==null?(arWorker(opt.lane2||'air'),ARX.wl[opt.lane2||'air']):ARX, w=S===ARX?arWorker():S.wk, /* t619: 공중은 전용 워커 — 바닥 검사(0.23초) 뒤에 줄 서지 않게 */ t0=performance.now();
+  const J=Object.assign({keys,pxs,groups,thr:ARX.cfg.thr,margin:ARX.cfg.margin,ds:ARX.cfg.ds,shapeTol:ARX.cfg.shapeTol,detK:ARX.cfg.detailKeys||AR_DEF.detailKeys},opt), S=opt&&opt.lane==='air'&&ARX.cfg.airWorker!==false&&ARX.cfg.worker!==false&&ARX.wk!==null?(arWorker(opt.lane2||'air'),ARX.wl[opt.lane2||'air']):ARX, w=S===ARX?arWorker():S.wk, /* t619: 공중은 전용 워커 — 바닥 검사(0.23초) 뒤에 줄 서지 않게 */ t0=performance.now();
   if(w&&(G.bmp||G.img)){ J.id=++S.wkId; J.sig=sig; if(!S.wkSig.has(sig)){ J.T=TS; S.wkSig.add(sig); } if(G.bmp) J.bmp=G.bmp; else J.img=G.img;
     const r=await new Promise(res=>{ S.wkP[J.id]=res; try{ w.postMessage(J,G.bmp?[G.bmp]:[]); }catch(e){ delete S.wkP[J.id]; res({err:String(e)}); return; } setTimeout(()=>{ if(S.wkP[J.id]){ delete S.wkP[J.id]; res({err:'timeout'}); } },8000); }); if(!r.err) return r; S.wkSig.delete(sig);
     ARX.wkFail=(ARX.wkFail||0)+1; if(ARX.wkFail>=2||r.err==='worker'){ try{ w.terminate(); }catch(e){} S.wk=null; ARX.wkOff=r.err; } if(G.bmp) return {hits:[],scores:[],ms:0}; } // b288: Worker 실패 → 메인 스레드(b286 방식)로
@@ -9843,14 +9843,10 @@ function arNeed(){ const c=ARX.cfg.confirm||1; if(c>=2) return c; const M=ARX.ma
 /* 추적: 같은 아이템이 비슷한 자리(바닥 80px·공중 250px, 1080p 기준)에 2.5초 안에 다시 보이면 같은 것 → confirm 번 보이면 1번 기록 */
 function arTrack(hits,sh,now){ now=now||Date.now(); const k1=sh/1080; ARX.tracks=(ARX.tracks||[]).filter(t=>now-t.t<5000); const rec=[];
   for(const h of hits){ const R=(h.air?250:80)*k1; let t=ARX.tracks.find(t=>t.k===h.k&&now-t.t<2500&&Math.hypot(t.x-h.x,t.y-h.y)<R);
-    if(!t){ t={k:h.k,x:h.x,y:h.y,t:now,n:0,done:false,air:!!h.air}; ARX.tracks.push(t); } t.x=h.x; t.y=h.y; t.t=now; if(h.soft){ (t.sp=t.sp||[]).push([h.x,h.y,now]); } else { t.n++; (t.op=t.op||[]).push([h.x,h.y,now]); } t.s=Math.max(t.s||0,h.score);
-    /* b429: 약한 맞춤(색 차이 40~46)은 한 장짜리 이펙트·제자리 배경을 막으려고 다른 시각 2번 이상 + 움직임일 때만 기록했음.
-       b441 (t705u 진힐라 '고근' 오기록): 진힐라 맵의 연두색 빛(석상·바닥 이펙트)이 고근과 .72~.77·색 차이 43~50 으로 맞고, 빛이 출렁이며 자리가 바뀌어 약한 맞춤 2번 + 움직임 = 기록이 됨.
-       → 공중(회전 검사) 기록은 모든 보스·아이템 공통으로 ① 기준 넘은 '확실한 맞춤'(airThr·airSad) arNeed()번 이상 + ② 다른 시각 2번 이상 + 그 사이 움직임(1080 기준 airMovePx, 기본 20px)
-       약한 맞춤은 ②의 움직임 근거로만 쓰고 혼자서는 기록 못 함. 실제 공중 아이템(세트 6건)은 확실한 맞춤 2~4번·이동 58~427px 이라 그대로. 바닥(제자리가 정상)은 그대로. cfg.airMove=false 면 예전 규칙. */
-    const mv=(L,px)=>L&&L.length>=2&&new Set(L.map(p=>p[2])).size>=2&&L.some(p=>L.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=px*k1));
-    const okN=!t.air?t.n>=arNeed():ARX.cfg.airMove===false?(t.n>=arNeed()||mv(t.sp,8)):(t.n>=arNeed()&&mv((t.op||[]).concat(t.sp||[]),ARX.cfg.airMovePx??20));
-    if(!t.done&&okN){ t.done=true; rec.push(t); if(ARX.cfg.on) arPick(Object.assign({},h,{score:t.s}),h.air?'공중':'바닥'); } }
+    if(!t){ t={k:h.k,x:h.x,y:h.y,t:now,n:0,done:false,air:!!h.air}; ARX.tracks.push(t); } t.x=h.x; t.y=h.y; t.t=now; if(h.soft){ (t.sp=t.sp||[]).push([h.x,h.y,now]); } else t.n++; t.s=Math.max(t.s||0,h.score);
+    /* b429: 약한 맞춤(색 차이 40~46)은 다른 시각 2번 이상 + 그 사이 움직임(1080 기준 8px 이상)일 때만 = 날아가는 진짜 아이템. 한 장짜리 이펙트·제자리 배경은 안 됨 */
+    const sv=t.sp&&t.sp.length>=2&&new Set(t.sp.map(p=>p[2])).size>=2&&t.sp.some(p=>t.sp.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=8*k1));
+    if(!t.done&&(t.n>=arNeed()||sv)){ t.done=true; rec.push(t); if(ARX.cfg.on) arPick(Object.assign({},h,{score:t.s}),h.air?'공중':'바닥'); } }
   return rec; }
 /* OCR (연결할 때만 ./ocr/ 에서 불러옴, 다른 곳으로 보내지 않음) */
 /* b296: 이름·미니맵 감시 전용 두 번째 워커 — 로그 OCR(초당 6번) 뒤에 줄 서지 않게 */
