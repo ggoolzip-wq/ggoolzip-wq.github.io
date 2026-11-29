@@ -4206,7 +4206,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b445'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b446'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4862,14 +4862,17 @@ function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove
   if(!m){ m=document.createElement('div'); m.id='calMonthModal'; m.className='modal-bg show calmmod'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','월간 요약'); document.body.appendChild(m); }
   const y=calMO.y, mo=calMO.m, R=calRecs(calLoad()), st=calMonthStats(R,y,mo);
   const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
-  const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
+  const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa pxnum">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
   const empty=st.empty?`<p class="muted cald-empty calms-empty">이 달 기록된 수익이나 아이템이 없어요.</p>`:'';
-  const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b>${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
-    <div class="calms-best"><div class="calms-bc"><span class="calms-lab">BEST 캐릭</span><b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b><span class="calms-am">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
-    <div class="calms-bi"><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
-  m.innerHTML=`<div class="modal wide calmsmd">${MODAL_X}<h3>월간 요약</h3>
-    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
-    ${weeks}${empty}${sum}</div>`;
+  const ch=st.bestC && S.characters.find(c=>c.id===st.bestC.id);
+  const face=ch?avatar(ch,'calms-av'):'';
+  const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b class="pxnum">${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
+    <div class="calms-best"><div class="calms-bc calms-prize"><span class="calms-badge calms-crown" aria-hidden="true"></span><span class="calms-lab">BEST 캐릭</span><div class="calms-hero">${face}<b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b></div><span class="calms-am pxnum">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
+    <div class="calms-bi calms-prize"><span class="calms-badge calms-trophy" aria-hidden="true"></span><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am pxnum">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
+  m.innerHTML=`<div class="modal wide calmsmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">월간 요약</h3>
+    <div class="calms-scene" aria-hidden="true"></div>
+    <div class="calms-fg"><div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
+    ${weeks}${empty}${sum}</div></div>`;
   m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calMO=null; calMonthRender(); });
   m.querySelectorAll('[data-calmomv]').forEach(b=>b.onclick=()=>{ let y=calMO.y, mo=calMO.m+(+b.dataset.calmomv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calMO={y,m:mo}; calMonthRender(); });
 }
@@ -4888,8 +4891,8 @@ function calSchedRender(){ let m=$('#calSchedModal'); if(!calSO){ if(m) m.remove
     const cls=`calscell${past?' past':''}${has?' has':''}${id===today?' today':''}${d===1||new Date(Date.UTC(y,mo-1,d)).getUTCDay()===0?' sun':''}${new Date(Date.UTC(y,mo-1,d)).getUTCDay()===6?' sat':''}`;
     if(past) cells.push(`<div class="${cls}" data-calsday="${id}" aria-disabled="true"><span class="cald">${d}</span>${body}</div>`);
     else cells.push(`<button type="button" class="neonBtn nb-violet ${cls}" data-calsday="${id}" aria-label="${id} 파티 보스 일정"><span class="cald">${d}</span>${body}</button>`); }
-  m.innerHTML=`<div class="modal wide calschmd">${MODAL_X}<h3>파티보스 일정 관리</h3>
-    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="1" aria-label="다음 달">›</button></div>
+  m.innerHTML=`<div class="modal wide calschmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">파티보스 일정 관리</h3>
+    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="1" aria-label="다음 달">›</button></div>
     <div class="calschwk">${['일','월','화','수','목','금','토'].map(w=>`<span class="${w==='일'?'sun':w==='토'?'sat':''}">${w}</span>`).join('')}</div>
     <div class="calschgrid">${cells.join('')}</div>
     <p class="muted calnote">이미 지난 날짜는 일정을 볼 수만 있고, 오늘과 이후 날짜를 누르면 파티 보스 일정을 추가할 수 있어요.</p></div>`;
@@ -4902,7 +4905,7 @@ function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId
   if(!calDef){ calDef=1; calSel=null; }
   const W=weekInfo(calWeek), days=weekDays(W.id);
   calMon=`${W.y}-${pad(W.m)}`;
-  v.innerHTML=`<div class="calwrap calweek calplain"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
+  v.innerHTML=`<div class="calwrap calweek calplain"><div class="card calcard pxwin"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
     <div class="calacts"><button type="button" class="neonBtn nb-crimson calsched" data-calsched>파티보스 일정 관리</button><button type="button" class="neonBtn nb-gold calsum" data-calmonth>월간 요약</button></div></div>
     <div class="calwbody">${calWeekParty(days)}${calWeekRecs(R,days)}</div>
     <div class="muted calnote">≈ 정확한 날짜가 없어 목요일 리셋일·처치일 등으로 어림한 기록 · API 키를 지운 캐릭터 제외</div></div></div>`;

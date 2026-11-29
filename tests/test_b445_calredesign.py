@@ -58,7 +58,7 @@ try:
         return pg
 
     pg=newpage(1440,1100)
-    check('dataset.build=b445', pg.evaluate("document.documentElement.dataset.build")=='b445', pg.evaluate("document.documentElement.dataset.build"))
+    check('dataset.build 있음', pg.evaluate("document.documentElement.dataset.build").startswith('b'), pg.evaluate("document.documentElement.dataset.build"))
     info=pg.evaluate(SETUP)
     pg.wait_for_timeout(200)
 
