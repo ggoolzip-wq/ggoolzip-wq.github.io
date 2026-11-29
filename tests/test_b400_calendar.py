@@ -10,5 +10,5 @@ try:
   rec=pg.locator('.calwrecs').inner_text()
   assert '마력이 깃든 안대' in rec or '안대' in rec
   assert '억' in rec
-  pg.locator('.calcard').screenshot(path='/workspace/maple-boss-tracker/b400_calendar_memo_top.png');pg.set_viewport_size({'width':390,'height':1000});assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1');print('PASS b400: week record list; item present; mobile no overflow');b.close()
+  pg.locator('.calcard').screenshot(path='/workspace/maple-boss-tracker/b400_calendar_memo_top.png');mo=_tutil.as_mobile(b,pg,390,1000);mo.evaluate(fixture);mo.evaluate("()=>{__rows.push({...__rows[2],id:'c2',name:'새벽마법사',n:2,m:1800000000});renderCal();}");mo.wait_for_timeout(200);assert mo.evaluate('document.documentElement.scrollWidth<=innerWidth+1');print('PASS b400: week record list; item present; mobile no overflow');b.close()
 finally:srv.terminate()

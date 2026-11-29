@@ -97,8 +97,9 @@ try:
         pg.mouse.move(px,py+1); pg.mouse.move(px,py); pg.wait_for_timeout(400); clipshot('b212_bubble_from_top')
     gx=(z[2][1]+z[3][0])/2; hit=pg.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return e&&e.getAttribute('class')}",[gx,g['cy']-30*k])
     check('b212: 주 사이 틈 = 점 범위 아님', hit!='whit', hit)
-    pg.set_viewport_size({'width':390,'height':900}); pg.wait_for_timeout(500)
-    m=pg.evaluate("(()=>{const p=document.querySelector('.chart.lux.wk .wkpg');const r=p.getBoundingClientRect();return {one:r.height<30,inside:r.left>=0&&r.right<=innerWidth+1}})()")
+    mo=_tutil.as_mobile(b,pg,390,900); mo.wait_for_timeout(400)
+    mo.click('#tabs [data-tab=total]'); mo.wait_for_timeout(800)
+    m=mo.evaluate("(()=>{const p=document.querySelector('.chart.lux.wk .wkpg');const r=p?p.getBoundingClientRect():{height:99,left:-1,right:999};return {one:r.height<30,inside:r.left>=0&&r.right<=innerWidth+1}})()")
     check('390px: 페이지 버튼 한 줄·화면 안', m['one'] and m['inside'], m)
     ctx.close()
     # 예시 화면: 같은 그래프(넓힌 범위) + 블빵 상위 값 있음 + 소수점 1.5배

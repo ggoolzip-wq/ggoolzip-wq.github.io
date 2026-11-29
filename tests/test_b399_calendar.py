@@ -14,13 +14,19 @@ try:
   if not before:
    assert pg.locator('.calwrecs').count()==1
    assert '억' in (pg.locator('.cal-overview').inner_text()+' '+pg.locator('.calwrecs').inner_text())
-   for width in [1440,390]:
-    pg.set_viewport_size({'width':width,'height':1200})
-    assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    assert pg.locator('.calgrid').count()==0
+   pg.set_viewport_size({'width':1440,'height':1200})
+   assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   assert pg.locator('.calgrid').count()==0
+   mo=_tutil.as_mobile(b,pg,390,1200)
+   mo.evaluate(FIXTURE)
+   mo.evaluate("""()=>{const days=weekDays(calWeek||weekId());const base=__rows.slice();days.forEach((d,i)=>{for(const r of base){__rows.push({...r,day:d,m:r.m*((i%3)+1),ts:r.ts?Date.parse(d+'T20:15:00+09:00'):0});}if(i%2===0)S.calNotes[d]={m:{a:{t:'메모 확인',at:Date.now()}},b:{b:{cid:'c1',n:'단풍용사',boss:'lucid',slot:'lucid',d:'hard',p:3,h:21,mi:0,at:Date.now()}}};});calWeek=days[0];calDef=1;calSel=days[0];renderCal();}""")
+   mo.wait_for_timeout(200)
+   assert mo.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   assert mo.locator('.calgrid').count()==0
    pg.set_viewport_size({'width':1440,'height':2400});pg.click('[data-calmonth]');assert pg.locator('#calMonthModal').count()==1
    pg.locator('#calMonthModal [data-mx]').click()
-   pg.set_viewport_size({'width':390,'height':1200});pg.wait_for_timeout(200);assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1');pg.set_viewport_size({'width':1440,'height':2400})
+   assert mo.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   pg.set_viewport_size({'width':1440,'height':2400})
    pg.click('[data-calym]');assert pg.locator('#calYP').count()==1
    pg.click('[data-calym2="12"]');pg.wait_for_timeout(80);wk=pg.evaluate("()=>[...document.querySelectorAll('[data-calwk]')].map(b=>b.dataset.calwk).find(id=>id.startsWith('2026-12-')||id.slice(5,7)==='12')");pg.click(f'[data-calwk="{wk}"]' if wk else '[data-calwk]');assert pg.evaluate('calMon.endsWith("-12") || weekInfo(calWeek).m===12')
    pg.evaluate('()=>{calWeek=weekId();renderCal();}');assert pg.evaluate('calWeek===weekId()')

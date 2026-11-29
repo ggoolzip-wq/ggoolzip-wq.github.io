@@ -9,6 +9,6 @@ try:
   if not before:
    assert pg.locator('#arGuideInline li').count()==3 and '어센트로 보상 까기' in pg.locator('#arGuideInline').inner_text();assert pg.locator('.ar-example').count()==1;pg.locator('.ar-example summary').click();assert pg.locator('.ar-gimg img').count()==2;pg.locator('.ar-example summary').click()
    assert pg.locator('.ar-maple-connect').inner_text()=='메이플 연결';assert pg.locator('.ar-maple-connect').evaluate('(e)=>e.classList.contains("neonBtn")')
-   pg.set_viewport_size({'width':390,'height':1200});assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1');print('PASS b400 auto: 3 aligned guide bullets, expandable examples, bottom neon connect, 390px no overflow')
+   mo=b.new_page(viewport={'width':390,'height':1200});mo.goto(f'http://127.0.0.1:{port}');mo.wait_for_function('typeof render==="function"');mo.evaluate("()=>{tab='auto';renderAuto();}");mo.wait_for_timeout(200);assert mo.evaluate('document.documentElement.scrollWidth<=innerWidth+1');print('PASS b400 auto: 3 aligned guide bullets, expandable examples, bottom neon connect, 390px no overflow')
   b.close()
 finally:srv.terminate()

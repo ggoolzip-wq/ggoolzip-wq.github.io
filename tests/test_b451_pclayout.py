@@ -1,8 +1,8 @@
-# test_b451 (t729, t732 개정): PC(>768px) 열·버튼 줄·창 배치는 같게. t732부터 기준은 2560×1440 비례 축소. 모바일(≤768)은 그대로.
+# test_b451 (t729, t734 개정): 피씨 열·버튼 배치는 2560×1440 셸(1760)을 zoom 없이. 모바일은 그대로.
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT=os.environ.get('MBT_SHOTDIR') or '/workspace/reward_report_1114/pc_layout'
+OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out_b451')
 os.makedirs(OUT, exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -56,10 +56,11 @@ LAYOUT="""() => {
   }
   const vw=innerWidth;
   const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  const sw=Math.max(document.documentElement.scrollWidth, vw);
   let vis=0;
   for(const el of document.querySelectorAll('header,main,nav.tabs,.hwrap,.bosslay,.rcol,.foot')){
     const r=el.getBoundingClientRect();
-    if(r.width>1 && (r.right>vw+2||r.left<-2)) vis++;
+    if(r.width>1 && (r.right>sw+2||r.left<-2)) vis++;
   }
   return {
     build: document.documentElement.dataset.build,
@@ -106,9 +107,7 @@ try:
         else:
             check(f'{name} main 2열(캐릭터+본문)', L['main'] and L['main']['tracks']==2, L['main'])
             check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
-            z=L.get('zoom') or 1
-            want=round(400*z)
-            check(f'{name} 오른쪽 열 폭 = 400×배율', L['rcol'] and abs(L['rcol']['w']-want)<=2, (L['rcol'], want, z))
+            check(f'{name} 오른쪽 열 폭 = 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
             check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
             if L.get('toolbar'):
                 check(f'{name} 도구줄 nowrap', L['toolbar']['wrap']=='nowrap', L['toolbar'])
@@ -145,7 +144,8 @@ try:
         check(f'{name} bosslay 열 수 = 1920', L['bosslay']['tracks']==ref['bosslay']['tracks'])
         check(f'{name} rcol 위치 = 2560 기준', L['rcol']['pos']==ref['rcol']['pos'])
         # 보이는 폭은 배율만큼 줄고, 레이아웃 비율은 2560과 같음
-        if L.get('zoom') and ref.get('zoom'):
+        check(f'{name} 오른쪽 열 폭 = 2560 기준 400', L['rcol'] and ref['rcol'] and abs(L['rcol']['w']-ref['rcol']['w'])<=2, (L.get('rcol'), ref.get('rcol')))
+        if (L.get('vw') or 0) >= 1760:
             ratio=L['main']['w']/(L['zoom'] or 1); ref_ratio=ref['main']['w']/(ref['zoom'] or 1)
             check(f'{name} 본문 레이아웃 폭 = 2560', abs(ratio-ref_ratio)<=2, (ratio, ref_ratio))
 

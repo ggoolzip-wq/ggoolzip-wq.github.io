@@ -1,10 +1,6 @@
 'use strict';
-/* b453: 피씨에서 2560 기준 배율일 때 100vh 대신 쓰는 --pcvh (레이아웃 높이 = 보이는 높이 / 배율) */
-function pcZoom(){ const z=parseFloat(getComputedStyle(document.documentElement).zoom); return (Number.isFinite(z)&&z>0)?z:1; }
-function syncPcVh(){ const r=document.documentElement, w=innerWidth, h=innerHeight;
-  if(w<=768||w>=2560||document.body?.classList.contains('arpipw')){ r.style.removeProperty('--pcvh'); return; }
-  r.style.setProperty('--pcvh',(h/(w/2560))+'px'); }
-syncPcVh(); addEventListener('resize',syncPcVh);
+/* b455: 모바일 여부(피씨 창을 좁혀도 피씨 배치 유지). html.is-mobile / html.is-pc 는 body.html 첫 스크립트가 먼저 붙임. */
+function isMobile(){ return document.documentElement.classList.contains('is-mobile'); }
 
 /* b223: 새로고침(그리고 새로 들어옴·뒤로/앞으로 다시 불러옴)하면 페이지 맨 위에서 시작 — 바로(애니메이션 없음). 브라우저 스크롤 복원 끔(manual),
  * 시작·첫 그리기·load·첫 동기화 끝 때 다시 맨 위. 사용자가 먼저 스크롤·클릭·키를 누르면 그 뒤로는 안 건드림(TOP_PIN 끝). bfcache 복원(persisted)은 그대로 둠 */
@@ -1987,7 +1983,7 @@ function charEnter(){ const id=S.activeId, v=$('#view'); if(enterFor===id) retur
   /* b197: 칸 = 정보 카드의 각 줄·스탯 칸 + 드롭 표 툴바·보스 줄. 순번(--ei, 최대 14)으로 시차 */
   v.querySelectorAll('.bosslay>.grid>.card>:not(.stats):not(.boss-list),.bosslay>.grid .stats>.stat,.bosslay>.grid .boss-list>*').forEach((e,i)=>{ e.classList.add('cpop'); e.style.setProperty('--ei',Math.min(i,14)); });
   v.classList.remove('center'); void v.offsetWidth; v.classList.add('center'); clearTimeout(enterT); enterT=setTimeout(()=>v.classList.remove('center'),1000); }
-function render(){ paintThemeBtn(); tirDefs(); logoDigital(); document.body.dataset.curtab=tab; try{ calTick(); }catch(e){} if(!TABS.includes(tab)) tab='boss'; if(tab==='auto'&&matchMedia('(max-width:768px)').matches) tab='boss'; /* b406(t378): 모바일은 득템 자동 기록 탭 없음 → 기본 탭 */ syncTabs();
+function render(){ paintThemeBtn(); tirDefs(); logoDigital(); document.body.dataset.curtab=tab; try{ calTick(); }catch(e){} if(!TABS.includes(tab)) tab='boss'; if(tab==='auto'&&isMobile()) tab='boss'; /* b406(t378): 모바일은 득템 자동 기록 탭 없음 → 기본 탭 */ syncTabs();
   renderChars(); renderHeaderSync(); if($('#importModal').classList.contains('show')) renderAccList();
   /* b87 규칙 10: 보이는 캐릭터가 없으면(API 키 미등록) 모든 탭 = 보스 현황과 같은 빈 화면(emptyView). 새 탭도 이 분기를 거침 */
   if(!vchars().length&&tab!=='live'&&tab!=='auto'){ $('#view').innerHTML=emptyView(); fitPriceCard(); renderResetInfo(); return; } /* b161: 라이브 탭은 캐릭터·로그인 없어도 보임 */
@@ -2078,11 +2074,11 @@ function fitCharList(){ // 2026-10-10: 스크롤 대신 페이지(8명) — 높�
   const el=$('#charList'); if(!el) return; const cs=[...el.querySelectorAll('.char[data-id]')], st=el.scrollTop;
   el.style.maxHeight=''; el.classList.remove('scroll');
   let n=CHAR_ROWS;
-  if(cs.length>CHAR_ROWS_MIN && !matchMedia('(max-width:768px)').matches){
+  if(cs.length>CHAR_ROWS_MIN && !isMobile()){
     const aside=el.closest('.side-sticky'), card=el.closest('.card');
     if(aside&&card){
       const A=aside.getBoundingClientRect(), relTop=el.getBoundingClientRect().top-A.top, padB=card.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
-      const stick=(parseFloat(getComputedStyle(aside).top)||0)*pcZoom(), docTop=A.top+scrollY;
+      const stick=(parseFloat(getComputedStyle(aside).top)||0), docTop=A.top+scrollY;
       const foot=$('.foot'), main=aside.parentElement, below=parseFloat(getComputedStyle(main).paddingBottom)+(foot?foot.offsetHeight:0);
       const room=Math.min(innerHeight-stick-16, innerHeight-docTop-below)-relTop-padB-SIDE_FEED_MIN; // 목록이 쓸 수 있는 높이
       const top=el.getBoundingClientRect().top;
@@ -2950,7 +2946,8 @@ const wlLabel = pg => `${fmtWeek(pg.wk)} · ${pg.no}주차${pg.cur?' (이번 주
 // b230: 오른쪽 위 주 선택칸 — 글 = 'N주차 (이번 주) · 날짜'(넓은 화면) / 'N주차 (이번 주)'(좁은 화면, 날짜는 밑 ◀▶ 줄에 있음)
 const wlOptL = pg => `${pg.no}주차${pg.cur?' (이번 주)':''} · ${fmtWeek(pg.wk)}`, wlOptS = pg => `${pg.no}주차${pg.cur?' (이번 주)':''}`;
 const WL_MQ = typeof matchMedia==='function'?matchMedia('(max-width:560px)'):null;
-const wlOpt = pg => WL_MQ&&WL_MQ.matches?wlOptS(pg):wlOptL(pg);
+const wlNarrow = () => isMobile() && !!(WL_MQ&&WL_MQ.matches);
+const wlOpt = pg => wlNarrow()?wlOptS(pg):wlOptL(pg);
 function wlGo(card,idx){ const pages=[...card.querySelectorAll('.wlpage')]; if(!pages.length) return; WL_PAGE=Math.min(Math.max(0,idx),pages.length-1);
   pages.forEach((x,i)=>{ x.classList.toggle('on',i===WL_PAGE); if(i===WL_PAGE) x.removeAttribute('aria-hidden'); else x.setAttribute('aria-hidden','true'); });
   const pg=pages[WL_PAGE]; card.querySelector('.wlico').innerHTML=pg.dataset.wlico; card.querySelector('.wlnow').textContent=pg.dataset.wllb;
@@ -2967,7 +2964,7 @@ function weekLootHtml(T){
 // 쪽 넘기기 = 다시 그리지 않고 보이는 주만 바꿈(표 크기 그대로, 스크롤 그대로)
 document.addEventListener('click',e=>{ const b=e.target.closest?.('[data-wlpg]'); if(!b||b.disabled) return; const card=b.closest('#weekLoot'); if(card) wlGo(card,WL_PAGE+(+b.dataset.wlpg||0)); });
 document.addEventListener('change',e=>{ const t=e.target; if(!t.classList?.contains('wlsel')) return; const card=t.closest('#weekLoot'); if(card) wlGo(card,+t.value||0); });
-WL_MQ?.addEventListener?.('change',()=>document.querySelectorAll('#weekLoot .wlsel option').forEach(o=>{ o.textContent=WL_MQ.matches?o.dataset.s:o.dataset.l; }));
+WL_MQ?.addEventListener?.('change',()=>document.querySelectorAll('#weekLoot .wlsel option').forEach(o=>{ o.textContent=wlNarrow()?o.dataset.s:o.dataset.l; }));
 function renderLoot(){
   const v=$('#view'); const T=totalData(), L=lootSummary(T);
   v.innerHTML=`<div class="grid"><div class="card" id="lootTop">
@@ -4213,7 +4210,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b454'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b455'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4549,13 +4546,13 @@ const FEED_FLOW_ROWS=5, FEED_MIN_ROWS=5, FEED_PAD=76, SUN_FLOW_H=320; // b257: F
 function feedFit(){
   const c=$('#feedCard'); if(!c) return; let old=feed.per;
   const sun=$('#sunCard');
-  if(matchMedia('(max-width:768px)').matches){ c.style.height=''; feed.per=FEED_MOBILE_ROWS; if(sun){ sun.style.height=''; sun.style.display=''; } }
+  if(isMobile()){ c.style.height=''; feed.per=FEED_MOBILE_ROWS; if(sun){ sun.style.height=''; sun.style.display=''; } }
   else{
     const aside=c.parentElement, main=aside.parentElement, ms=getComputedStyle(main), foot=$('.foot');
     const inner=c.getBoundingClientRect().top-aside.getBoundingClientRect().top;
     const topDoc=main.getBoundingClientRect().top+scrollY+parseFloat(ms.paddingTop)+inner;     // 맨 위에 있을 때
     const below=parseFloat(ms.paddingBottom)+(foot?foot.offsetHeight:0);
-    const stick=(parseFloat(getComputedStyle(aside).top)||0)*pcZoom();
+    const stick=(parseFloat(getComputedStyle(aside).top)||0);
     const view=$('#view'), viewBot=view?Math.max(0,...[...view.children].map(e=>e.getBoundingClientRect().bottom))+scrollY:0; // 그리드가 #view 를 늘리므로 내용 끝 기준
     // 본문이 더 길면 본문 끝까지 써도 페이지 길이가 안 늘어남 / 짧으면 화면 끝(아래 안내문 포함)까지
     const hStatic=Math.max(innerHeight-topDoc-below, viewBot-topDoc);

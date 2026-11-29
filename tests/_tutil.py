@@ -94,9 +94,22 @@ try:
     from playwright.sync_api._generated import Browser
     if not getattr(Browser, '_tutil_wrapped', False):
         _nc, _np = Browser.new_context, Browser.new_page
-        def _new_context(self, *a, **k): return stub_worker(_nc(self, *a, **k))
+        # b455: viewport ≤768 이고 is_mobile/has_touch 를 명시하지 않으면 모바일 기기로 본다.
+        # 피씨 창모드 시험은 is_mobile=False 또는 has_touch=False 를 넘긴다.
+        _MOBILE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1'
+        def _maybe_mobile(k):
+            vp = k.get('viewport') or {}
+            w = vp.get('width') if isinstance(vp, dict) else None
+            explicit = ('is_mobile' in k) or ('has_touch' in k)
+            if w is not None and w <= 768 and not explicit:
+                k = dict(k)
+                k.setdefault('has_touch', True)
+                k.setdefault('is_mobile', True)
+                k.setdefault('user_agent', _MOBILE_UA)
+            return k
+        def _new_context(self, *a, **k): return stub_worker(_nc(self, *a, **_maybe_mobile(k)))
         def _new_page(self, *a, **k):
-            p = _np(self, *a, **k); stub_worker(p.context); return p
+            p = _np(self, *a, **_maybe_mobile(k)); stub_worker(p.context); return p
         Browser.new_context, Browser.new_page = _new_context, _new_page
         Browser._tutil_wrapped = True
 except Exception:
@@ -115,3 +128,24 @@ def cal_open_sched(pg, day=None):
     loc=pg.locator(f'#calSchedModal button[data-calsday="{day}"]') if day else pg.locator('#calSchedModal button[data-calsday]').first
     if day and loc.count():
         loc.click(); pg.wait_for_timeout(150)
+
+def as_mobile(browser, pg, width=390, height=844, **kw):
+    """같은 주소·localStorage 로 모바일 기기 페이지를 연다. 피씨 창을 줄인 것과 달리 실제 휴대폰 배치를 시험할 때 쓴다."""
+    url=pg.url
+    try:
+        ls=pg.evaluate("()=>{const o={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k);} return o;}")
+    except Exception:
+        ls={}
+    opts=dict(viewport={'width':width,'height':height}, locale='ko-KR')
+    opts.update(kw)
+    mo=browser.new_page(**opts)
+    mo.goto(url, wait_until='domcontentloaded')
+    if ls:
+        mo.evaluate("""s=>{try{localStorage.clear();for(const[k,v] of Object.entries(s||{})) localStorage.setItem(k,v);}catch(e){}}""", ls)
+        mo.reload(wait_until='domcontentloaded')
+    try:
+        mo.wait_for_function('typeof render==="function"', timeout=15000)
+    except Exception:
+        pass
+    mo.wait_for_timeout(200)
+    return mo

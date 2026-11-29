@@ -19,13 +19,15 @@ try:
   for t in ['total','loot','cal','epic','live']:
    pg.click(f'[data-tab="{t}"]');pg.wait_for_timeout(150);assert pg.locator('#charList').is_hidden(),t
   pg.click('[data-tab="boss"]');pg.wait_for_timeout(150);assert pg.locator('#charList').is_visible()
-  pg.click('[data-tab="cal"]');pg.set_viewport_size({'width':1440,'height':900});pg.wait_for_timeout(100);assert pg.locator('#charList').is_visible();pg.click('[data-tab="boss"]')
-  pg.set_viewport_size({'width':1440,'height':900});pg.wait_for_timeout(100)
-  assert pg.locator('[data-tab="auto"]').is_visible() and pg.evaluate("getComputedStyle(document.querySelector('#tabs')).display")=='flex'
-  pg.evaluate("()=>{tab='auto';render()}");assert pg.evaluate('tab')=='auto'
-  pg.route('https://open.api.nexon.com/static/maplestory/character/look/**',lambda r:r.fulfill(body=open(str(ROOT/'apple-touch-icon.png'),'rb').read(),content_type='image/png'))
-  pg.click('[data-tab="epic"]');pg.wait_for_timeout(300)
-  r=pg.evaluate('''async()=>{const v=document.querySelector('#view');v.insertAdjacentHTML('beforeend','<div class="ecgrid">'+ecCard({id:'t',t0:Date.now(),boss:'lucid',item:'eye',cid:'zz',start:0,end:1000}).replace('<span class="ecq">?</span></i><span>캐릭터','')+'</div>');
+  # b455: 피씨 화면은 별도 페이지(모바일 UA가 아님)로 확인 — 창 너비만 키워도 기기는 모바일로 남음
+  desk=b.new_page(viewport={'width':1440,'height':900}, is_mobile=False, has_touch=False)
+  desk.goto(f'http://127.0.0.1:{PORT}/');desk.wait_for_function('typeof render==="function"')
+  desk.click('[data-tab="cal"]');desk.wait_for_timeout(100);assert desk.locator('#charList').is_visible();desk.click('[data-tab="boss"]')
+  assert desk.locator('[data-tab="auto"]').is_visible() and desk.evaluate("getComputedStyle(document.querySelector('#tabs')).display")=='flex'
+  desk.evaluate("()=>{tab='auto';render()}");assert desk.evaluate('tab')=='auto'
+  desk.route('https://open.api.nexon.com/static/maplestory/character/look/**',lambda r:r.fulfill(body=open(str(ROOT/'apple-touch-icon.png'),'rb').read(),content_type='image/png'))
+  desk.click('[data-tab="epic"]');desk.wait_for_timeout(300)
+  r=desk.evaluate('''async()=>{const v=document.querySelector('#view');v.insertAdjacentHTML('beforeend','<div class="ecgrid">'+ecCard({id:'t',t0:Date.now(),boss:'lucid',item:'eye',cid:'zz',start:0,end:1000}).replace('<span class="ecq">?</span></i><span>캐릭터','')+'</div>');
    const h=document.createElement('div');h.className='ectl';h.innerHTML=ecAvatar({name:'가',image:'https://open.api.nexon.com/static/maplestory/character/look/X'});v.append(h);await new Promise(r=>setTimeout(r,400));
    const a=h.querySelector('.avatar').getBoundingClientRect(),i=h.querySelector('img').getBoundingClientRect();return [a.x-i.x,a.y-i.y,i.width,a.width]}''')
   assert abs(r[0]-45)<1.5 and abs(r[1]-51)<1.5 and round(r[2])==120 and round(r[3])==24,r

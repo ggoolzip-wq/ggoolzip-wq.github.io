@@ -27,7 +27,7 @@ try:
    assert '15억' in box and pg.locator('#calMonthModal .modalx').count()==1
    pg.click('#calMonthModal .modalx'); pg.wait_for_timeout(150)
    assert pg.locator('#calMonthModal').count()==0
-   pg.set_viewport_size({'width':390,'height':844});assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+   mo=_tutil.as_mobile(b,pg,390,844);mo.evaluate(FIXTURE);mo.wait_for_timeout(200);assert mo.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
    assert not errs,errs
    print('ALL PASS b398: week list crystal sum + 3 item rows/5 unchanged records, 15억 total=3억 crystals+12억 items, amounts right-aligned, monthly summary, mobile no overflow, JS errors=0')
   b.close()
