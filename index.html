@@ -3888,6 +3888,1035 @@ nav.tabs button, #tabs button{
     padding:8px 10px!important;
   }
 }
+
+/* ===== b449: 다크 기본 고급 테마 + 실제 마을 맵을 참조한 8비트 배경 =====
+   양피지·두꺼운 나무 틀을 걷고, 깊은 남색 화면 안에서 1~2px 픽셀 테두리·금색·보라 포인트만 남긴다.
+   마을 그림은 공식 맵 렌더를 참조해 8비트로 다시 그린 것(assets/towns/). */
+
+html{
+  --town-henesys:url(assets/towns/henesys@2.png);
+  --town-ellinia:url(assets/towns/ellinia@2.png);
+  --town-kerning:url(assets/towns/kerning@2.png);
+  --town-perion:url(assets/towns/perion@2.png);
+  --town-nautilus:url(assets/towns/nautilus@2.png);
+  --town-bg:var(--town-henesys);
+}
+body, body[data-curtab=boss], body[data-curtab=cal]{ --town-bg:var(--town-henesys); }
+body[data-curtab=loot], body[data-curtab=epic]{ --town-bg:var(--town-ellinia); }
+body[data-curtab=auto]{ --town-bg:var(--town-kerning); }
+body[data-curtab=total]{ --town-bg:var(--town-perion); }
+body[data-curtab=live]{ --town-bg:var(--town-nautilus); }
+
+html[data-theme=dark], [data-theme=dark]{
+  --bg:#0b1020; --panel:#12182a; --panel2:#181e32;
+  --text:#e8ecf4; --muted:#9aa3b8; --line:#2e3a55;
+  --accent:#e8c55a; --accent2:#a78bfa; --accent-soft:#1a2040;
+  --shadow:0 1px 0 #000;
+  --px-ink:#e8ecf4; --px-wood:#1a2040; --px-wood2:#0b1020;
+  --px-gold:#e8c55a; --px-paper:#12182a; --px-paper2:#181e32;
+  --px-muted:#9aa3b8; --px-line:#2e3a55;
+}
+html[data-theme=light], [data-theme=light]{
+  --bg:#d8dee8; --panel:#eef1f7; --panel2:#f7f8fc;
+  --text:#1a1f30; --muted:#4a5368; --line:#b8c0d0;
+  --accent:#8a6200; --accent2:#5b3aa0; --accent-soft:#e4e8f2;
+  --shadow:0 1px 0 #c5cad6;
+  --px-ink:#1a1f30; --px-wood:#c5cad6; --px-wood2:#9aa3b8;
+  --px-gold:#8a6200; --px-paper:#eef1f7; --px-paper2:#f7f8fc;
+  --px-muted:#4a5368; --px-line:#b8c0d0;
+}
+html, body{
+  background:var(--bg)!important;
+  color:var(--text)!important;
+}
+
+/* 상단 바: 깨끗한 남색, 금색 1~2px 밑줄. 마을은 아래 배너에만. */
+header{
+  background:linear-gradient(#161c32,#0e1424)!important;
+  background-image:none!important;
+  color:#e8ecf4!important;
+  box-shadow:none!important;
+  border-bottom:2px solid #e8c55a!important;
+  image-rendering:auto;
+}
+html[data-theme=light] header{
+  background:linear-gradient(#eef1f7,#e4e8f2)!important;
+  background-image:none!important;
+  color:#1a1f30!important;
+  border-bottom:2px solid #8a6200!important;
+}
+header .hwrap{ position:relative; z-index:1; }
+header .logo, header .logo a, #logoHome{
+  color:#e8c55a!important; text-shadow:0 1px 0 #000!important;
+}
+html[data-theme=light] header .logo,
+html[data-theme=light] header .logo a,
+html[data-theme=light] #logoHome{
+  color:#6b4800!important; text-shadow:none!important;
+}
+header .hbtn, header .thbtn, header .gbtn{
+  border-radius:0!important;
+  background:#12182a!important;
+  color:#e8c55a!important;
+  border:2px solid #e8c55a!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] header .hbtn,
+html[data-theme=light] header .thbtn,
+html[data-theme=light] header .gbtn{
+  background:#eef1f7!important;
+  color:#6b4800!important;
+  border:2px solid #8a6200!important;
+}
+
+nav.tabs{
+  background:#0b1020!important;
+  border-bottom:1px solid #2e3a55!important;
+  box-shadow:none!important;
+  max-width:1760px;
+}
+html[data-theme=light] nav.tabs{
+  background:#e4e8f2!important;
+  border-bottom:1px solid #b8c0d0!important;
+}
+nav.tabs button, #tabs button{
+  color:#e8ecf4!important;
+  text-shadow:none!important;
+  border-radius:0!important;
+  background:transparent!important;
+  padding:3px 14px!important;
+  height:30px!important;
+  box-sizing:border-box!important;
+  line-height:1.1!important;
+}
+html[data-theme=light] nav.tabs button,
+html[data-theme=light] #tabs button{
+  color:#1a1f30!important;
+}
+nav.tabs button:hover, #tabs button:hover{ color:#fff4cc!important; }
+html[data-theme=light] nav.tabs button:hover{ color:#6b4800!important; }
+nav.tabs .tabsep{ background:#2e3a55!important; border-radius:0; height:12px; width:1px; opacity:.9; }
+
+/* 캘린더 노랑·자동 기록 빨강 --nb1 유지 (b337) */
+html[data-theme=dark] #tabs [data-tab=cal],
+html[data-theme=dark] nav.tabs [data-tab=cal]{
+  background:#ffd23c!important; color:#1a1f30!important;
+}
+html[data-theme=light] #tabs [data-tab=cal],
+html[data-theme=light] nav.tabs [data-tab=cal]{
+  background:#e0a800!important; color:#1a1f30!important;
+}
+html[data-theme=dark] #tabs [data-tab=auto],
+html[data-theme=dark] nav.tabs [data-tab=auto]{
+  background:#ff4d5e!important; color:#fff!important;
+}
+html[data-theme=light] #tabs [data-tab=auto],
+html[data-theme=light] nav.tabs [data-tab=auto]{
+  background:#e0203a!important; color:#fff!important;
+}
+
+@media (max-width:768px){
+  nav.tabs button, #tabs button{
+    height:auto!important;
+    min-height:36px!important;
+    padding:8px 10px!important;
+  }
+}
+
+/* 탭 아래 마을 배너 — 은은한 페이드, 내용은 올리지 않음 */
+main{ padding-top:8px; position:relative; }
+main::before{
+  content:"";
+  grid-column:1/-1;
+  height:80px;
+  margin:0 0 4px;
+  background:var(--town-bg) center 50%/cover no-repeat;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  -webkit-mask-image:linear-gradient(to bottom, #000 55%, transparent);
+  mask-image:linear-gradient(to bottom, #000 55%, transparent);
+  pointer-events:none;
+}
+/* 하단 은은한 마을 띠 */
+body::after{
+  content:"";
+  position:fixed; left:0; right:0; bottom:0;
+  height:64px;
+  background:var(--town-bg) center 80%/cover no-repeat;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  -webkit-mask-image:linear-gradient(to top, #000 30%, transparent);
+  mask-image:linear-gradient(to top, #000 30%, transparent);
+  opacity:.55;
+  pointer-events:none;
+  z-index:0;
+}
+@media (max-width:768px){
+  main::before{ height:52px; }
+  body::after{ height:40px; opacity:.4; }
+}
+
+/* 패널: 두꺼운 틀 없이 같은 어두운 화면, 1px 구분선 */
+.card, .panel, .modal .modal, .modal>.md, .svaskbox, .ringm, .ecbox,
+.sunlb-in, .toast, .kingcard, #arPanel, .ar-dash, #mbtTip, #side, #side .sidebox,
+#charList, #charList>*, .stat, .bossitem{
+  background:var(--panel)!important;
+  color:var(--text)!important;
+  border:1px solid var(--line)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+.card h2, .card h3, .modal h3, .bdn, .dn, .sc, .sc.sc-w, .sc.sc-gold, .sc.sc-silver, .sc.sc-bronze{
+  color:var(--text)!important;
+  text-shadow:none!important;
+  -webkit-text-fill-color:var(--text)!important;
+}
+.muted, .rpg-xy, .rpg-num, .rpg-t, .rpg-ing{ color:var(--muted)!important; filter:none!important; text-shadow:none!important; }
+.seg button, .pbtn{ color:var(--text)!important; }
+.wtab, .ftab, .ptx, .ptx-w{ color:#7ec8e3!important; }
+html[data-theme=light] .wtab, html[data-theme=light] .ftab,
+html[data-theme=light] .ptx, html[data-theme=light] .ptx-w{ color:#0b5a86!important; }
+
+/* 캘린더·월간·파티 창: 얇은 금색 픽셀 테두리만 */
+.calwrap.calplain .calcard.pxwin,
+#calMonthModal .calmsmd.pxwin,
+#calSchedModal .calschmd.pxwin{
+  --px-ink:var(--text); --px-wood:var(--line); --px-wood2:var(--bg);
+  --px-gold:#e8c55a; --px-paper:var(--panel); --px-paper2:var(--panel2);
+  color:var(--text)!important;
+  background:var(--panel)!important;
+  border:2px solid #e8c55a!important;
+  border-radius:0!important;
+  box-shadow:0 0 0 1px #0b1020!important;
+  text-shadow:none!important;
+}
+html[data-theme=light] .calwrap.calplain .calcard.pxwin,
+html[data-theme=light] #calMonthModal .calmsmd.pxwin,
+html[data-theme=light] #calSchedModal .calschmd.pxwin{
+  --px-gold:#8a6200;
+  border:2px solid #8a6200!important;
+  box-shadow:0 0 0 1px #c5cad6!important;
+}
+#calMonthModal .pxtbar, #calSchedModal .pxtbar,
+.calwrap.calplain .cal-navigation .calti{
+  background:#141a2e!important;
+  background-image:none!important;
+  color:#e8c55a!important;
+  text-shadow:none!important;
+  border-bottom:2px solid #e8c55a!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+html[data-theme=light] #calMonthModal .pxtbar,
+html[data-theme=light] #calSchedModal .pxtbar,
+html[data-theme=light] .calwrap.calplain .cal-navigation .calti{
+  background:#eef1f7!important;
+  color:#6b4800!important;
+  border-bottom:2px solid #8a6200!important;
+}
+.calwrap.calplain .cal-navigation .calti .caltit,
+.calwrap.calplain .cal-navigation .calti .calrng,
+html body .calcard .calhd h2.calti, html body .calcard .calhd .calti.calym{
+  color:#e8c55a!important; text-shadow:none!important;
+}
+html[data-theme=light] .calwrap.calplain .cal-navigation .calti .caltit,
+html[data-theme=light] .calwrap.calplain .cal-navigation .calti .calrng,
+html[data-theme=light] body .calcard .calhd h2.calti,
+html[data-theme=light] body .calcard .calhd .calti.calym{
+  color:#6b4800!important;
+}
+.calwrap.calplain .pxwin .calnote{ color:var(--muted)!important; }
+#calMonthModal .modalx, #calSchedModal .modalx,
+.calwrap.calplain .pxwin .modalx{
+  border-radius:0!important;
+  background:#12182a!important;
+  color:#e8c55a!important;
+  box-shadow:none!important;
+  border:2px solid #e8c55a!important;
+}
+html[data-theme=light] #calMonthModal .modalx,
+html[data-theme=light] #calSchedModal .modalx,
+html[data-theme=light] .calwrap.calplain .pxwin .modalx{
+  background:#eef1f7!important;
+  color:#6b4800!important;
+  border:2px solid #8a6200!important;
+}
+
+/* 월간 요약: 마을 상단 배너 + 하단 띠, 본문은 그 아래 어두운 칸(가리지 않음) */
+#calMonthModal .calms-scene{
+  height:96px!important;
+  background-image:var(--town-bg)!important;
+  background-size:cover!important;
+  background-position:center 50%!important;
+  background-repeat:no-repeat!important;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  background-color:#0b1020;
+}
+#calMonthModal .calms-scene[data-town=henesys]{ background-image:var(--town-henesys)!important; }
+#calMonthModal .calms-scene[data-town=ellinia]{ background-image:var(--town-ellinia)!important; }
+#calMonthModal .calms-scene[data-town=kerning]{ background-image:var(--town-kerning)!important; }
+#calMonthModal .calms-scene[data-town=perion]{ background-image:var(--town-perion)!important; }
+#calMonthModal .calms-scene[data-town=nautilus]{ background-image:var(--town-nautilus)!important; }
+#calMonthModal .calms-fg{
+  margin-top:96px!important;
+  background:var(--panel)!important;
+  color:var(--text)!important;
+}
+#calMonthModal .calms-scene-foot{
+  position:relative;
+  height:64px!important;
+  margin:12px -22px -16px;
+  background-position:center 80%!important;
+  background-size:cover!important;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  -webkit-mask-image:linear-gradient(to top, #000 40%, transparent);
+  mask-image:linear-gradient(to top, #000 40%, transparent);
+  border-top:1px solid var(--line);
+}
+@media (max-width:768px){
+  #calMonthModal .calms-scene{ height:72px!important; }
+  #calMonthModal .calms-fg{ margin-top:72px!important; }
+  #calMonthModal .calms-scene-foot{ height:44px!important; margin:10px -12px -14px; }
+}
+
+/* BEST 카드: 격자(정렬 규칙)는 유지, 색만 다크 금색 톤 */
+#calMonthModal .calms-best, .calms-best, .calms-bc, .calms-bi{
+  background:linear-gradient(180deg,#1c2438,#161c2e)!important;
+  border:1px solid #e8c55a!important;
+  border-radius:0!important;
+  color:var(--text)!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] #calMonthModal .calms-best,
+html[data-theme=light] .calms-best,
+html[data-theme=light] .calms-bc,
+html[data-theme=light] .calms-bi{
+  background:linear-gradient(180deg,#f7f8fc,#eef1f7)!important;
+  border:1px solid #8a6200!important;
+  color:#1a1f30!important;
+}
+
+/* 도트 버튼: 클래스명 .neonBtn 유지, 모양만 다크 8비트. --nb 색 유지.
+   파티 일정 칸(.calscell/.calc)은 테두리 규칙에서 제외(b412·b382). */
+html[data-theme] .neonBtn:not(.calscell):not(.calc){
+  border-radius:0!important;
+  border:2px solid rgb(var(--nb))!important;
+  background:#12182a!important;
+  color:rgb(var(--nb))!important;
+  -webkit-text-fill-color:rgb(var(--nb))!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+html[data-theme=light] .neonBtn:not(.calscell):not(.calc){
+  background:#eef1f7!important;
+  color:color-mix(in srgb, rgb(var(--nb)) 72%, #000)!important;
+  -webkit-text-fill-color:color-mix(in srgb, rgb(var(--nb)) 72%, #000)!important;
+}
+/* 월간 요약 버튼 노랑 테두리(b338) */
+html[data-theme=light] button.calsum,
+html[data-theme=light] .neonBtn.nb-gold.calsum{
+  border-top-color:#e0a800!important;
+  border-color:#e0a800!important;
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+  background:#ffe08a!important;
+}
+html[data-theme=dark] button.calsum,
+html[data-theme=dark] .neonBtn.nb-gold.calsum{
+  border-color:#ffd23c!important;
+  color:#ffd23c!important;
+  -webkit-text-fill-color:#ffd23c!important;
+  background:#12182a!important;
+}
+html[data-theme=dark] button.calsched,
+html[data-theme=dark] .neonBtn.nb-crimson.calsched{
+  color:#ff6b73!important;
+  -webkit-text-fill-color:#ff6b73!important;
+  background:#12182a!important;
+}
+html[data-theme=light] button.calsched,
+html[data-theme=light] .neonBtn.nb-crimson.calsched{
+  color:#8a1028!important;
+  -webkit-text-fill-color:#8a1028!important;
+  background:#eef1f7!important;
+}
+
+/* 일반 .btn */
+html[data-theme] .btn, html[data-theme] #importAccBtn{
+  border-radius:0!important;
+  background:#12182a!important;
+  color:#e8c55a!important;
+  -webkit-text-fill-color:#e8c55a!important;
+  border:2px solid #e8c55a!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+html[data-theme=light] .btn, html[data-theme=light] #importAccBtn{
+  background:#eef1f7!important;
+  color:#6b4800!important;
+  -webkit-text-fill-color:#6b4800!important;
+  border:2px solid #8a6200!important;
+}
+
+/* 디지털 금액: 다크=밝은 금색, 라이트=진한 갈색 금색. 로고는 헤더에 맞게. */
+html[data-theme=dark] .tir-g .tl,
+html[data-theme=dark] .tgoldv,
+html[data-theme=dark] .chart .tsv{
+  fill:url(#tirY)!important;
+  stroke:#0b1020;
+  filter:drop-shadow(0 1px 0 #0b1020);
+}
+html[data-theme=dark] .tir-k{ color:#e8c55a!important; text-shadow:0 1px 0 #0b1020; fill:#e8c55a; }
+html[data-theme=light] .tir-g .tl,
+html[data-theme=light] .tgoldv,
+html[data-theme=light] .chart .tsv{
+  fill:url(#tirYL)!important;
+  stroke:#1a1f30;
+  filter:drop-shadow(0 1px 0 #fff);
+}
+html[data-theme=light] .tir-k{ color:#6b4800!important; text-shadow:none; fill:#6b4800; }
+header .logo .tir-g .tl{ fill:url(#tirY)!important; stroke:#0b1020; }
+header .logo .tir-k{ color:#ffe9a0!important; fill:#ffe9a0; }
+html[data-theme=light] header .logo .tir-g .tl{ fill:url(#tirYL)!important; stroke:#1a1f30; }
+html[data-theme=light] header .logo .tir-k{ color:#6b4800!important; fill:#6b4800; }
+
+/* 난이도 */
+html[data-theme=dark] .dlv-normal{ color:#6dcf5a!important; }
+html[data-theme=dark] .dlv-hard{ color:#ff6b73!important; }
+html[data-theme=dark] .dlv-chaos{ color:#c4a0ff!important; }
+html[data-theme=dark] .dlv-easy{ color:#5eb8ff!important; }
+html[data-theme=dark] .dlv-extreme{ color:#ff8a4c!important; }
+html[data-theme=light] .dlv-normal{ color:#1e6410!important; }
+html[data-theme=light] .dlv-hard{ color:#c4141b!important; }
+html[data-theme=light] .dlv-chaos{ color:#6a3bc4!important; }
+html[data-theme=light] .dlv-easy{ color:#0b63a8!important; }
+html[data-theme=light] .dlv-extreme{ color:#b8320a!important; }
+
+/* 순위·합계·보조 글자 */
+html[data-theme=dark] .rpl, html[data-theme=dark] .rpn, html[data-theme=dark] .rplb, html[data-theme=dark] .rslab{ color:#6dcf5a!important; }
+html[data-theme=light] .rpl, html[data-theme=light] .rpn, html[data-theme=light] .rplb, html[data-theme=light] .rslab{ color:#1e6410!important; }
+html[data-theme=dark] .spk, html[data-theme=dark] .rkn, html[data-theme=dark] .rknm,
+html[data-theme=dark] .chart .ctot, html[data-theme=dark] .calap{ color:#e8c55a!important; }
+html[data-theme=light] .spk, html[data-theme=light] .rkn, html[data-theme=light] .rknm,
+html[data-theme=light] .chart .ctot, html[data-theme=light] .calap{ color:#6b4800!important; }
+html[data-theme=dark] .md-silver{ color:#b0bed2!important; }
+html[data-theme=light] .md-silver{ color:#3d4a58!important; }
+html[data-theme=dark] .md-bronze{ color:#d29664!important; }
+html[data-theme=light] .md-bronze{ color:#7a3c10!important; }
+html[data-theme=dark] .lx, html[data-theme=dark] .loot .lx, html[data-theme=dark] .totloot .lx,
+html[data-theme=dark] .ro, html[data-theme=dark] .ro-r4, html[data-theme=dark] .ro-c4{
+  color:#ff6b73!important; -webkit-text-fill-color:#ff6b73!important;
+}
+html[data-theme=light] .lx, html[data-theme=light] .loot .lx, html[data-theme=light] .totloot .lx,
+html[data-theme=light] .ro, html[data-theme=light] .ro-r4, html[data-theme=light] .ro-c4{
+  color:#b00d4a!important; -webkit-text-fill-color:#b00d4a!important;
+}
+html[data-theme=dark] .cpg, html[data-theme=dark] .cpg.on{ color:#7ec8e3!important; }
+html[data-theme=light] .cpg, html[data-theme=light] .cpg.on{ color:#0b4a8c!important; }
+
+/* 배지 숫자는 흰 글자, 배지 바탕은 충분히 어둡게 */
+html[data-theme] .drop.erda .ecnt,
+html[data-theme] .drop.memc .ecnt,
+html[data-theme] .drop.memc.mc-s .ecnt,
+html[data-theme] .drop.memc.mc-g .ecnt,
+html[data-theme] .drop.eter .ecnt{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  fill:#fff!important;
+}
+html[data-theme] .drop.erda{ background-color:#1f6f80!important; }
+html[data-theme] .drop.memc{ background-color:#6e5428!important; }
+html[data-theme] .drop.memc.mc-s{ background-color:#59636f!important; }
+html[data-theme] .drop.memc.mc-g{ background-color:#7a5a00!important; }
+html[data-theme] .drop.eter{ background-color:#4a2fa0!important; }
+
+/* 아이콘은 픽셀, 캐릭터 사진·아이템 원본은 부드럽게 */
+.town, [data-town], main::before, body::after,
+#calMonthModal .calms-scene, .calms-scene, .calms-scene-foot{
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+#charList img, .cava img, .avatar, .av, img.char, .cbopt img, .calms-bc img{
+  image-rendering:auto!important;
+}
+
+td{ border-bottom-color:var(--line)!important; color:var(--text); }
+
+/* b449 다듬기: 특이성이 높은 구 양피지·갈색 규칙을 남색으로 덮음 */
+
+html[data-theme=dark],
+html[data-theme=dark] body{
+  --bg:#0b1020;
+  background:#0b1020!important;
+  background-image:none!important;
+  color:#e8ecf4!important;
+}
+html[data-theme=light],
+html[data-theme=light] body{
+  --bg:#d8dee8;
+  background:#d8dee8!important;
+  background-image:none!important;
+  color:#1a1f30!important;
+}
+
+/* 탭은 네온 버튼 테두리를 쓰지 않고, 한 줄로 이어지게 */
+html[data-theme] nav.tabs button.neonBtn,
+html[data-theme] #tabs button.neonBtn,
+html[data-theme] nav.tabs button,
+html[data-theme] #tabs button{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:2px solid transparent!important;
+  box-shadow:none!important;
+  color:#e8ecf4!important;
+  -webkit-text-fill-color:#e8ecf4!important;
+  text-shadow:none!important;
+  border-radius:0!important;
+}
+html[data-theme=light] nav.tabs button.neonBtn,
+html[data-theme=light] #tabs button.neonBtn,
+html[data-theme=light] nav.tabs button,
+html[data-theme=light] #tabs button{
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+}
+html[data-theme] nav.tabs button.on,
+html[data-theme] #tabs button.on{
+  border-bottom-color:#e8c55a!important;
+  color:#e8c55a!important;
+  -webkit-text-fill-color:#e8c55a!important;
+}
+html[data-theme=dark] nav.tabs button[data-tab=cal],
+html[data-theme=dark] #tabs button[data-tab=cal],
+html[data-theme=dark] nav.tabs button[data-tab=cal].neonBtn,
+html[data-theme=dark] #tabs button[data-tab=cal].neonBtn{
+  background:#ffd23c!important;
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+  border:0!important;
+  border-bottom:2px solid #ffd23c!important;
+}
+html[data-theme=light] nav.tabs button[data-tab=cal],
+html[data-theme=light] #tabs button[data-tab=cal],
+html[data-theme=light] nav.tabs button[data-tab=cal].neonBtn,
+html[data-theme=light] #tabs button[data-tab=cal].neonBtn{
+  background:#e0a800!important;
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+  border:0!important;
+  border-bottom:2px solid #e0a800!important;
+}
+html[data-theme=dark] nav.tabs button[data-tab=auto],
+html[data-theme=dark] #tabs button[data-tab=auto],
+html[data-theme=dark] nav.tabs button[data-tab=auto].neonBtn,
+html[data-theme=dark] #tabs button[data-tab=auto].neonBtn{
+  background:#ff4d5e!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border:0!important;
+}
+html[data-theme=light] nav.tabs button[data-tab=auto],
+html[data-theme=light] #tabs button[data-tab=auto],
+html[data-theme=light] nav.tabs button[data-tab=auto].neonBtn,
+html[data-theme=light] #tabs button[data-tab=auto].neonBtn{
+  background:#e0203a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border:0!important;
+}
+
+/* 월간 주차 줄·합산 바·빈 안내: 양피지 제거 */
+html[data-theme] #calMonthModal .calms-w,
+html[data-theme] #calMonthModal .calms-w.empty{
+  background:#181e32!important;
+  border:1px solid #2e3a55!important;
+  box-shadow:none!important;
+  color:#e8ecf4!important;
+  border-radius:0!important;
+  opacity:1;
+}
+html[data-theme=light] #calMonthModal .calms-w,
+html[data-theme=light] #calMonthModal .calms-w.empty{
+  background:#eef1f7!important;
+  border:1px solid #b8c0d0!important;
+  color:#1a1f30!important;
+}
+html[data-theme] #calMonthModal .calms-w:not(.empty){
+  background:#1c2438!important;
+  border:1px solid #e8c55a!important;
+}
+html[data-theme=light] #calMonthModal .calms-w:not(.empty){
+  background:#f7f8fc!important;
+  border:1px solid #8a6200!important;
+}
+html[data-theme] #calMonthModal .calms-tot{
+  background:#141a2e!important;
+  color:#e8c55a!important;
+  box-shadow:none!important;
+  border:1px solid #e8c55a!important;
+}
+html[data-theme] #calMonthModal .calms-tot small,
+html[data-theme] #calMonthModal .calms-tot b{ color:#e8c55a!important; }
+html[data-theme=light] #calMonthModal .calms-tot{
+  background:#eef1f7!important;
+  color:#6b4800!important;
+  border:1px solid #8a6200!important;
+}
+html[data-theme=light] #calMonthModal .calms-tot small,
+html[data-theme=light] #calMonthModal .calms-tot b{ color:#6b4800!important; }
+html[data-theme] #calMonthModal .calms-empty{
+  color:#9aa3b8!important;
+  background:#181e32!important;
+  border:1px dashed #2e3a55!important;
+}
+html[data-theme] #calMonthModal .calms-nav b,
+html[data-theme] #calSchedModal .calms-nav b{
+  color:#e8c55a!important;
+}
+html[data-theme=light] #calMonthModal .calms-nav b,
+html[data-theme=light] #calSchedModal .calms-nav b{
+  color:#6b4800!important;
+}
+html[data-theme] #calMonthModal .calms-prize{
+  background:linear-gradient(180deg,#1c2438,#161c2e)!important;
+  border:1px solid #e8c55a!important;
+  color:#e8ecf4!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] #calMonthModal .calms-prize{
+  background:linear-gradient(180deg,#f7f8fc,#eef1f7)!important;
+  border:1px solid #8a6200!important;
+  color:#1a1f30!important;
+}
+#calMonthModal .pxtbar{ color:#e8c55a!important; }
+
+/* 주차 화면 섹션·카드 */
+html[data-theme] .calwrap.calplain .calwsec h3{
+  color:#e8c55a!important;
+  background:transparent!important;
+  border-left:2px solid #e8c55a!important;
+  box-shadow:none!important;
+  padding:4px 8px!important;
+}
+html[data-theme=light] .calwrap.calplain .calwsec h3{
+  color:#6b4800!important;
+  border-left-color:#8a6200!important;
+}
+html[data-theme] .calwrap.calplain .calsi,
+html[data-theme] .calwrap.calplain .cal-overview,
+html[data-theme] .calwrap.calplain .calml{
+  background:#181e32!important;
+  border:1px solid #2e3a55!important;
+  box-shadow:none!important;
+  color:#e8ecf4!important;
+}
+html[data-theme=light] .calwrap.calplain .calsi,
+html[data-theme=light] .calwrap.calplain .cal-overview,
+html[data-theme=light] .calwrap.calplain .calml{
+  background:#eef1f7!important;
+  border:1px solid #b8c0d0!important;
+  color:#1a1f30!important;
+}
+html[data-theme] .calwrap.calplain .calmb,
+html[data-theme] .calwrap.calplain .calmb b,
+html[data-theme] .calwrap.calplain .calmb-t b{ color:#e8c55a!important; }
+html[data-theme=light] .calwrap.calplain .calmb,
+html[data-theme=light] .calwrap.calplain .calmb b,
+html[data-theme=light] .calwrap.calplain .calmb-t b{ color:#6b4800!important; }
+html[data-theme] .calwrap.calplain .cal-overview .calmb>span{
+  border-color:#2e3a55!important;
+  background:#141a2e!important;
+}
+html[data-theme=light] .calwrap.calplain .cal-overview .calmb>span{
+  border-color:#b8c0d0!important;
+  background:#f7f8fc!important;
+}
+html[data-theme] .calwrap.calplain .cal-navigation .calti{
+  box-shadow:none!important;
+  outline:none!important;
+  border:1px solid #2e3a55!important;
+  border-bottom:2px solid #e8c55a!important;
+}
+
+/* 선택 캐릭터: 크림 바탕 대신 남색+금 테두리 */
+html[data-theme] #charList .char.on,
+html[data-theme] .chars .char.on,
+html[data-theme] .wtabs .wtab.on,
+html[data-theme] .pc-tabs button.on,
+html[data-theme] .ftab.on{
+  background:#1c2438!important;
+  border-color:#e8c55a!important;
+  box-shadow:0 0 0 1px #e8c55a!important;
+  color:#e8ecf4!important;
+}
+html[data-theme=light] #charList .char.on,
+html[data-theme=light] .chars .char.on{
+  background:#f7f8fc!important;
+  border-color:#8a6200!important;
+  box-shadow:0 0 0 1px #8a6200!important;
+  color:#1a1f30!important;
+}
+
+/* 썬데이 카드 머리 */
+html[data-theme] .suncard h2,
+html[data-theme] .suncard .hd,
+html[data-theme] .stab{
+  background:#141a2e!important;
+  color:#e8c55a!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+html[data-theme] .suncard{
+  background:#12182a!important;
+  border:1px solid #2e3a55!important;
+  box-shadow:none!important;
+}
+
+/* 모달 배경·닫기 버튼도 얇게 */
+html[data-theme] .modal-bg{ background:rgba(6,10,20,.72)!important; backdrop-filter:none!important; }
+html[data-theme] .modal, html[data-theme] .svaskbox, html[data-theme] .ecbox, html[data-theme] .sunlb-in{
+  box-shadow:0 0 0 2px #e8c55a!important;
+  background:var(--panel,#12182a)!important;
+  color:var(--text)!important;
+  border-radius:0!important;
+}
+html[data-theme] .modalx, html[data-theme] .ringx, html[data-theme] .calbcls, html[data-theme] .ecx, html[data-theme] .sunlb-x{
+  border-radius:0!important;
+  background:#12182a!important;
+  color:#e8c55a!important;
+  box-shadow:none!important;
+  border:2px solid #e8c55a!important;
+}
+html[data-theme] .toast{
+  color:#e8ecf4!important;
+  background:#12182a!important;
+  border:1px solid #e8c55a!important;
+}
+
+/* b449 대비 보완 */
+html[data-theme=dark] .boss,
+html[data-theme=dark] .boss.done,
+html[data-theme=light] .boss,
+html[data-theme=light] .boss.done{
+  background:#181e32!important;
+  color:#e8ecf4!important;
+  border:1px solid #2e3a55!important;
+  box-shadow:none!important;
+}
+html[data-theme=dark] .boss.done{
+  border-color:#3d8a4a!important;
+  box-shadow:inset 3px 0 0 #3d8a4a!important;
+}
+html[data-theme=light] .boss,
+html[data-theme=light] .boss.done{
+  background:#eef1f7!important;
+  color:#1a1f30!important;
+  border:1px solid #b8c0d0!important;
+}
+html[data-theme=light] .boss.done{
+  border-color:#1e6410!important;
+  box-shadow:inset 3px 0 0 #1e6410!important;
+}
+html[data-theme=dark] .boss .bn,
+html[data-theme=dark] .boss .price,
+html[data-theme=dark] .boss span,
+html[data-theme=dark] .boss b{
+  color:#e8ecf4!important;
+  -webkit-text-fill-color:#e8ecf4!important;
+}
+html[data-theme=light] .boss .bn,
+html[data-theme=light] .boss .price,
+html[data-theme=light] .boss span,
+html[data-theme=light] .boss b{
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+}
+html[data-theme] .mainbadge{
+  background:#e8c55a!important;
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+}
+html[data-theme] .dmbadge{
+  background:#1f6f80!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html[data-theme=light] nav.tabs button.on,
+html[data-theme=light] #tabs button.on,
+html[data-theme=light] nav.tabs button.on.neonBtn,
+html[data-theme=light] #tabs button.on.neonBtn{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+  border-bottom-color:#8a6200!important;
+}
+/* 캘린더 노랑·자동 빨강은 위의 일반 on 규칙보다 우선 */
+html[data-theme=light] nav.tabs button[data-tab=cal].on,
+html[data-theme=light] #tabs button[data-tab=cal].on{
+  background:#e0a800!important;
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+  border-bottom-color:#e0a800!important;
+}
+html[data-theme=light] nav.tabs button[data-tab=auto].on,
+html[data-theme=light] #tabs button[data-tab=auto].on{
+  background:#e0203a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html[data-theme=light] .caltit,
+html[data-theme=light] .calrng,
+html[data-theme=light] .calwrap.calplain .cal-navigation .calti .caltit,
+html[data-theme=light] .calwrap.calplain .cal-navigation .calti .calrng{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+}
+html[data-theme=light] .tir-k{ color:#3a2714!important; fill:#3a2714!important; }
+
+/* b449 대비·hover 마무리 */
+html[data-theme=dark] .dn,
+html[data-theme=dark] .bdn,
+html[data-theme=dark] .pbtn,
+html[data-theme=dark] .seg button,
+html[data-theme] .pbtn.prevall,
+html[data-theme] .pbtn.pcancel,
+html[data-theme] .pbtn.psave{
+  color:#e8ecf4!important;
+  -webkit-text-fill-color:#e8ecf4!important;
+}
+html[data-theme=light] .dn,
+html[data-theme=light] .bdn,
+html[data-theme=light] .pbtn,
+html[data-theme=light] .seg button{
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+}
+html[data-theme=dark] .rpg-xy,
+html[data-theme=dark] .rpg-num,
+html[data-theme=dark] .rpg-t,
+html[data-theme=dark] .rpg-ing,
+html[data-theme=dark] .tsmn.rpg-t,
+html[data-theme=dark] .tsmn.rpg-ing{
+  color:#9aa3b8!important;
+  -webkit-text-fill-color:#9aa3b8!important;
+  filter:none!important;
+  text-shadow:none!important;
+}
+html[data-theme=light] .rpg-xy,
+html[data-theme=light] .rpg-num,
+html[data-theme=light] .rpg-t,
+html[data-theme=light] .rpg-ing{
+  color:#4a5368!important;
+  -webkit-text-fill-color:#4a5368!important;
+}
+html[data-theme=dark] .rpl,
+html[data-theme=dark] .rpn,
+html[data-theme=dark] .rplb,
+html[data-theme=dark] .rslab,
+html[data-theme=dark] .tsmn.rplb{
+  color:#6dcf5a!important;
+  -webkit-text-fill-color:#6dcf5a!important;
+}
+html[data-theme=light] .rpl,
+html[data-theme=light] .rpn,
+html[data-theme=light] .rplb,
+html[data-theme=light] .rslab{
+  color:#1e6410!important;
+  -webkit-text-fill-color:#1e6410!important;
+}
+/* 자동 기록 탭: 흰 글자는 15px에서 4.5 미달 → 진한 글자 */
+html[data-theme=dark] nav.tabs button[data-tab=auto],
+html[data-theme=dark] #tabs button[data-tab=auto],
+html[data-theme=dark] nav.tabs button[data-tab=auto].neonBtn,
+html[data-theme=dark] #tabs button[data-tab=auto].neonBtn,
+html[data-theme=light] nav.tabs button[data-tab=auto],
+html[data-theme=light] #tabs button[data-tab=auto]{
+  color:#1a0a10!important;
+  -webkit-text-fill-color:#1a0a10!important;
+}
+html[data-theme=light] #tabs button[data-tab=auto]{
+  background:#e0203a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+/* wait: light auto white on #e0203a may also fail. use dark text on both. */
+html[data-theme=light] nav.tabs button[data-tab=auto],
+html[data-theme=light] #tabs button[data-tab=auto],
+html[data-theme=light] nav.tabs button[data-tab=auto].on,
+html[data-theme=light] #tabs button[data-tab=auto].on{
+  color:#1a0a10!important;
+  -webkit-text-fill-color:#1a0a10!important;
+}
+html[data-theme=light] #view,
+html[data-theme=light] #side{
+  color:#1a1f30;
+}
+html[data-theme=light] .stat b,
+html[data-theme=light] #view .num,
+html[data-theme=light] .price{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+}
+
+/* 도트 버튼 hover: 살짝 떠오름 + 28px 그림자(b368) */
+html[data-theme] .neonBtn:not(.calscell):not(.calc):hover{
+  transform:translateY(-1px)!important;
+  box-shadow:0 0 28px rgba(232,197,90,.22)!important;
+}
+
+/* b449 특이성 높은 잔여 양피지 글자 덮기 */
+html[data-theme=dark] body .dn,
+html[data-theme=dark] body .drop .dn,
+html[data-theme=dark] body .bdn,
+html[data-theme=dark] body #bossKing .spk,
+html[data-theme=dark] body #bossLootKing .rg-old .bdn{
+  color:#e8ecf4!important;
+  -webkit-text-fill-color:#e8ecf4!important;
+  text-shadow:none!important;
+}
+html[data-theme=dark] body .rpl,
+html[data-theme=dark] body .rplb,
+html[data-theme=dark] body .rpn,
+html[data-theme=dark] body .rp-cl,
+html[data-theme=dark] body .rp-cl span,
+html[data-theme=dark] body .tsmn,
+html[data-theme=dark] body .tsmn.rplb,
+html[data-theme=dark] body .tsmn.rpx,
+html[data-theme=dark] body .rp-line .tsmn,
+html[data-theme=dark] body .rp-line .rpn,
+html[data-theme=dark] body .rp-line .rpl{
+  color:#6dcf5a!important;
+  -webkit-text-fill-color:#6dcf5a!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+html[data-theme=dark] body .seg button,
+html[data-theme=dark] body .seg button.on,
+html[data-theme=dark] body .seg button span,
+html[data-theme=dark] body .pbtn,
+html[data-theme=dark] body .pbtn.on,
+html[data-theme=dark] body .pbtn.prevall,
+html[data-theme=dark] body .pbtn.prevall.on,
+html[data-theme=dark] body .pbtn.pcancel,
+html[data-theme=dark] body .pbtn.pcancel.on,
+html[data-theme=dark] body .pbtn.psave,
+html[data-theme=dark] body .pbtn.psave.on{
+  color:#e8ecf4!important;
+  -webkit-text-fill-color:#e8ecf4!important;
+}
+html[data-theme=dark] body .seg button.on{
+  background:#1c2438!important;
+  border-color:#e8c55a!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] body .seg button,
+html[data-theme=light] body .seg button.on,
+html[data-theme=light] body .seg button span,
+html[data-theme=light] body .pbtn,
+html[data-theme=light] body .pbtn.on,
+html[data-theme=light] body .pbtn.prevall,
+html[data-theme=light] body .pbtn.prevall.on,
+html[data-theme=light] body .pbtn.pcancel,
+html[data-theme=light] body .pbtn.pcancel.on,
+html[data-theme=light] body .pbtn.psave,
+html[data-theme=light] body .pbtn.psave.on{
+  color:#1a1f30!important;
+  -webkit-text-fill-color:#1a1f30!important;
+}
+html[data-theme=light] body .seg button.on{
+  background:#eef1f7!important;
+  border-color:#8a6200!important;
+}
+html[data-theme=light] body .price,
+html[data-theme=light] body .stat b,
+html[data-theme=light] body #view .num{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+}
+
+/* b449 금액·순위 글자 대비 */
+html[data-theme=dark] body .stat b,
+html[data-theme=dark] body .stat strong,
+html[data-theme=dark] body #view .num,
+html[data-theme=dark] body .tir-k,
+html[data-theme=dark] body .tgoldv .tir-k,
+html[data-theme=dark] body .chart .tsv .tir-k,
+html[data-theme=dark] body .spk,
+html[data-theme=dark] body .rkn,
+html[data-theme=dark] body .rknm,
+html[data-theme=dark] body .rkno,
+html[data-theme=dark] body .rkname,
+html[data-theme=dark] body .md-gold,
+html[data-theme=dark] body .calap,
+html[data-theme=dark] body .chart .ctot,
+html[data-theme=dark] body .chart .ctot span,
+html[data-theme=dark] body .chart .ctot b,
+html[data-theme=dark] body .chart.lux .ctot span,
+html[data-theme=dark] body .chart.lux .ctot b{
+  color:#e8c55a!important;
+  -webkit-text-fill-color:#e8c55a!important;
+  text-shadow:none!important;
+}
+html[data-theme=dark] body .md-silver,
+html[data-theme=dark] body .md-silver .spk,
+html[data-theme=dark] body .rkno.md-silver,
+html[data-theme=dark] body .rkname.md-silver,
+html[data-theme=dark] body .rp-nm.md-silver,
+html[data-theme=dark] body .spk.md-silver{
+  color:#b0bed2!important;
+  -webkit-text-fill-color:#b0bed2!important;
+}
+html[data-theme=dark] body .md-bronze,
+html[data-theme=dark] body .rkno.md-bronze,
+html[data-theme=dark] body .rkname.md-bronze,
+html[data-theme=dark] body .rp-nm.md-bronze{
+  color:#d29664!important;
+  -webkit-text-fill-color:#d29664!important;
+}
+html[data-theme=light] body .stat b,
+html[data-theme=light] body .stat strong,
+html[data-theme=light] body #view .num,
+html[data-theme=light] body .tir-k,
+html[data-theme=light] body .tgoldv .tir-k,
+html[data-theme=light] body .chart .tsv .tir-k,
+html[data-theme=light] body .spk,
+html[data-theme=light] body .rkn,
+html[data-theme=light] body .rkname,
+html[data-theme=light] body .md-gold,
+html[data-theme=light] body .calap,
+html[data-theme=light] body .chart .ctot,
+html[data-theme=light] body .chart .ctot span,
+html[data-theme=light] body .chart .ctot b,
+html[data-theme=light] body .epgold,
+html[data-theme=light] body .expinc b,
+html[data-theme=light] body .sc.sc-gold{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+}
+
+/* b449 자동탭·블빵 글자 대비 */
+html[data-theme=light] body nav.tabs button[data-tab=auto],
+html[data-theme=light] body #tabs button[data-tab=auto],
+html[data-theme=light] body nav.tabs button[data-tab=auto].on,
+html[data-theme=light] body #tabs button[data-tab=auto].on,
+html[data-theme=light] body nav.tabs button[data-tab=auto].neonBtn,
+html[data-theme=light] body #tabs button[data-tab=auto].neonBtn{
+  background:#7a0c18!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html[data-theme=dark] body .ptx,
+html[data-theme=dark] body .ptx-w,
+html[data-theme=dark] body .ptx-l,
+html[data-theme=dark] body .ptx.ptx-w,
+html[data-theme=dark] body .ptx.ptx-l{
+  color:#7ec8e3!important;
+  -webkit-text-fill-color:#7ec8e3!important;
+  text-shadow:none!important;
+}
 </style>
 </head>
 <body>
@@ -8240,7 +9269,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b448'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b449'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
