@@ -4206,7 +4206,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b446'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b447'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4865,12 +4865,14 @@ function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove
   const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa pxnum">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
   const empty=st.empty?`<p class="muted cald-empty calms-empty">이 달 기록된 수익이나 아이템이 없어요.</p>`:'';
   const ch=st.bestC && S.characters.find(c=>c.id===st.bestC.id);
-  const face=ch?avatar(ch,'calms-av'):'';
+  const face=ch?avatar(ch,'calms-av'):'<span class="avatar calms-av calms-av-empty" aria-hidden="true"></span>';
+  const ico=st.bestI?itemIcon(st.bestI.k):'';
   const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b class="pxnum">${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
-    <div class="calms-best"><div class="calms-bc calms-prize"><span class="calms-badge calms-crown" aria-hidden="true"></span><span class="calms-lab">BEST 캐릭</span><div class="calms-hero">${face}<b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b></div><span class="calms-am pxnum">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
-    <div class="calms-bi calms-prize"><span class="calms-badge calms-trophy" aria-hidden="true"></span><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am pxnum">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
+    <div class="calms-best"><div class="calms-bc calms-prize"><span class="calms-badge calms-crown" aria-hidden="true"></span><span class="calms-lab">BEST 캐릭</span><div class="calms-hero"><span class="calms-ico">${face}</span><b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b></div><div class="calms-amrow"><span class="calms-am pxnum">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div></div>
+    <div class="calms-bi calms-prize"><span class="calms-badge calms-trophy" aria-hidden="true"></span><span class="calms-lab">BEST 아이템</span><div class="calms-hero"><span class="calms-ico">${ico||'<span class="calms-av calms-av-empty" aria-hidden="true"></span>'}</span><b class="calms-nm">${st.bestI?esc(ITEMS[st.bestI.k].n):'—'}</b></div><div class="calms-amrow"><span class="calms-am pxnum">${st.bestI?(calEok(st.bestI.m)+' 메소'):'기록 없음'}</span>${st.bestI?`<small class="calms-cnt">${st.bestI.n}회</small>`:''}</div></div></div>`;
+  const towns=['henesys','ellinia','kerning','perion','nautilus'];
   m.innerHTML=`<div class="modal wide calmsmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">월간 요약</h3>
-    <div class="calms-scene" aria-hidden="true"></div>
+    <div class="calms-scene" data-town="${towns[(mo-1+5)%5]}" aria-hidden="true"></div>
     <div class="calms-fg"><div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
     ${weeks}${empty}${sum}</div></div>`;
   m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calMO=null; calMonthRender(); });
