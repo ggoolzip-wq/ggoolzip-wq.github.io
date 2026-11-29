@@ -48,7 +48,8 @@ SAMPLE="""()=>{
       if(bg && bg[3]>0.6) return {rgb:bg.slice(0,3), via:(p.className||'').toString().slice(0,40), img:img&&img!=='none'};
       p=p.parentElement;
     }
-    return {rgb:[243,226,184], via:'fallback-paper', img:false};
+    const bodyBg=parse(getComputedStyle(document.body).backgroundColor)||parse(getComputedStyle(document.documentElement).backgroundColor);
+    return {rgb: bodyBg?bodyBg.slice(0,3):[11,16,32], via:'fallback-body', img:false};
   };
   const lows=[];
   const els=[...document.querySelectorAll('header, header *, #view, #view *, #side, #side *, .calwrap, .calwrap *, #calMonthModal .modal, #calMonthModal .modal *, #calSchedModal .modal, #calSchedModal .modal *')];
@@ -77,8 +78,9 @@ SAMPLE="""()=>{
     if((!col || (col[3]!==undefined && col[3]<0.1) || (col[0]+col[1]+col[2]===0 && (cs.color||'').includes('0, 0, 0, 0'))) && e.classList && (e.classList.contains('tir')||e.querySelector?.('.tir-g,.tl'))){
       const tl=e.querySelector?.('.tl');
       const f=tl && (tl.getAttribute('fill')||'');
-      if(f.includes('tirYL')||f.includes('tirY')) col=[107,72,0,1]; // #6b4800 mid
-      if(f.includes('#tirY') && e.closest('header')) col=[232,197,90,1];
+      const dark=document.documentElement.getAttribute('data-theme')!=='light';
+      if(f.includes('tirYL')) col=[107,72,0,1]; // #6b4800
+      else if(f.includes('tirY')) col= dark ? [232,197,90,1] : [107,72,0,1];
     }
     if(!col) continue;
     if((col[3]!==undefined && col[3]<0.12) || ((cs.color||'').includes('0, 0, 0, 0') && (!fillP || fillP[3]<0.12) && !e.closest('.tir'))) continue;
@@ -152,7 +154,30 @@ try:
         if uniq:
             for x in uniq[:25]:
                 print(' LOW', x)
-        check(lab+' 밝은 바탕 글자 대비 AA', not uniq, uniq[:15])
+        check(lab+' 다크 글자 대비 AA', not uniq, uniq[:15])
+        # light theme
+        pg.evaluate("()=>{try{localStorage.setItem('mapleBossTracker.theme','light')}catch(e){} if(typeof applyTheme==='function') applyTheme(); document.documentElement.dataset.theme='light';}")
+        pg.wait_for_timeout(300)
+        lows_l=[]
+        for tab in ('boss','total','loot','cal'):
+            loc=pg.locator(f'#tabs [data-tab={tab}]')
+            if not loc.count(): continue
+            loc.first.click(); pg.wait_for_timeout(300)
+            r=pg.evaluate(SAMPLE)
+            lows_l += [dict(x, tab='L-'+tab) for x in r['lows']]
+        open_month(pg)
+        r=pg.evaluate(SAMPLE); lows_l += [dict(x, tab='L-month') for x in r['lows']]
+        open_sched(pg)
+        r=pg.evaluate(SAMPLE); lows_l += [dict(x, tab='L-sched') for x in r['lows']]
+        uniqL=[]; seenL=set()
+        for x in lows_l:
+            k=(x['tab'],x['text'],x['cls'],x['ratio'])
+            if k in seenL: continue
+            seenL.add(k); uniqL.append(x)
+        if uniqL:
+            for x in uniqL[:25]:
+                print(' LOW-L', x)
+        check(lab+' 라이트 글자 대비 AA', not uniqL, uniqL[:15])
         pg.close()
     check('페이지 오류 없음', not errs, errs)
     b.close()
