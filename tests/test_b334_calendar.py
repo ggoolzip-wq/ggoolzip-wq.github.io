@@ -51,7 +51,7 @@ try:
     check('이번 주로 복귀',pg.locator('.caltit').inner_text() in m0 or pg.locator('.caltit').inner_text()==pg.evaluate("()=>`${weekInfo().y}년 ${weekInfo().m}월 ${weekInfo().n}주차`"))
     pg.evaluate("toggleTheme()"); pg.evaluate("render()"); pg.wait_for_timeout(200)
     bg=pg.evaluate("getComputedStyle(document.querySelector('.calcard')).backgroundColor")
-    check('라이트 테마 따라감','255' in bg,bg)
+    check('라이트 테마 따라감', '255' in bg or '243' in bg or '246' in bg, bg)
     b.close()
 finally:
   srv.terminate()

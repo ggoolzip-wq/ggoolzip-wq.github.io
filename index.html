@@ -2928,6 +2928,239 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
   .calscell { min-height: 64px; padding: 4px; }
   #calMonthModal .calmsmd, #calSchedModal .calschmd { padding: 18px 12px 14px; }
 }
+
+/* b446: 캘린더(주차·월간 요약·파티 일정)만 메이플풍 2D 도트 UI. 다른 탭은 그대로.
+   글꼴 Fusion Pixel 12px 비례 한글(SIL OFL 1.1, TakWolf, fonts/FusionPixel-OFL.txt).
+   풍경·왕관·트로피는 직접 그린 픽셀아트(넥슨 에셋 없음). 기존 아이템 아이콘·캐릭터 이미지는 그대로. */
+@font-face{font-family:'Fusion Pixel';src:url(fonts/fusion-pixel-12px-proportional-ko.otf.woff2) format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
+.pxitle, .pxnum, .calms-lab, .calms-am, .calms-wa, .calms-tot small, .calms-tot b,
+.calwrap.calplain .caltit, #calMonthModal .pxtbar, #calSchedModal .pxtbar {
+  font-family:'Fusion Pixel','Paperlogy',Pretendard,system-ui,sans-serif;
+  -webkit-font-smoothing:none; -moz-osx-font-smoothing:unset;
+}
+.calwrap.calplain .calcard.pxwin,
+#calMonthModal .calmsmd.pxwin,
+#calSchedModal .calschmd.pxwin {
+  --px-ink:#3a2714; --px-wood:#5a3014; --px-wood2:#3a1c0c; --px-gold:#e8c55a; --px-paper:#f3e2b8; --px-paper2:#efe0b4;
+  color:var(--px-ink)!important;
+  background:var(--px-paper)!important;
+  border:4px solid var(--px-wood)!important;
+  border-radius:0!important;
+  box-shadow:0 0 0 2px var(--px-gold), 0 0 0 6px var(--px-wood), 0 0 0 8px var(--px-wood2), 4px 6px 0 #1a0e08!important;
+  text-shadow:none!important;
+  overflow:hidden;
+  image-rendering:pixelated;
+}
+.calwrap.calplain .calcard.pxwin { padding:0!important; }
+.calwrap.calplain .pxwin .calhd,
+.calwrap.calplain .pxwin .calwbody,
+.calwrap.calplain .pxwin .calnote { padding-left:14px; padding-right:14px; }
+.calwrap.calplain .pxwin .calhd { margin:0 0 12px; padding-top:0; align-items:stretch; }
+.calwrap.calplain .pxwin .calwbody { padding-bottom:8px; }
+.calwrap.calplain .pxwin .calnote { padding-bottom:12px; color:#6a4a28!important; }
+
+/* 나무 제목 막대 */
+#calMonthModal .pxtbar, #calSchedModal .pxtbar {
+  margin:0 -22px 0; padding:8px 48px 8px 12px!important;
+  background:linear-gradient(#7a4a22,#5a3014);
+  color:#ffe9a0!important; text-shadow:1px 1px 0 #2a1408!important;
+  font-size:24px; line-height:24px; font-weight:400; text-align:center;
+  border-bottom:3px solid #e8c55a;
+}
+#calMonthModal .calmsmd, #calSchedModal .calschmd { padding:0 22px 16px!important; }
+#calMonthModal .modalx, #calSchedModal .modalx,
+.calwrap.calplain .pxwin .modalx {
+  top:6px; right:6px; width:32px; height:32px; min-width:32px;
+  border-radius:0!important; background:#efe0b4!important; color:#3a2714!important;
+  box-shadow:0 0 0 2px #5a3014, 0 0 0 3px #e8c55a!important;
+}
+
+/* 주차 화면 */
+.calwrap.calplain .cal-navigation .calti {
+  border-radius:0!important;
+  background-color:#5a3014!important;
+  background-image:linear-gradient(#7a4a22,#5a3014)!important;
+  color:#ffe9a0!important;
+  box-shadow:inset 0 -3px 0 #e8c55a, 2px 2px 0 #1a0e08!important;
+  text-shadow:1px 1px 0 #2a1408!important;
+}
+.calwrap.calplain .cal-navigation .calti:is(:hover,:focus-visible,[aria-expanded=true]) {
+  background-color:#6a3c18!important;
+  background-image:linear-gradient(#926032,#6a3c18)!important;
+}
+.calwrap.calplain .cal-navigation .calti .caltit { color:#ffe9a0; font-size:24px; line-height:24px; font-weight:400; }
+.calwrap.calplain .cal-navigation .calti .calrng { color:#f0d9a0; opacity:.95; font-size:12px; }
+html body .calcard .calhd h2.calti, html body .calcard .calhd .calti.calym { color:#ffe9a0!important; text-shadow:1px 1px 0 #2a1408!important; }
+.calwrap.calplain .calacts .neonBtn,
+#calMonthModal .neonBtn,
+#calSchedModal .calschmd .calms-nav .neonBtn,
+#calSchedModal .calschmd > .calms-nav .neonBtn,
+#calMonthModal .calms-nav .neonBtn,
+#calSchedModal .neonBtn.nb-cyan {
+  border-radius:0!important;
+  box-shadow:0 0 0 2px #3a1c0c, 0 0 0 3px #e8c55a, 2px 2px 0 #1a0e08!important;
+  text-shadow:none!important;
+  image-rendering:pixelated;
+}
+.calwrap.calplain .calwsec h3 {
+  font-size:16px; margin:0 0 10px;
+  color:#5a3014;
+  padding:4px 8px 4px 10px;
+  background:color-mix(in srgb,#e8c55a 35%, #f3e2b8);
+  border-left:6px solid #5a3014;
+  box-shadow:2px 2px 0 #d4b56a;
+}
+.calwrap.calplain .calsi, .calwrap.calplain .cal-overview, .calwrap.calplain .calml {
+  border-radius:0!important;
+  background:#fff6dc; border:2px solid #b8894a;
+  box-shadow:2px 2px 0 #8a5a28;
+}
+.calwrap.calplain .cal-overview { padding:10px 12px; }
+.calwrap.calplain .calsi { padding:8px 10px; }
+.calwrap.calplain .calml { padding:8px; margin-top:10px; }
+.calwrap.calplain .calwparty .calsl { gap:6px; }
+.calwrap.calplain .avatar img, .calwrap.calplain .bicon, .calwrap.calplain .calmr img {
+  image-rendering:auto;
+}
+
+/* 월간 요약: 도트 풍경 배경 + 보상 카드 */
+#calMonthModal .calmsmd.pxwin { position:relative; }
+#calMonthModal .calms-scene {
+  position:absolute; left:0; right:0; top:39px; height:128px;
+  background:#7ec8ff url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAC0CAYAAADl5PURAAAGkElEQVR42u3dPYwUVQDA8TfkYkFMoLjiMOQi0tCg3IkhQUKJhQX4WXiNhY1ihzFwog1fRsFCURtL8YOIQmEMloYYiccdQoOaU0OIUFwBCaGwcC10E3a9u92d3dl5M+/36+7Yvd19s/vmP293h+yNHxqNAJCgFYYAMAECmAAB0jCSBUuAgAIESKwAs8woAAoQIK0CNAaAAgRQgAAKEKDWBRgkINCl1x/Yd76Xyx/47cgWBQgQYwEKQKAosc8vChBQgMThtUdCV2ssh34MW4wWhT8f1061/Wa8p+vvb7v+oWsnFCBAHAUoAUs1vTmcz3O9pUrx8IwyJF6xzTcKEEi4ACM/H+C+zdn1bi53ZKaxpqL7xJafLs/fOhdCCBvXr9qW7685vyN9vN7WTbcdWYz39wfvGW/5e9Pr9rW+bn8/XOoRiwIEUi7AuA7K924O1/Ncb6lSfHMmRF2GzeLr9vedC3CVNUAqdPxT7vyjAIF0CzD2j2pfnl+YDSGEjetHJ3PuYqL29c1Vewa8S4UqJaACBCilAGMLhmbxdfv7zjuY0cdtZhCAChCgpQAjS8Bvbg222HzTBSIuQGuAAGUVoDEAyirAkm9fAQLpTsBvX2j48ii5vTIZ5ru53NHZsN5oVXD7rmk7H2Dbd3s7+utqyzeTjl53PkCAKIxkmQCke3smsvk811uqFI/NNZRhSoeckc03ChBItwANAf04f2XhXAghbNkwus1o1M+xGx+3HgGMT/d1/dgoQCDdAsycPoQcxdft7zvJwqg1wBqLfX5RgEC6E/Q7cz4HCKRJAQLJGvG/iAEKECC9AvQuMKAAARIrQAEIKEAAEyCACRCgzvyfIIACBEivACUgoAABUitAYwAoQIDUClACAgoQILUCNAaAAgQwAQKYAAHqzLvAgAIESK8AjQGgAAEUIIACBKh3AUpAQAECpFaAxgBQgAAmQAATIECdeRcYUIAA6RWgMQAUIEBqBSgBAQUIkFoBGgNAAQIoQAAFCFDrAgwSEFCAAIkVoAAEFCCAAgRQgAA1L0AJCChAgNQK0BgAChBAAUJ0zlyaGurt7XzwhEFXgAD1lZ34udEwDJReeD9NVeJ+7nxIGSpAgDoU4CcKkBKcrkjxdbJLESpAgEoW4KclF+CHc4+1/PzixNmh3v5XAy6RJxRBoeNbFZ4HChAg7gL87JdyCnD6+MYQQghrt97X8vuXJgdbgF9ejLNAntxUr0KIdZxtb8+P5baDAgTSLcDPh1yA78/+u+Z37fs/F/33ZhHu7rIET9W8PJ6KrBxOKb2ot2/z9dW0e/Ks58UyFCCQrNLOB/ju3udDCCG89d23i6dp2/36Yi7N8uh2z/r0RH8lker4xrp9e92ee99bfE19UK/vuj4/FCCQrOzkr8NZAzx45tEQQgir197b1eVvXrsdQghhw/j9hd6vG38vtPw8tmLUs4LoNQvx+IXu1tRffvisIwAFCHBXAT578rllC/CZicG8S3XgvwLsVVEFOHPuUsseUgFSRc0jmFe37wghLL2m7nmtAAF6K8BBuXL1jygKsLnH7LRmYo9JzJqvp9jW1PO+HssqVQUIJGsk1Qfe6XOI9LgnX1gY6u2NjSr0u8uuapZagx82BQgowLprXzPpVH7Ny8e2ZpJK4eW9P4MuQ58TDYWO5//W4rcOd5wVIKAAi9ZeUmMfzS6+h3hhstD7UdU1k9SLL+/9zluEsaxR1VUsa/AKEFCASkTppfT4lirD2Nao6iLWNXgFCChARaL0Uh6P9iKM/XOig15TH9bzI7Y1eAUIKMBhl8dYTcoptm8kKL186v450dTf1VeAAEUVYOx7mNUrW8+asen01UUvd3HXeCGPu989l7Ibjrp9TrRuz5tBH5EpQEABDnuP0mtp2RNTpe068O8kdyofmyJXISpAQAEqFFD8RSlqDb7f7aIAgXQL0J4Kqi+1NfVBUYBAugVoCCCeNSoUIIACLJI9OaAAARMggAkQIBHeBQaGLpY1eAUIOAQGMAECJMIaICzC50QVIIAJEMAECGACBDABAlSWd4Ejs//OykL//sGVd5J8/LE/bhQggAKk/MIaVDEVXbSxPu5Ot6tIFSCAAqS6pehxowABTIAAJkAAEyCACRDABAhgAgQwAQKYAAFMgAAmQIDC+C5wZIo6S0jVvuNat7PRoAABopJt/2BHwzBQdDGleibqqjx+BQigAAEUIIAJEMAECGACBDABApgAAUyAACZAABMgQJT+AWbCxOLxEcUqAAAAAElFTkSuQmCC) center top / cover no-repeat;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  z-index:0; pointer-events:none;
+  border-bottom:3px solid #5a3014;
+}
+[data-theme=dark] #calMonthModal .calms-scene {
+  background-color:#2a2450; background-image:url(data:image/png;base64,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);
+}
+#calMonthModal .calms-fg {
+  position:relative; z-index:1;
+  margin-top:88px;
+  padding:12px 4px 4px;
+  background:linear-gradient(180deg, rgba(243,226,184,.55) 0, var(--px-paper, #f3e2b8) 28px);
+}
+#calMonthModal .calms-nav { margin:0 0 12px; }
+#calMonthModal .calms-nav b, #calSchedModal .calms-nav b { color:#3a2714; font-size:24px; line-height:24px; font-weight:400; min-width:8.5em; }
+#calMonthModal .calms-w {
+  border-radius:0; padding:8px 10px;
+  background:#fff6dc; border:2px solid #b8894a; box-shadow:2px 2px 0 #8a5a28;
+}
+#calMonthModal .calms-w.empty { opacity:.7; background:#efe6c8; }
+#calMonthModal .calms-tot {
+  border:0; border-top:0; border-bottom:0; margin:10px 0 14px; padding:10px 12px;
+  background:#5a3014; color:#ffe9a0; box-shadow:2px 2px 0 #1a0e08, inset 0 0 0 2px #e8c55a;
+}
+#calMonthModal .calms-tot small, #calMonthModal .calms-tot b { color:#ffe9a0; opacity:1; }
+#calMonthModal .calms-tot b { font-size:24px; line-height:24px; font-weight:400; }
+#calMonthModal .calms-empty { color:#6a4a28; background:#fff6dc; border:2px dashed #b8894a; padding:24px 8px; }
+
+/* BEST 보상 카드 */
+#calMonthModal .calms-best { gap:12px; align-items:stretch; }
+#calMonthModal .calms-prize {
+  position:relative; overflow:hidden;
+  border-radius:0; padding:14px 12px 12px 14px;
+  background:linear-gradient(#fff4c2,#f0d27a);
+  border:3px solid #c4921a;
+  box-shadow:0 0 0 2px #ffe9a0, 0 0 0 4px #8a5a14, 3px 4px 0 #5a3a0a;
+  min-height:120px;
+}
+#calMonthModal .calms-badge {
+  position:absolute; top:8px; right:8px;
+  width:32px; height:32px;
+  background-size:32px 32px; background-repeat:no-repeat;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  filter:drop-shadow(1px 1px 0 #5a3a0a);
+}
+#calMonthModal .calms-crown { background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAuElEQVR42mNgoBDcMTL6f8fI6D+5+pkYBhgwkqrh/7MKiG8f7cKuQM4NYrBUB+PwCoH/J8iLZ0aLc4yDOgSYsMUxPJ6pCHCZO3jSACyO72ZB+MrTUOOQ3DQAA7jMHfAQYEEXgLmQ2gCXuYMvF4w4B7AQUnCiR+T/yAiBk0ceMTAwMDCY28ihKEDnUwpg9gyBNACt16kGcLQfRrPhIE4DuNp8wz8EqJ36McCcQR4CJ5fNGVm5YBSMAgBNgjiw0E8oKwAAAABJRU5ErkJggg==); }
+#calMonthModal .calms-trophy { background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAkUlEQVR42mNgGOmAkViF/08Y/SfJYItzRJnNNNAhwEKyDjk3/PKPdpFk3OANgRM9Iv8ZGBgYzG3kyDIYlmZOHnnEwMDAwGBR8oZxUIbAqANGHTDqgNG6gJFcjbCSEgZwlXSjiXDUAUM/F5Ca/0ktD0ajYPCmAfSSzjwqhSSDTy6bw0BMSTl0+gXoPho2aWAUAAAT1CU9sR6B6gAAAABJRU5ErkJggg==); }
+#calMonthModal .calms-lab {
+  font-size:12px; line-height:12px; letter-spacing:0;
+  color:#8a4f10; opacity:1; font-weight:400;
+}
+#calMonthModal .calms-hero { display:flex; align-items:center; gap:10px; margin:8px 0 6px; }
+#calMonthModal .calms-av, #calMonthModal .avatar.calms-av {
+  width:64px; height:64px; min-width:64px; border-radius:0;
+  border:2px solid #5a3014; background:#fff; box-shadow:2px 2px 0 #8a5a28;
+  overflow:hidden;
+}
+#calMonthModal .avatar.calms-av img { width:64px; height:64px; object-fit:contain; image-rendering:auto; }
+#calMonthModal .calms-nm { font-size:16px; line-height:20px; color:#3a2714; gap:8px; }
+#calMonthModal .calms-nm img { width:32px; height:32px; image-rendering:auto; }
+#calMonthModal .calms-am { font-size:24px; line-height:24px; color:#8a3c08; opacity:1; font-weight:400; }
+#calMonthModal .calms-prize::before,
+#calMonthModal .calms-prize::after {
+  content:""; position:absolute; width:4px; height:4px; background:#fff8d0; pointer-events:none;
+  box-shadow:0 0 0 1px #ffe680, 8px -6px 0 #fff, -10px 8px 0 #fff8d0, 14px 10px 0 #fff;
+  animation:calms-spark 1.6s steps(2,end) infinite;
+}
+#calMonthModal .calms-prize::before { top:10px; left:10px; animation-delay:0s; }
+#calMonthModal .calms-prize::after { bottom:12px; right:40px; animation-delay:.8s; }
+@keyframes calms-spark { 0%,100%{opacity:1} 50%{opacity:.15} }
+
+/* 파티 일정 달력 칸 — 도트 타일, 일정 테두리 색은 기존 규칙 유지 */
+#calSchedModal .calschmd { color:#3a2714; }
+#calSchedModal .calschwk { color:#5a3014; margin-top:12px; }
+#calSchedModal .calschwk .sun, #calSchedModal .calscell.sun .cald { color:#c43b4a; }
+#calSchedModal .calschwk .sat, #calSchedModal .calscell.sat .cald { color:#2a62c8; }
+#calSchedModal .calscell {
+  border-radius:0!important; background:#fff6dc; border:2px solid #c9a36a;
+  box-shadow:none; color:#3a2714;
+}
+#calSchedModal .calscell.pad { background:none; border:none; box-shadow:none; }
+#calSchedModal .calscell.past { opacity:.45; background:#efe6c8; border:1px dashed color-mix(in srgb, var(--n1) 18%, transparent); }
+#calSchedModal .calscell.has { border:1.5px solid #ff3b6b; box-shadow:none; }
+#calSchedModal .calscell.today { border:2px solid #ff52c8; box-shadow:none; }
+#calSchedModal .calscell.today.has { border:2px solid #ff3b6b; box-shadow:none; }
+#calSchedModal .calscell.past.has { border:1px dashed color-mix(in srgb, var(--n1) 18%, transparent); }
+[data-theme=light] #calSchedModal .calscell.has { border-color:#e0144c; }
+[data-theme=light] #calSchedModal .calscell.today { border-color:#ff52c8; }
+[data-theme=light] #calSchedModal .calscell.today.has { border-color:#e0144c; }
+[data-theme=light] #calSchedModal .calscell.past.has { border-color:#d9cfc4; }
+[data-theme=light] #calSchedModal .calscell.past { background:#f4f0ea; }
+#calSchedModal .calscell.neonBtn { background:#fff6dc; color:#3a2714; text-shadow:none; }
+#calSchedModal .hint, #calSchedModal .muted { color:#6a4a28!important; }
+
+/* 밝은 테마에서도 창은 양피지·나무 (글자 대비 유지) */
+[data-theme=light] .calwrap.calplain .calcard.pxwin,
+[data-theme=light] #calMonthModal .calmsmd.pxwin,
+[data-theme=light] #calSchedModal .calschmd.pxwin {
+  color:#3a2714!important; background:#f3e2b8!important;
+}
+[data-theme=light] #calMonthModal .pxtbar, [data-theme=light] #calSchedModal .pxtbar { color:#ffe9a0!important; text-shadow:1px 1px 0 #2a1408!important; }
+[data-theme=light] .calwrap.calplain .calwsec h3 { color:#5a3014; }
+
+@media (max-width:768px) {
+  #calMonthModal .calms-scene { height:88px; }
+  #calMonthModal .calms-fg { margin-top:56px; padding-top:8px; }
+  #calMonthModal .calms-prize::before, #calMonthModal .calms-prize::after { display:none; }
+  #calMonthModal .calms-prize { min-height:0; padding:10px; }
+  #calMonthModal .avatar.calms-av, #calMonthModal .calms-av { width:48px; height:48px; min-width:48px; }
+  #calMonthModal .avatar.calms-av img { width:48px; height:48px; }
+  #calMonthModal .calms-am, #calMonthModal .calms-tot b, #calMonthModal .calms-nav b,
+  .calwrap.calplain .cal-navigation .calti .caltit { font-size:16px; line-height:16px; }
+  #calMonthModal .pxtbar, #calSchedModal .pxtbar { font-size:16px; line-height:16px; padding:6px 40px 6px 8px!important; margin:0 -12px 0!important; }
+  #calMonthModal .calmsmd, #calSchedModal .calschmd { padding:0 12px 12px!important; }
+  .calwrap.calplain .pxwin .calhd, .calwrap.calplain .pxwin .calwbody, .calwrap.calplain .pxwin .calnote { padding-left:8px; padding-right:8px; }
+  .calwrap.calplain .calcard.pxwin, #calMonthModal .calmsmd.pxwin, #calSchedModal .calschmd.pxwin {
+    box-shadow:0 0 0 2px #e8c55a, 0 0 0 4px #5a3014, 2px 3px 0 #1a0e08!important;
+  }
+}
+
+/* b446: 양피지 위 수익 요약 대비 + 모바일 일정 줄 줄바꿈 */
+.calwrap.calplain .calmb { color:#6a4a28; }
+.calwrap.calplain .calmb b { color:#8a3c08; }
+.calwrap.calplain .calmb-t { border-color:rgba(138,60,8,.3); }
+.calwrap.calplain .calmb-t b { color:#6a2a00; }
+.calwrap.calplain .cal-overview .calmb>span { border-color:#c9a36a; background:#fffaf0; border-radius:0; }
+.calwrap.calplain .calsc { min-width:0; }
+.calwrap.calplain .calscc { white-space:nowrap; }
+@media (max-width:768px) {
+  .calwrap.calplain .calsi:not(.calsim) { flex-wrap:wrap; }
+  .calwrap.calplain .calsi:not(.calsim) .calndel { order:3; margin-left:auto; }
+  .calwrap.calplain .calsi:not(.calsim) .calsc { order:4; flex:1 1 100%; }
+}
 </style>
 </head>
 <body>
@@ -7280,7 +7513,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b445'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b446'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -7936,14 +8169,17 @@ function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove
   if(!m){ m=document.createElement('div'); m.id='calMonthModal'; m.className='modal-bg show calmmod'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','월간 요약'); document.body.appendChild(m); }
   const y=calMO.y, mo=calMO.m, R=calRecs(calLoad()), st=calMonthStats(R,y,mo);
   const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
-  const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
+  const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa pxnum">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
   const empty=st.empty?`<p class="muted cald-empty calms-empty">이 달 기록된 수익이나 아이템이 없어요.</p>`:'';
-  const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b>${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
-    <div class="calms-best"><div class="calms-bc"><span class="calms-lab">BEST 캐릭</span><b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b><span class="calms-am">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
-    <div class="calms-bi"><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
-  m.innerHTML=`<div class="modal wide calmsmd">${MODAL_X}<h3>월간 요약</h3>
-    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
-    ${weeks}${empty}${sum}</div>`;
+  const ch=st.bestC && S.characters.find(c=>c.id===st.bestC.id);
+  const face=ch?avatar(ch,'calms-av'):'';
+  const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b class="pxnum">${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
+    <div class="calms-best"><div class="calms-bc calms-prize"><span class="calms-badge calms-crown" aria-hidden="true"></span><span class="calms-lab">BEST 캐릭</span><div class="calms-hero">${face}<b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b></div><span class="calms-am pxnum">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
+    <div class="calms-bi calms-prize"><span class="calms-badge calms-trophy" aria-hidden="true"></span><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am pxnum">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
+  m.innerHTML=`<div class="modal wide calmsmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">월간 요약</h3>
+    <div class="calms-scene" aria-hidden="true"></div>
+    <div class="calms-fg"><div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
+    ${weeks}${empty}${sum}</div></div>`;
   m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calMO=null; calMonthRender(); });
   m.querySelectorAll('[data-calmomv]').forEach(b=>b.onclick=()=>{ let y=calMO.y, mo=calMO.m+(+b.dataset.calmomv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calMO={y,m:mo}; calMonthRender(); });
 }
@@ -7962,8 +8198,8 @@ function calSchedRender(){ let m=$('#calSchedModal'); if(!calSO){ if(m) m.remove
     const cls=`calscell${past?' past':''}${has?' has':''}${id===today?' today':''}${d===1||new Date(Date.UTC(y,mo-1,d)).getUTCDay()===0?' sun':''}${new Date(Date.UTC(y,mo-1,d)).getUTCDay()===6?' sat':''}`;
     if(past) cells.push(`<div class="${cls}" data-calsday="${id}" aria-disabled="true"><span class="cald">${d}</span>${body}</div>`);
     else cells.push(`<button type="button" class="neonBtn nb-violet ${cls}" data-calsday="${id}" aria-label="${id} 파티 보스 일정"><span class="cald">${d}</span>${body}</button>`); }
-  m.innerHTML=`<div class="modal wide calschmd">${MODAL_X}<h3>파티보스 일정 관리</h3>
-    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="1" aria-label="다음 달">›</button></div>
+  m.innerHTML=`<div class="modal wide calschmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">파티보스 일정 관리</h3>
+    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="1" aria-label="다음 달">›</button></div>
     <div class="calschwk">${['일','월','화','수','목','금','토'].map(w=>`<span class="${w==='일'?'sun':w==='토'?'sat':''}">${w}</span>`).join('')}</div>
     <div class="calschgrid">${cells.join('')}</div>
     <p class="muted calnote">이미 지난 날짜는 일정을 볼 수만 있고, 오늘과 이후 날짜를 누르면 파티 보스 일정을 추가할 수 있어요.</p></div>`;
@@ -7976,7 +8212,7 @@ function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId
   if(!calDef){ calDef=1; calSel=null; }
   const W=weekInfo(calWeek), days=weekDays(W.id);
   calMon=`${W.y}-${pad(W.m)}`;
-  v.innerHTML=`<div class="calwrap calweek calplain"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
+  v.innerHTML=`<div class="calwrap calweek calplain"><div class="card calcard pxwin"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
     <div class="calacts"><button type="button" class="neonBtn nb-crimson calsched" data-calsched>파티보스 일정 관리</button><button type="button" class="neonBtn nb-gold calsum" data-calmonth>월간 요약</button></div></div>
     <div class="calwbody">${calWeekParty(days)}${calWeekRecs(R,days)}</div>
     <div class="muted calnote">≈ 정확한 날짜가 없어 목요일 리셋일·처치일 등으로 어림한 기록 · API 키를 지운 캐릭터 제외</div></div></div>`;
