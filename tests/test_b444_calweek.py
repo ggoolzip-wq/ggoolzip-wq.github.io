@@ -150,8 +150,8 @@ try:
     pop=pg.evaluate("()=>({open:!!document.querySelector('#calYP'), weeks:[...document.querySelectorAll('[data-calwk]')].map(b=>({id:b.dataset.calwk, t:b.textContent.trim()}))})")
     check('주차 선택 팝오버', pop['open'] and any(x['id']==info['week'] for x in pop['weeks']), pop)
     # 같은 달의 주차 수
-    n_expected=pg.evaluate("()=>weeksOfMonth(weekInfo().y, weekInfo().m).length")
-    check('팝오버 주차 수 = 그 달 목요일 수', len(pop['weeks'])==n_expected, (len(pop['weeks']), n_expected, pop['weeks']))
+    n_expected=pg.evaluate("()=>weeksForPicker(weekInfo().y, weekInfo().m).length")
+    check('팝오버 주차 수 = 그 달(+겹치는 전월 주) 목록', len(pop['weeks'])==n_expected, (len(pop['weeks']), n_expected, pop['weeks']))
 
     # 저장 키는 그대로
     store=pg.evaluate("()=>Object.keys(localStorage).sort()")

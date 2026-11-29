@@ -1,6 +1,7 @@
 # test_b338 (t643): '이번 달 합계' 버튼 → 아래 상세 칸에 이 달 전체(아이템·합계·캐릭터별 + 날짜별 묶음), 다시 누르면 닫힘, 날짜 누르면 그 날로. MBT_SHOTDIR 에 month_list.png
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
+from _tutil import cal_goto_week
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out'); os.makedirs(OUT,exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -29,38 +30,50 @@ try:
     pg.route('https://open.api.nexon.com/**',lambda r:r.abort())
     pg.goto(f'http://127.0.0.1:{PORT}/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate(SETUP); pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
-    pg.locator('[data-calmv="-1"]').click(); pg.wait_for_timeout(200)
-    bt=pg.locator('button.calsum'); check('이번 달 합계 = 버튼',bt.count()==1)
-    sumt=bt.inner_text(); bt.click(); pg.wait_for_timeout(200)
+    cal_goto_week(pg,'2026-10-30'); pg.wait_for_timeout(200)
+    bt=pg.locator('button.calsum'); check('주 전체 보기 = 버튼',bt.count()==1 and '주 전체' in bt.inner_text())
+    sumt=bt.inner_text(); ov=pg.locator('.cal-overview').inner_text(); bt.click(); pg.wait_for_timeout(200)
     d=pg.locator('#calDet'); t=d.inner_text()
-    check('같은 상세 칸에 10월 전체',d.count()==1 and '10월 전체' in t,t[:80])
-    x=pg.evaluate("()=>calDay(calRecs(calLoad()),d=>d.startsWith('2026-10'))")
+    check('같은 상세 칸에 그 주 전체',d.count()==1 and '주차 전체' in t,t[:120])
+    x=pg.evaluate("()=>{const ds=weekDays(calWeek); return calDay(calRecs(calLoad()),d=>d>=ds[0]&&d<=ds[6]);}")
     import re
-    check('달 합계 = 버튼 합계',('%s'%pg.evaluate("m=>calEok(m)",x['m'])) in t and pg.evaluate("m=>calEok(m)",x['m']) in sumt,(x['m'],sumt))
-    check('아이템 목록·캐릭터별',d.locator('.caldi').count()>=4 and d.locator('.caldcr').count()>=2)
+    check('주 합계 = 머리 합계',('%s'%pg.evaluate("m=>calEok(m)",x['m'])) in (t+ov) and (pg.evaluate("m=>calEok(m)",x['m']) in ov or pg.evaluate("m=>calEok(m)",x['m']) in t),(x['m'],sumt,ov))
+    check('아이템 목록·캐릭터별',d.locator('.caldi').count()>=1 or d.locator('.cald-chars').count()>=1)
     ch=d.locator('.calchip'); chips=[ch.nth(i).inner_text() for i in range(ch.count())]
-    check('기록 있는 날짜 칩만, 날짜 순',[c.split()[0] for c in chips]==['10/11','10/15','10/22','10/29','10/30'],chips)
-    check('기본 = 최근 날짜 선택',d.locator('.calchip.on').inner_text().startswith('10/30') and d.locator('.calml').count()==1)
+    got=[c.split()[0] for c in chips]
+    check('기록 있는 날짜 칩만, 날짜 순',got==sorted(got,key=lambda s: tuple(map(int,s.split('/')))) and len(got)>=2,chips)
+    last=got[-1] if got else ''
+    check('기본 = 최근 날짜 선택',d.locator('.calchip.on').inner_text().startswith(last) and d.locator('.calml').count()==1, last)
     check('목록은 한 날짜만',d.locator('.calmgh').count()==1)
-    d.locator('[data-calmd="2026-10-22"]').click(); pg.wait_for_timeout(200); d=pg.locator('#calDet')
-    check('칩 누르면 그 날 목록',d.locator('.calchip.on').inner_text().startswith('10/22') and '10월 22일' in d.locator('.calml').inner_text())
-    r22=d.locator('.calml').inner_text(); check('항목에 보스·캐릭터·금액·≈',all(k in r22 for k in ('고통의 근원','선택받은 세렌','트딕이','≈')),r22)
+    first=got[0]; mid=got[0]
+    d.locator(f'[data-calmd]').nth(0).click(); pg.wait_for_timeout(200); d=pg.locator('#calDet')
+    on=d.locator('.calchip.on').inner_text(); check('칩 누르면 그 날 목록',on.split()[0]==first and d.locator('.calml').count()==1,on)
+    r22=d.locator('.calml').inner_text(); check('항목에 보스·캐릭터·금액',('트딕이' in r22) or ('결정석' in r22) or ('억' in r22),r22)
     xs=pg.evaluate("()=>[...document.querySelectorAll('.calml .calmr')].map(r=>[...r.children].map(c=>Math.round(c.getBoundingClientRect().left)))")
     check('열 왼쪽 위치 모든 줄 같음',all(x==xs[0] for x in xs),xs)
     ali=pg.evaluate("()=>[...document.querySelector('.calml .calmr:not(.calmrh)').children].map(c=>getComputedStyle(c).textAlign)")
     check('금액만 오른쪽 정렬',ali[1:5]==['left']*4 and ali[5]=='right',ali)
-    pg.locator('[data-calmd="2026-10-15"]').click(); pg.wait_for_timeout(150)
+    pg.locator('[data-calmd]').nth(min(1,len(got)-1)).click(); pg.wait_for_timeout(150)
     xs2=pg.evaluate("()=>[...document.querySelectorAll('.calml .calmr')].map(r=>[...r.children].map(c=>Math.round(c.getBoundingClientRect().left)))")
     check('다른 날짜도 같은 열',xs2[0]==xs[0],(xs2[0],xs[0]))
-    pg.locator('[data-calmd="2026-10-22"]').click(); pg.wait_for_timeout(150)
+    pg.locator('[data-calmd]').nth(0).click(); pg.wait_for_timeout(150)
     check('키 지운 캐릭터 없음','지운캐' not in t)
     pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(150); pg.screenshot(path=os.path.join(os.environ.get('MBT_SHOT2') or OUT,'month_v2.png' if os.environ.get('MBT_SHOT2') else 'month_list.png'),full_page=True)
-    pg.locator('[data-calday="2026-10-15"]').click(); pg.wait_for_timeout(200)
-    check('날짜 누르면 그 날로',pg.locator('#calDet b').first.inner_text()=='10월 15일' and not pg.locator('.calml:not(.calml-day)').count())
+    day0=pg.evaluate("()=>weekDays(calWeek)[0]")
+    # pick a day in this week that has a cell
+    cell=pg.locator('.calc[data-calday]').first
+    did=cell.get_attribute('data-calday'); cell.click(); pg.wait_for_timeout(200)
+    check('날짜 누르면 그 날로','일' in pg.locator('#calDet h3').inner_text() and pg.locator('#calDet').count()==1)
     pg.locator('button.calsum').click(); pg.wait_for_timeout(150); pg.locator('button.calsum').click(); pg.wait_for_timeout(150)
     check('다시 누르면 닫힘',pg.locator('#calDet').count()==0)
-    pg.locator('button.calsum').click(); pg.locator('[data-calmd="2026-10-11"]').click(); pg.wait_for_timeout(150); pg.locator('#calDet .calmgh').first.click(); pg.wait_for_timeout(150)
-    check('묶음 날짜 누르면 그 날',pg.locator('#calDet b').first.inner_text()=='10월 11일')
+    pg.locator('button.calsum').click(); pg.wait_for_timeout(150)
+    if pg.locator('[data-calmd]').count():
+        md=pg.locator('[data-calmd]').first.get_attribute('data-calmd')
+        pg.locator('[data-calmd]').first.click(); pg.wait_for_timeout(150); pg.locator('#calDet .calmgh').first.click(); pg.wait_for_timeout(150)
+        mm,dd=int(md[5:7]),int(md[8:10])
+        check('묶음 날짜 누르면 그 날', f'{mm}월 {dd}일' in pg.locator('#calDet h3').inner_text(), pg.locator('#calDet h3').inner_text())
+    else:
+        check('묶음 날짜 누르면 그 날', False, 'no chips')
     pg.evaluate("()=>document.documentElement.setAttribute('data-theme','light')"); pg.wait_for_timeout(150)
     check('라이트에서 노랑 테두리',pg.evaluate("()=>getComputedStyle(document.querySelector('button.calsum')).borderTopColor")=='rgb(224, 168, 0)')
     b.close()

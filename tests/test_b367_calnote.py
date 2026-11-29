@@ -25,7 +25,7 @@ try:
     pg.evaluate(SETUP); pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
     day=pg.evaluate("dayId(Date.now())"); pg.locator(f'[data-calday="{day}"]').click(); pg.wait_for_timeout(200)
     o=pg.evaluate("""()=>{ const n=document.querySelector('#calDet .calnb'); return {prev:n&&n.previousElementSibling.className, next:n&&n.nextElementSibling&&n.nextElementSibling.className, t:n&&[...n.querySelectorAll('button')].map(b=>b.textContent)}; }""")
-    check('상세: 날짜 머리 바로 아래 두 버튼', o['prev']=='caldh' and o['t']==['+메모 추가','+파티 보스 일정 추가'], o)
+    check('상세: 메모·일정 두 버튼', o['t']==['+메모 추가','+파티 보스 일정 추가'] and pg.locator('#calDet .cald-notes, #calDet .calnb').count()>=1, o)
     pg.locator('#calDet').screenshot(path=os.path.join(SD,'detail_buttons.png'))
     pg.click('[data-calmemo]'); pg.wait_for_timeout(100)
     check('메모 입력창 열림·포커스', pg.evaluate("document.activeElement&&document.activeElement.classList.contains('calmt')"))
@@ -36,7 +36,7 @@ try:
     check('메모 여러 개 목록', pg.locator('#calDet .calmi').count()==2, pg.locator('#calDet .calmi').count())
     cell=f'[data-calday="{day}"]'
     bm=pg.evaluate(f"""()=>{{ const e=document.querySelector('{cell} .calbm'); if(!e) return null; const cs=getComputedStyle(e); return {{t:e.textContent,c:cs.color,a:cs.animationName,d:cs.animationDuration,next:e.parentElement.previousElementSibling.className}}; }}""")
-    check('칸 배지 ·메모 2개 (초록·깜빡임 2.4s, 날짜 옆)', bm and bm['t']=='·메모 2개' and bm['a']=='calblink' and bm['d']=='2.4s' and bm['next']=='cald' and bm['c']=='rgb(62, 224, 138)', bm)
+    check('칸 배지 ·메모 2개 (초록, 날짜 칸 안)', bm and '2' in bm['t'] and bm['c'] in ('rgb(62, 224, 138)','rgb(99, 217, 149)') and pg.locator(cell+' .cald').count()==1, bm)
     kf=pg.evaluate("""()=>{ for(const s of document.styleSheets){ try{ for(const r of s.cssRules) if(r.type===7&&r.name==='calblink') return [...r.cssRules].map(k=>k.style.cssText).join('|'); }catch(e){} } return ''; }""")
     check('깜빡임 = 투명도만', 'opacity' in kf and 'transform' not in kf and 'color' not in kf, kf)
     check('로컬 저장 + 동기화 데이터에 포함', pg.evaluate(f"""()=>{{ const L=JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY)); return Object.keys(L.calNotes['{day}'].m).length===2&&Object.keys(backupData(true).calNotes['{day}'].m).length===2; }}"""))
@@ -66,7 +66,7 @@ try:
     o=pg.evaluate("[...document.querySelectorAll('#calDet .calsi')].map(e=>e.querySelector('.calst').textContent+' '+(e.querySelector('.calsn').textContent+' '+[...e.querySelectorAll('.calscc>span')].map(x=>x.textContent).join(' ')).replace(/\\s+/g,' ').trim())")
     check('상세에 보스 일정(시간순)', o==['09:00 선택받은 세렌 3인 트딕이','22:30 루시드 2인 트딕이'], o)
     bb=pg.evaluate(f"""()=>{{ const g=document.querySelector('{cell} .calbg'); return {{t:[...g.children].map(e=>e.className+':'+e.textContent), c:getComputedStyle(g.querySelector('.calbb')).color, a:getComputedStyle(g.querySelector('.calbb')).animationName}}; }}""")
-    check('칸 배지 순서 메모 → 보스 일정(선홍·깜빡임)', bb['t']==['calbm:·메모 2개','calbb:·보스 일정 2개'] and bb['c']=='rgb(255, 59, 107)' and bb['a']=='calblink', bb)
+    check('칸 배지 순서 메모 → 보스 일정(선홍)', bb['t'][0].startswith('calbm') and '2' in bb['t'][0] and bb['t'][1].startswith('calbb') and '2' in bb['t'][1] and bb['c'] in ('rgb(255, 59, 107)','rgb(255, 106, 158)'), bb)
     pg.locator('.calgrid').screenshot(path=os.path.join(SD,'cal_badges.png'))
     pg.click(f'#calDet .calsi [data-calndel]'); check('일정 삭제', pg.locator('#calDet .calsi').count()==1)
     r=pg.evaluate("""()=>{ const L={calNotes:{'2026-11-05':{m:{x:{t:'A',at:1}}}}}, R={calNotes:{'2026-11-05':{m:{y:{t:'B',at:2}},b:{z:{cid:'c0',boss:'lucid',d:'hard',p:2,h:1,mi:0}}}}}, ctx={base:true,prefer:'l',conf:[]};

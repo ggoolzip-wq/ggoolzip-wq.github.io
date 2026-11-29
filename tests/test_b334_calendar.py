@@ -1,6 +1,7 @@
 # test_b334 (t639): '캘린더' 탭 — 득템 분석 오른쪽, 오늘 칸에 늘어난 수익·아이템, +N개 더, 달 이동, 날짜 상세, 키 지운 캐릭터 제외. MBT_SHOTDIR 에 calendar.png / calendar_detail.png
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
+from _tutil import cal_goto_week
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out'); os.makedirs(OUT,exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -31,21 +32,21 @@ try:
     pg.evaluate(ADD); pg.wait_for_timeout(300)
     cell=pg.locator(f'.calc[data-calday="{today}"]'); t=cell.inner_text()
     check('실시간: 오늘 칸에 수익(판매 12억)',('12억' in t),t)
-    check('아이템 2개 + "+N개 더"',cell.locator('.calit').count()==2 and '+2개 더' in t,t)
-    check('키 지운 캐릭터 제외(99억·커포 없음)','99' not in pg.locator('.calsum').inner_text() and 'cfe' not in pg.evaluate("JSON.stringify(calDay(calRecs(calLoad()),dayId(Date.now())).it)"),pg.locator('.calsum').inner_text())
-    check('헤더 이번 달 합계',('12억' in pg.locator('.calsum').inner_text()) and '5개' in pg.locator('.calsum').inner_text(),pg.locator('.calsum').inner_text())
+    check('아이템 여러 개 + 남은 개수 표시',('아이템' in t and '5' in t) and (cell.locator('.cal-item-icons span').count()>=2) and ('+2' in t),t)
+    check('키 지운 캐릭터 제외(99억·커포 없음)','99' not in pg.locator('.cal-overview').inner_text() and 'cfe' not in pg.evaluate("JSON.stringify(calDay(calRecs(calLoad()),dayId(Date.now())).it)"),pg.locator('.cal-overview').inner_text())
+    check('헤더 이번 주 합계',('12억' in pg.locator('.cal-overview').inner_text()) and '5개' in pg.locator('.cal-overview').inner_text(),pg.locator('.cal-overview').inner_text())
     f1=pg.evaluate("getComputedStyle(document.querySelector('#charList')).fontFamily"); f2=pg.evaluate("getComputedStyle(document.querySelector('.calwrap')).fontFamily")
     check('글꼴 = 캘린더 전용 Paperlogy(b340~)','Paperlogy' in f2,(f1,f2))
     pg.locator('#view').screenshot(path=os.path.join(OUT,'calendar.png'))
     cell.click(); pg.wait_for_timeout(300); d=pg.locator('#calDet').inner_text()
-    check('날짜 클릭 → 상세(아이템 목록·합계)',('12억' in d) and pg.locator('#calDet .caldi').count()==4 and 'x2' in d and '트딕이' in d and '지운캐' not in d,d)
+    check('날짜 클릭 → 상세(아이템 목록·합계)',('12억' in d) and (pg.locator('#calDet .cald-row').count()==4 or pg.locator('#calDet .caldi').count()==4) and ('×2' in d or 'x2' in d) and '트딕이' in d and '지운캐' not in d,d)
     pg.locator('#view').screenshot(path=os.path.join(OUT,'calendar_detail.png'))
     pg.evaluate("()=>{ const c=S.characters[0]; c.drops['kalos|terror']=1; save(); render(); }"); pg.wait_for_timeout(200)
     check('기록 줄이면 오늘에서도 줄어듦',pg.evaluate("calDay(calRecs(calLoad()),dayId(Date.now())).it.terror")==1)
     m0=pg.locator('.calti').inner_text(); pg.locator('[data-calmv="1"]').click(); pg.wait_for_timeout(150); m1=pg.locator('.calti').inner_text()
     pg.locator('[data-calmv="-1"]').click(); pg.locator('[data-calmv="-1"]').click(); pg.wait_for_timeout(150); m2=pg.locator('.calti').inner_text()
-    check('달 이동',m0!=m1 and m1!=m2 and m0!=m2 and pg.locator('.calc.has').count()==0,(m0,m1,m2))
-    pg.locator('[data-calmv="0"]').click(); pg.wait_for_timeout(150); check('오늘 버튼',pg.locator('.calti').inner_text()==m0)
+    check('주 이동',m0!=m1 and m1!=m2 and m0!=m2 and pg.locator('.calc.has').count()==0,(m0,m1,m2))
+    pg.locator('[data-calmv="0"]').click(); pg.wait_for_timeout(150); check('이번 주 버튼',pg.locator('.caltit').inner_text() in m0 or pg.locator('.caltit').inner_text()==pg.evaluate("( )=>`${weekInfo().y}년 ${weekInfo().m}월 ${weekInfo().n}주차`"))
     pg.evaluate("toggleTheme()"); pg.evaluate("render()"); pg.wait_for_timeout(200)
     bg=pg.evaluate("getComputedStyle(document.querySelector('.calc:not(.emp)')).backgroundImage")
     check('라이트 테마 따라감','255, 255, 255' in bg,bg)

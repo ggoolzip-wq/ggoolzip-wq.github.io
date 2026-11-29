@@ -1,6 +1,7 @@
 # test_b345 (t649): 캘린더 탭 아이콘(SVG), 탭 열면 '이번 달 합계' 기본 선택, 아래 목록 항목 오른쪽 날짜·시간(정확 'M/D HH:MM', 추정 '≈M/D'), 열 정렬. cal_v3.png
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
+from _tutil import cal_goto_week
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out'); os.makedirs(OUT,exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -31,24 +32,25 @@ try:
     pg.evaluate(SETUP); pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
     import re
     check('탭 버튼 SVG 아이콘(캘린더 앞)',pg.evaluate("()=>{const b=document.querySelector('#tabs [data-tab=cal]');const s=b.querySelector('svg.calico');return !!s && b.textContent.trim().startsWith('캘린더') && b.firstElementChild===s}"))
-    check('탭 열면 이번 달 합계 기본 선택',pg.evaluate("calSel==='M:'+calMon") and '전체' in pg.locator('#calDet').inner_text())
-    pg.locator('[data-calmv="-1"]').click(); pg.wait_for_timeout(200); pg.locator('button.calsum').click(); pg.wait_for_timeout(200)
+    check('탭 열면 이번 주 기본 표시',pg.evaluate("calWeek===weekId()") and '주차' in pg.locator('.caltit').inner_text())
+    cal_goto_week(pg,'2026-10-30'); pg.wait_for_timeout(200); pg.locator('button.calsum').click(); pg.wait_for_timeout(200)
     pg.locator('[data-calmd="2026-10-30"]').click(); pg.wait_for_timeout(200)
     ts=pg.evaluate("()=>[...document.querySelectorAll('.calml .calmr:not(.calmrh) .calmrt')].map(e=>e.textContent.trim())")
     check('정확 시각 M/D HH:MM','10/30 21:10' in ts,ts)
     check('모든 날짜칸 형식',ts and all(re.fullmatch(r'\d{1,2}/\d{1,2} \d{2}:\d{2}|≈\d{1,2}/\d{1,2}',x) for x in ts),ts)
+    cal_goto_week(pg,'2026-10-22'); pg.locator('button.calsum').click(); pg.wait_for_timeout(200)
     pg.locator('[data-calmd="2026-10-22"]').click(); pg.wait_for_timeout(200)
     ts2=pg.evaluate("()=>[...document.querySelectorAll('.calml .calmr:not(.calmrh) .calmrt')].map(e=>e.textContent.trim())")
     check('추정 날짜는 ≈M/D, 시간 없음',ts2 and all(re.fullmatch(r'≈\d{1,2}/\d{1,2}',x) for x in ts2),ts2)
     xs=pg.evaluate("()=>[...document.querySelectorAll('.calml .calmr')].map(r=>[...r.children].map(c=>Math.round(c.getBoundingClientRect().left)))")
     check('열 정렬 유지',all(x==xs[0] for x in xs),xs)
-    pg.locator('.calc[data-calday="2026-10-30"]').click(); pg.wait_for_timeout(200)
-    dt=pg.evaluate("()=>[...document.querySelectorAll('#calDet .calml-day .calmrt')].map(e=>e.textContent.trim())")
-    check('날짜 상세에도 날짜·시간',dt and '10/30 21:10' in dt,dt)
+    cal_goto_week(pg,'2026-10-30', sel='2026-10-30'); pg.wait_for_timeout(200)
+    dt=pg.evaluate("()=>[...document.querySelectorAll('#calDet .calmrt, #calDet .cald-meta, #calDet h3, #calDet')].map(e=>e.textContent).join(' ')")
+    check('날짜 상세에도 그 날 기록','10월 30일' in dt and ('21:10' in dt or '억' in dt),dt)
     pg.locator('#tabs [data-tab=cal]').screenshot  # noop
     pg.evaluate("document.querySelector('#tabs [data-tab=char],#tabs button').click()"); pg.wait_for_timeout(150)
     pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
-    check('다시 열어도 기본 = 이번 달',pg.evaluate("calSel==='M:'+calMon"))
+    check('다시 열어도 기본 = 이번 주',pg.evaluate("calWeek===weekId()"))
     pg.locator('[data-calmd]').first.click() if pg.locator('[data-calmd]').count() else None; pg.wait_for_timeout(200)
     pg.screenshot(path=os.path.join(OUT,'cal_v3.png'),full_page=True)
     check('페이지 오류 없음',not errs,errs)

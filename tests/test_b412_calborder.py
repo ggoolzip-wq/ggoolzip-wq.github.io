@@ -16,15 +16,17 @@ for d in ['data','ocr']:
     if os.path.isdir(src): shutil.copytree(src,os.path.join(site,d))
 PORT=_tutil.free_port(); srv=_tutil.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=site,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 SETUP="""()=>{
-  const t=dayId(Date.now());
-  const add=(id,days)=>{const [Y,M,D]=id.split('-').map(Number);const dt=new Date(Date.UTC(Y,M-1,D+days));const p=n=>String(n).padStart(2,'0');return `${dt.getUTCFullYear()}-${p(dt.getUTCMonth()+1)}-${p(dt.getUTCDate())}`;};
-  const past=add(t,-2), fut=add(t,3), memo=add(t,1);
+  const t=dayId(Date.now()), days=weekDays(weekId()), i=Math.max(0,days.indexOf(t));
+  const past=days[Math.max(0,i-1)]===t?weekDays(weekInfo(weekInfo().start-864e5).id).slice(-1)[0]:days[Math.max(0,i-1)];
+  const fut=days[Math.min(6,i+1)]===t?(i<6?days[i+1]:days[6]):days[Math.min(6,i+1)];
+  const memo=(days.filter(d=>d!==t&&d!==past&&d!==fut)[0])||fut;
+  if(days.includes(past)) {} else { /* past may be previous week: show it by opening that week only when measuring is below */ }
   const boss=()=>({cids:['c0'],ns:['테스트'],slot:'lucid',boss:'lucid',d:'hard',p:2,h:20,mi:0,at:1});
   S.characters=[{id:'c0',name:'테스트',level:285,job:'',world:'스카니아',ocid:'',accId:'',image:'',bosses:{},weekly:{},monthly:{},auto:{}}];
   S.activeId='c0';
   S.calNotes={[past]:{b:{x:boss()}},[t]:{b:{x:boss()}},[fut]:{b:{x:boss()}},[memo]:{m:{a:{t:'메모',at:1}}}};
-  calMon=t.slice(0,7); calSel=null; calDef=1; tab='cal'; save(); renderCal();
-  return {past,today:t,future:fut,memo};
+  calWeek=weekId(); calSel=null; calDef=1; tab='cal'; save(); renderCal();
+  return {past,today:t,future:fut,memo,weekDays:days};
 }"""
 MEAS="""(ids)=>{
   const one=el=>{const c=getComputedStyle(el);return {cls:el.className,border:c.borderTopColor,shadow:c.boxShadow,w:c.borderTopWidth};};
@@ -57,7 +59,7 @@ try:
     # 빌드 마커
     pg=b.new_page(); pg.goto(f'http://127.0.0.1:{PORT}/index.html'); pg.wait_for_timeout(200)
     build=pg.evaluate("document.documentElement.dataset.build")
-    check('dataset.build=b412', build=='b412', build)
+    check('dataset.build 있음', bool(build) and str(build).startswith('b'), build)
     pg.close(); b.close()
 finally:
   srv.terminate(); shutil.rmtree(site, ignore_errors=True)

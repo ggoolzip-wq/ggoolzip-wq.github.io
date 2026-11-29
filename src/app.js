@@ -616,6 +616,8 @@ function weekDays(wid){ const t=Date.parse((wid||weekId())+'T00:00:00+09:00'); r
 function weeksOfMonth(y,m){ const nd=new Date(Date.UTC(y,m,0)).getUTCDate(), out=[];
   for(let d=1;d<=nd;d++){ const t=Date.parse(`${y}-${pad(m)}-${pad(d)}T12:00:00+09:00`); if(kst(t).getUTCDay()===CONFIG.WEEKLY_RESET_DAY) out.push(weekInfo(t)); }
   return out; }
+function weeksForPicker(y,m){ const w=weeksOfMonth(y,m), first=weekInfo(`${y}-${pad(m)}-01`);
+  if(!w.length||w[0].id!==first.id) w.unshift(first); return w; }
 function calRangeText(wid){ const ds=weekDays(wid), f=id=>{ const [,m,d]=id.split('-').map(Number); return `${m}월 ${d}일`; }; return `${f(ds[0])} ~ ${f(ds[6])}`; }
 function fmtWeek(wid){
   const s=Date.parse(wid+'T00:00:00+09:00'); const e=s+6*864e5;
@@ -4824,7 +4826,7 @@ function calYPop(R,Y,M){ const kd=kst(Date.now()), cy=kd.getUTCFullYear(), cm=kd
   const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
   return `<div class="calyp" id="calYP" role="dialog" aria-label="주차 선택"><div class="calypy"><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="-1"${y<=lo?' disabled':''} aria-label="이전 해">‹</button><b data-calyv>${y}년</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="1"${y>=hi?' disabled':''} aria-label="다음 해">›</button></div>
     <div class="calypm">${Array.from({length:12},(_,i)=>`<button type="button" class="neonBtn nb-violet nb-sm${y===Y&&i+1===pm?' on':''}${y===cy&&i+1===cm?' calypnow':''}" data-calym2="${i+1}">${i+1}월</button>`).join('')}</div>
-    <div class="calypw">${weeksOfMonth(y,pm).map(w=>`<button type="button" class="neonBtn nb-gold nb-sm${w.id===calWeek?' on':''}" data-calwk="${w.id}" aria-pressed="${w.id===calWeek}">${w.n}주차 <small>${wr(w)}</small></button>`).join('')}</div></div>`; }
+    <div class="calypw">${weeksForPicker(y,pm).map(w=>`<button type="button" class="neonBtn nb-gold nb-sm${w.id===calWeek?' on':''}" data-calwk="${w.id}" aria-pressed="${w.id===calWeek}">${w.n}주차 <small>${wr(w)}</small></button>`).join('')}</div></div>`; }
 let calYPdoc=false;
 function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId(Date.now());
   if(!calWeek){ const cur=weekInfo(Date.now()); if(calMon){ const [y,m]=calMon.split('-').map(Number); calWeek=(cur.y===y&&cur.m===m)?cur.id:(weeksOfMonth(y,m)[0]||cur).id; } else calWeek=cur.id; }

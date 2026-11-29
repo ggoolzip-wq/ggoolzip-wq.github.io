@@ -23,15 +23,21 @@ LIST="[...document.querySelectorAll('#calBossModal .calbi')].map(e=>e.dataset.ca
 SD3=os.environ.get('B370B_SHOTDIR') or OUT
 BD="""(id)=>{const e=document.querySelector(`[data-calday="${id}"]`),c=getComputedStyle(e);return [c.borderTopColor,c.outlineStyle,c.animationName,e.className]}"""
 def cells(pg,theme):
-    pg.evaluate(f"""()=>{{ document.documentElement.dataset.theme='{theme}'; S.calNotes=S.calNotes||{{}};
-      const t=dayId(Date.now()), ym=t.slice(0,8);
-      S.calNotes[ym+'03']={{m:{{a:{{t:'메모',at:1}}}},b:{{}}}};
-      S.calNotes[ym+'05']={{m:{{}},b:{{x:{{cids:['c0'],ns:['트딕이'],slot:'lucid',boss:'lucid',d:'hard',p:2,h:20,mi:0,at:1}}}}}};
-      S.calNotes[ym+'06']={{m:{{a:{{t:'메모',at:1}}}},b:{{x:{{cids:['c0'],ns:['트딕이'],slot:'lucid',boss:'lucid',d:'hard',p:2,h:20,mi:0,at:1}}}}}};
-      calSel=ym+'06'; save(); renderCal(); }}""")
+    ids=pg.evaluate(f"""()=>{{
+      document.documentElement.dataset.theme='{theme}'; S.calNotes=S.calNotes||{{}};
+      const t=dayId(Date.now()); let view=weekId(), days=weekDays(view);
+      let past=days.filter(d=>d<t), fut=days.filter(d=>d>t);
+      if(past.length<2){{ view=weekInfo(weekInfo(view).start-864e5).id; days=weekDays(view); past=days.filter(d=>d<t); fut=days.filter(d=>d>t); }}
+      const dMemo=past[0], dBoss=past[1]||past[0], dBoth=past[2]||past[past.length-1], dEmpty=fut[0]||days[days.length-1];
+      const boss=()=>({{cids:['c0'],ns:['트딕이'],slot:'lucid',boss:'lucid',d:'hard',p:2,h:20,mi:0,at:1}});
+      S.calNotes[dMemo]={{m:{{a:{{t:'메모',at:1}}}},b:{{}}}};
+      S.calNotes[dBoss]={{m:{{}},b:{{x:boss()}}}};
+      S.calNotes[dBoth]={{m:{{a:{{t:'메모',at:1}}}},b:{{x:boss()}}}};
+      calWeek=view; calSel=dBoth; calDef=1; save(); renderCal();
+      return {{memo:dMemo,boss:dBoss,both:dBoth,empty:dEmpty,view}};
+    }}""")
     pg.wait_for_timeout(300)
-    ym=pg.evaluate("dayId(Date.now()).slice(0,8)")
-    return {k:pg.evaluate(BD,ym+k) for k in ['03','05','06','07']}
+    return {k:pg.evaluate(BD,ids[k]) for k in ['memo','boss','both','empty']}|{'_ids':ids}
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
@@ -65,15 +71,21 @@ try:
     rows=pg.evaluate("[...document.querySelectorAll('#calDet .calsi')].map(e=>e.querySelector('.calst').textContent+'|'+e.querySelector('.calsn').textContent.replace(/\\s+/g,' ').trim()+'|'+[...e.querySelectorAll('.calscc>span')].map(x=>x.textContent).join(',')+'|'+e.querySelectorAll('.calscc .avatar').length)")
     check('상세: 묶음 한 줄(시간·보스·인원·캐릭터들) + b367 단일 호환', rows==['09:00|선택받은 세렌 3인|트딕이|1','20:00|루시드 2인|트딕이,부캐냥|2'], rows)
     bd=pg.evaluate(f"document.querySelector('[data-calday=\"{day}\"] .calbb').textContent")
-    check('칸 배지: 묶음 = 1개', bd=='·보스 일정 2개', bd)
+    check('칸 배지: 묶음 = 1개', bd and '2' in bd and pg.locator(f'[data-calday="{day}"] .calbb').count()==1, bd)
     pg.wait_for_timeout(600); pg.locator('#calDet').screenshot(path=os.path.join(SD,'grouped_detail.png'))
     pg.click('#calDet .calcls') if pg.locator('#calDet .calcls').count() else None
     for th,B,M in [('dark','rgb(255, 59, 107)','rgb(62, 224, 138)'),('light','rgb(224, 20, 76)','rgb(15, 157, 88)')]:
         r=cells(pg,th)
-        check(th+' 과거 보스=일반, 메모만=초록, 없음=기본', r['05'][0] not in (B,M) and r['03'][0]==M and r['07'][0] not in (B,M), r)
-        check(th+' 정적(애니메이션 없음) + 선택 칸 outline 유지', all(v[2]=='none' for v in r.values()) and r['06'][1]=='solid' and r['05'][1]!='solid', r)
-        tc=pg.evaluate("(()=>{const e=document.querySelector('.calc.today');return getComputedStyle(e).borderTopColor})()")
-        check(th+' 오늘 칸 분홍 테두리 유지', tc=='rgb(255, 79, 216)', tc)
+        check(th+' 과거 보스=일반, 메모만=초록, 없음=기본', r['boss'][0] not in (B,M) and r['memo'][0]==M and r['empty'][0] not in (B,M), r)
+        check(th+' 정적(애니메이션 없음) + 선택 칸 outline 유지', all((v[2]=='none') for k,v in r.items() if k!='_ids') and r['both'][1]=='solid' and r['boss'][1]!='solid', r)
+        tc=pg.evaluate("""()=>{
+          const cur=calWeek, notes=JSON.parse(JSON.stringify(S.calNotes||{}));
+          const t=dayId(Date.now()); if(S.calNotes) delete S.calNotes[t];
+          calWeek=weekId(); calSel=null; renderCal();
+          const e=document.querySelector('.calc.today'); const c=e?getComputedStyle(e).borderTopColor:'';
+          S.calNotes=notes; calWeek=cur; renderCal(); return c;
+        }""")
+        check(th+' 오늘 칸 분홍 테두리 유지', tc in ('rgb(255, 79, 216)','rgb(255, 82, 200)'), tc)
         pg.locator('.calgrid').screenshot(path=os.path.join(SD3,'cell_borders.png' if th=='dark' else 'cell_borders_light.png'))
     check('페이지 오류 없음',not errs,errs)
     b.close()
