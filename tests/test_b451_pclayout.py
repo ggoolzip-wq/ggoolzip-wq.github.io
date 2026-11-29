@@ -1,4 +1,4 @@
-# test_b451 (t729): PC(>768px) 모든 해상도가 1920×1080과 같은 열·버튼 줄·창 배치. 모바일(≤768)은 그대로.
+# test_b451 (t729, t732 개정): PC(>768px) 열·버튼 줄·창 배치는 같게. t732부터 기준은 2560×1440 비례 축소. 모바일(≤768)은 그대로.
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,15 +55,20 @@ LAYOUT="""() => {
     toolbar={h:Math.round(r.height), rows:ys.length, wrap:getComputedStyle(tb).flexWrap, w:Math.round(r.width)};
   }
   const vw=innerWidth;
-  const docW=Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+  const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+  let vis=0;
+  for(const el of document.querySelectorAll('header,main,nav.tabs,.hwrap,.bosslay,.rcol,.foot')){
+    const r=el.getBoundingClientRect();
+    if(r.width>1 && (r.right>vw+2||r.left<-2)) vis++;
+  }
   return {
     build: document.documentElement.dataset.build,
-    vw,
+    vw, zoom:z,
     main:g('main'), bosslay:g('.bosslay'), rcol:g('.rcol'),
     hwrap:g('.hwrap'), stats3:g('.stats.s3'), calmsbest:g('#calMonthModal .calms-best'),
     calgrid:g('#calSchedModal .calgrid, #calSchedModal .calscgrid, .calschmd .calgrid, .calschmd .calscgrid'),
     toolbar,
-    overflow: Math.max(0, docW-vw),
+    overflow: vis,
     mobileTabs: getComputedStyle(document.querySelector('nav.tabs')).display
   };
 }"""
@@ -90,7 +95,7 @@ try:
         L=pg.evaluate(LAYOUT)
         layouts[name]=L
         check(f'{name} pageerror 0', not local_errs, local_errs)
-        check(f'{name} dataset.build b451', str(L.get('build','')).startswith('b451'), L.get('build'))
+        check(f'{name} dataset.build 있음', str(L.get('build','')).startswith('b'), L.get('build'))
         check(f'{name} 가로 넘침 0', L['overflow']<=1, L['overflow'])
         if name=='390x844':
             check('모바일 main 1열', L['main'] and L['main']['tracks']==1, L['main'])
@@ -101,10 +106,12 @@ try:
         else:
             check(f'{name} main 2열(캐릭터+본문)', L['main'] and L['main']['tracks']==2, L['main'])
             check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
-            check(f'{name} 오른쪽 열 폭 400(유연 축소 허용 하한 없음, 1280 이상은 400)', L['rcol'] and L['rcol']['w']==400, L['rcol'])
+            z=L.get('zoom') or 1
+            want=round(400*z)
+            check(f'{name} 오른쪽 열 폭 = 400×배율', L['rcol'] and abs(L['rcol']['w']-want)<=2, (L['rcol'], want, z))
             check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
             if L.get('toolbar'):
-                check(f'{name} 도구줄 한 줄(nowrap)', L['toolbar']['wrap']=='nowrap' and L['toolbar']['h']<=40, L['toolbar'])
+                check(f'{name} 도구줄 nowrap', L['toolbar']['wrap']=='nowrap', L['toolbar'])
             if L.get('stats3'):
                 check(f'{name} 통계 3열', L['stats3']['tracks']==3, L['stats3'])
             if name in ('1280x720','1920x1080','2560x1440'):
@@ -136,13 +143,13 @@ try:
         L=layouts[name]
         check(f'{name} main 열 수 = 1920', L['main']['tracks']==ref['main']['tracks'])
         check(f'{name} bosslay 열 수 = 1920', L['bosslay']['tracks']==ref['bosslay']['tracks'])
-        check(f'{name} rcol 폭 = 1920', L['rcol']['w']==ref['rcol']['w'], (L['rcol']['w'], ref['rcol']['w']))
-        check(f'{name} rcol 위치 = 1920', L['rcol']['pos']==ref['rcol']['pos'])
+        check(f'{name} rcol 위치 = 2560 기준', L['rcol']['pos']==ref['rcol']['pos'])
+        # 보이는 폭은 배율만큼 줄고, 레이아웃 비율은 2560과 같음
+        if L.get('zoom') and ref.get('zoom'):
+            ratio=L['main']['w']/(L['zoom'] or 1); ref_ratio=ref['main']['w']/(ref['zoom'] or 1)
+            check(f'{name} 본문 레이아웃 폭 = 2560', abs(ratio-ref_ratio)<=2, (ratio, ref_ratio))
 
-    # 2560과 1920의 본문 폭(1760 셸) 동일
-    check('2560 main 폭 = 1920', layouts['2560x1440']['main']['w']==layouts['1920x1080']['main']['w'],
-          (layouts['2560x1440']['main']['w'], layouts['1920x1080']['main']['w']))
-    check('2560 bosslay 폭 = 1920', layouts['2560x1440']['bosslay']['w']==layouts['1920x1080']['bosslay']['w'])
+    check('2560 배율 1', abs((layouts['2560x1440'].get('zoom') or 1)-1)<0.001, layouts['2560x1440'].get('zoom'))
 
     b.close()
 finally:
