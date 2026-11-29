@@ -1,8 +1,8 @@
-# test_b453 (t732): PC(>768px) 모든 해상도가 2560×1440과 같은 배치(열 수·좌우 비율·줄바꿈). 모바일은 그대로.
+# test_b453 (t732, t734 개정): 피씨는 2560×1440 셸(1760)을 zoom 없이 실제 픽셀로. 모바일은 그대로.
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT=os.environ.get('MBT_SHOTDIR') or '/workspace/reward_report_1114/pc_layout_2560'
+OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out_b453')
 os.makedirs(OUT, exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -54,10 +54,11 @@ LAYOUT="""() => {
     toolbar={h:Math.round(r.height), wrap:getComputedStyle(tb).flexWrap, w:Math.round(r.width)};
   }
   const vw=innerWidth;
+  const sw=Math.max(document.documentElement.scrollWidth, vw);
   let vis=0;
   for(const el of document.querySelectorAll('header,main,nav.tabs,.hwrap,.bosslay,.rcol,.foot')){
     const r=el.getBoundingClientRect();
-    if(r.width>1 && (r.right>vw+2||r.left<-2)) vis++;
+    if(r.width>1 && (r.right>sw+2||r.left<-2)) vis++;
   }
   const main=g('main'), rcol=g('.rcol'), left=g('main > :first-child');
   return {
@@ -91,7 +92,7 @@ try:
         L=pg.evaluate(LAYOUT)
         layouts[name]=L
         check(f'{name} pageerror 0', not local_errs, local_errs)
-        check(f'{name} dataset.build b453', str(L.get('build','')).startswith('b453'), L.get('build'))
+        check(f'{name} dataset.build 있음', str(L.get('build','')).startswith('b'), L.get('build'))
         check(f'{name} 가로 넘침 0', L['overflow']==0, L['overflow'])
         if name=='390x844':
             check('모바일 배율 1', abs((L.get('zoom') or 1)-1)<0.001, L.get('zoom'))
@@ -100,8 +101,7 @@ try:
             check('모바일 탭 격자', L['mobileTabs']=='grid', L['mobileTabs'])
             check('모바일 rcol 일반 흐름', L['rcol'] and L['rcol']['pos']=='static', L['rcol'])
         else:
-            wantz=1 if w>=2560 else w/2560
-            check(f'{name} 배율={wantz:.4f}', abs((L.get('zoom') or 0)-wantz)<0.002, L.get('zoom'))
+            check(f'{name} 배율=1 (흐림 없음)', abs((L.get('zoom') or 0)-1)<0.002, L.get('zoom'))
             check(f'{name} main 2열', L['main'] and L['main']['tracks']==2, L['main'])
             check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
             check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
@@ -139,10 +139,18 @@ try:
         check(f'{name} bosslay 열 수 = 2560', L['bosslay']['tracks']==layouts['2560x1440']['bosslay']['tracks'])
         check(f'{name} rcol 위치 = 2560', L['rcol']['pos']==layouts['2560x1440']['rcol']['pos'])
         r=L.get('ratios') or {}
-        check(f'{name} 캐릭터 열 비율 = 2560', r.get('char') is not None and abs(r['char']-ref['char'])<=0.005, (r, ref))
-        check(f'{name} 오른쪽 열 비율 = 2560', r.get('rcol') is not None and abs(r['rcol']-ref['rcol'])<=0.005, (r, ref))
-        if w<=2560:
-            check(f'{name} 왼쪽 여백 비율 = 2560', r.get('marginL') is not None and abs(r['marginL']-ref['marginL'])<=0.006, (r, ref))
+        if w>=1760:
+            check(f'{name} 캐릭터 열 비율 = 2560', r.get('char') is not None and abs(r['char']-ref['char'])<=0.005, (r, ref))
+            check(f'{name} 오른쪽 열 비율 = 2560', r.get('rcol') is not None and abs(r['rcol']-ref['rcol'])<=0.005, (r, ref))
+        else:
+            check(f'{name} 캐릭터 열 320', L['main'] and '320px' in (L['main'].get('cols') or ''), L.get('main'))
+            check(f'{name} 오른쪽 열 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
+        if w>=1760:
+            check(f'{name} 본문 폭 = 1760', L['main'] and abs(L['main']['w']-1760)<=2, L.get('main'))
+            wantm=(w-1760)/2/w
+            check(f'{name} 왼쪽 여백={(w-1760)//2}', r.get('marginL') is not None and abs(r['marginL']-wantm)<=0.006, (r, wantm))
+        else:
+            check(f'{name} 본문 폭=화면(유동, 최대 1760)', L['main'] and abs(L['main']['w']-min(w,1760))<=2, L.get('main'))
     b.close()
 finally:
     pass

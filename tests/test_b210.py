@@ -79,8 +79,8 @@ try:
     st=pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('mapleBossTracker.v1')||'null');return {n:s?(s.characters||[]).length:0,demo:s?JSON.stringify(s).includes('예시히어로'):false}})()")
     w=[x for x in reqs if x[0] not in ('GET','OPTIONS')]
     check('예시는 저장 안 함 · 넥슨 호출 0 · 서버 쓰기 요청 0', st['n']==0 and not st['demo'] and not nexon and not w, (st,nexon[:2],w[:3]))
-    pg.set_viewport_size({'width':390,'height':844}); pg.wait_for_timeout(600)
-    m=pg.evaluate("(()=>{const h=document.querySelector('.revpanel h2'),k=document.querySelector('#view .dmkey'),bn=document.querySelector('#view .dmbanner b');return {h:h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().height<34,k:k.scrollWidth<=k.clientWidth+1,bn:bn.scrollWidth<=bn.clientWidth+1&&bn.getBoundingClientRect().right<=innerWidth,over:document.documentElement.scrollWidth<=innerWidth+1}})()")
+    mo=_tutil.as_mobile(b,pg,390,844); mo.wait_for_timeout(600)
+    m=mo.evaluate("(()=>{const h=document.querySelector('.revpanel h2'),k=document.querySelector('#view .dmkey'),bn=document.querySelector('#view .dmbanner b');return {h:h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().height<34,k:k.scrollWidth<=k.clientWidth+1,bn:bn.scrollWidth<=bn.clientWidth+1&&bn.getBoundingClientRect().right<=innerWidth,over:document.documentElement.scrollWidth<=innerWidth+1}})()")
     check('휴대폰(390px): 제목·키 칸·예시 띠 안 잘림, 가로 넘침 없음', all(m.values()), m)
     ctx.close()
     # 로그인(서버 토큰 있음) + 캐릭터 0명 = 예전 빈 화면, 예시 없음

@@ -85,9 +85,9 @@ try:
     check('b215: 리4·컨4·연마석 아이콘 보이는 높이 같음(= 글씨 높이), 세로 가운데 같음, 줄 높이 그대로', len(vm)==3 and max(v[0] for v in vm)-min(v[0] for v in vm)<0.3 and all(abs(v[0]-v[2])<0.5 for v in vm) and max(v[1] for v in vm)-min(v[1] for v in vm)<0.45 and lh<19, (vm,lh))  # b266: 0.4 경계 — 위에 게이지가 들어와 줄 위치가 바뀌면 반올림(소수 2자리)으로 0.40 이 나옴 → 0.45
     check('b214: 네 가지 다 있어도 줄이지 않고 원래 크기', fs=='', fs)
     # 모바일
-    pg.set_viewport_size({'width':390,'height':700}); pg.wait_for_timeout(400)
-    y0=down(pg); y1=tabclick(pg,'loot'); pg.wait_for_timeout(300)
-    check('390px: 탭 바꾸면 맨 위', y0>0 and y1==0 and pg.evaluate("scrollY")==0, (y0,y1))
+    mo=_tutil.as_mobile(b,pg,390,700); mo.wait_for_timeout(400)
+    y0=down(mo); y1=tabclick(mo,'loot'); mo.wait_for_timeout(300)
+    check('390px: 탭 바꾸면 맨 위', y0>0 and y1==0 and mo.evaluate("scrollY")==0, (y0,y1))
     ctx.close()
     # 예시 화면(로그인 전)
     ctx,pg=mk({'width':1400,'height':600})

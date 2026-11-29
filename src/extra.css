@@ -24,7 +24,7 @@ html{--pcvh:100vh}
 code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.85em}
 .char .grow .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{grid-template-columns:300px 1fr}
-@media(max-width:768px){main{grid-template-columns:1fr}}
+@media (max-width:768px) {html.is-mobile main{grid-template-columns:1fr}}
 .bicon{width:28px;height:28px;border-radius:8px;object-fit:cover;flex:none;display:inline-grid;place-items:center;vertical-align:middle;margin-right:8px;box-shadow:0 0 0 1px var(--line)}
 .bicon.fb{background:linear-gradient(135deg,hsl(var(--h) 55% 55%),hsl(calc(var(--h) + 40) 55% 40%));color:#fff;font-weight:800;font-size:.85rem;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .boss .bn{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
@@ -61,7 +61,7 @@ main{max-width:1480px}
 .bosslay{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,max-content);gap:16px;align-items:start}
 .rcol{position:sticky;top:110px;display:flex;flex-direction:column;gap:12px;height:calc(var(--pcvh) - 172px);max-height:calc(var(--pcvh) - 172px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .rcol>.card{margin:0}
-@media(max-width:768px){.bosslay{grid-template-columns:1fr}.rcol{position:static;height:auto;max-height:none;overflow:visible}}
+@media (max-width:768px) {html.is-mobile .bosslay{grid-template-columns:1fr}html.is-mobile .rcol{position:static;height:auto;max-height:none;overflow:visible}}
 .rp-total{font-size:1.5rem;font-weight:800;color:var(--accent);margin:6px 0 2px;line-height:1.2}
 .rp-total small{font-size:.8rem;font-weight:600;color:var(--muted)}
 .rp-sec{font-size:.78rem;font-weight:700;margin:14px 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -96,10 +96,10 @@ main{max-width:1480px}
 .drop.erda{position:relative;flex:none;padding:1px 2px;cursor:default;border-style:dashed;background:color-mix(in srgb,#46b6c9 8%,var(--panel))}
 .drop.erda .ecnt{position:absolute;top:-3px;left:-3px;min-width:15px;padding:0 3px;border-radius:8px;background:#2b8fa3;color:#fff;font-size:.6rem;font-weight:800;line-height:13px;text-align:center;box-shadow:0 0 0 1px var(--panel);pointer-events:none}
 .drops{padding-top:3px;padding-left:3px}
-@media(max-width:560px){.drop .dn{max-width:9em}}
+@media (max-width:560px) {html.is-mobile .drop .dn{max-width:9em}}
 /* 사이드바 카드: 이름 한 줄 유지, 좁은 화면 가로 넘침 방지 */
 main{grid-template-columns:320px minmax(0,1fr)}
-@media(max-width:768px){main{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:768px) {html.is-mobile main{grid-template-columns:minmax(0,1fr)}}
 main>*{min-width:0}
 .char .grow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .char .grow .nm .mainbadge{vertical-align:1px}
@@ -140,7 +140,7 @@ main>*{min-width:0}
 .drop.more img,.drop.more .ifb{width:20px;height:20px;margin-right:-6px}
 .drop.more .dn{margin-left:6px;font-weight:700}
 .stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:768px){.bosslay .stats.s4,.stats.s4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:768px) {html.is-mobile .bosslay .stats.s4,html.is-mobile .stats.s4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* 드롭 획득 수량 */
 .drop[data-drop],.drop[data-dropmore]{cursor:pointer;user-select:none}
@@ -198,7 +198,7 @@ img.ric{width:16px;height:16px;object-fit:contain;image-rendering:auto}
 .cg-sub{font-weight:700;margin-top:4px}
 @keyframes cgpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes cgfade{0%,80%{opacity:1}100%{opacity:0}}
-@media(max-width:480px){.cg-big{font-size:1.8rem}}
+@media (max-width:480px) {html.is-mobile .cg-big{font-size:1.8rem}}
 
 #priceModal .modal,#driveModal .modal{position:relative}
 .pmnotes{font-size:.8rem;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
@@ -220,7 +220,7 @@ img.ric{width:16px;height:16px;object-fit:contain;image-rendering:auto}
 .gdside.newer{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .gdside .gdt{font-weight:800;margin-bottom:2px}
 .gdside .btn{margin-top:8px}
-@media (max-width:520px){.gdsides{grid-template-columns:1fr}}
+@media (max-width:520px) {html.is-mobile .gdsides{grid-template-columns:1fr}}
 
 .gdhelp{font-size:.88rem;line-height:1.55}.gdhelp ul{padding-left:18px;margin:6px 0}.gdhelp li{margin:6px 0}
 /* 파티 분배 획득 표시 */
@@ -268,7 +268,7 @@ img.ric{width:16px;height:16px;object-fit:contain;image-rendering:auto}
 .optlines{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 .dangerzone{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.88rem}
 .dangerzone .muted{font-size:.78rem;margin-top:2px}
-@media(max-width:520px){.dangerzone{flex-direction:column;align-items:flex-start}}
+@media (max-width:520px) {html.is-mobile .dangerzone{flex-direction:column;align-items:flex-start}}
 /* ---- 헤더: 동기화 버튼 + ☁ 드롭다운 ---- */
 .hbtn.sbtn{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .hbtn.sbtn:disabled{opacity:.75;cursor:default}
@@ -282,7 +282,7 @@ img.ric{width:16px;height:16px;object-fit:contain;image-rendering:auto}
 .gmenu .toolbar{flex-wrap:wrap}
 .gmenu .tiny{margin:8px 0 0}
 .tiny{font-size:.76rem}
-@media(max-width:600px){.hbtn .hl{display:none}.gmenu{position:fixed;left:10px;right:10px;top:58px;width:auto}}
+@media (max-width:600px) {html.is-mobile .hbtn .hl{display:none}html.is-mobile .gmenu{position:fixed;left:10px;right:10px;top:58px;width:auto}}
 /* ---- '+ 추가' 통합 모달 ---- */
 .modal.wide.addm{max-width:720px;position:relative;max-height:calc(var(--pcvh) * 0.92);overflow:auto}
 .addsec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--panel2)}
@@ -309,8 +309,8 @@ img.ric{width:16px;height:16px;object-fit:contain;image-rendering:auto}
 .hbtn.sbtn .rot{display:block;flex:none}
 .hbtn.sbtn.busy .rot{animation:sbspin .9s linear infinite}
 @keyframes sbspin{to{transform:rotate(360deg)}}
-@media(max-width:600px){.hbtn.sbtn .hl{display:inline}}
-@media(max-width:400px){.hbtn.sbtn .hl{display:none}}
+@media (max-width:600px) {html.is-mobile .hbtn.sbtn .hl{display:inline}}
+@media (max-width:400px) {html.is-mobile .hbtn.sbtn .hl{display:none}}
 .hbtn[hidden]{display:none!important}
 .logo .leaf.mush{width:34px;height:34px;padding:3px;box-sizing:border-box;background:#fff8ef;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.18);image-rendering:auto}
 /* ---- 상단 탭: '총 수익' 뒤 짧은 ㅡ 구분선 ---- */
@@ -337,7 +337,7 @@ nav.tabs .tabsep{flex:none;align-self:center;width:14px;height:2px;border-radius
 .gsc b{font-size:.95rem;white-space:nowrap}
 .gsc b small{font-size:.72rem;color:var(--muted);font-weight:600}
 .gsc.main b{font-size:1.15rem;color:var(--accent)}
-@media(max-width:520px){.gv{font-size:1.2rem}.grow-r{flex-wrap:wrap}.grow-r .grow{flex-basis:calc(100% - 50px)}.gsc{min-width:0;flex:1;align-items:flex-start}}
+@media (max-width:520px) {html.is-mobile .gv{font-size:1.2rem}html.is-mobile .grow-r{flex-wrap:wrap}html.is-mobile .grow-r .grow{flex-basis:calc(100% - 50px)}html.is-mobile .gsc{min-width:0;flex:1;align-items:flex-start}}
 /* 소식 피드 카드 (왼쪽 아래) — 높이는 JS(feedFit)가 남은 화면 높이로 맞춤, 안쪽 스크롤 없음 */
 .feedcard{display:flex;flex-direction:column;padding:10px 10px 8px;overflow:hidden;min-height:0}
 .ftabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex:none}
@@ -391,16 +391,16 @@ nav.tabs .tabsep{flex:none;align-self:center;width:14px;height:2px;border-radius
 .sunlb-bar a{flex:none;color:var(--accent);font-weight:700;text-decoration:none}
 .sunlb-bar a:hover{text-decoration:underline}
 html.sunlb-open{overflow:hidden}
-@media(max-width:600px){.sunlb{padding:8px}.sunlb-in{max-width:100%;max-height:calc(var(--pcvh) - 16px);padding:8px}.sunlb-x{top:4px;right:4px}.sunlb-sc img{max-height:calc(var(--pcvh) - 80px)}}
+@media (max-width:600px) {html.is-mobile .sunlb{padding:8px}html.is-mobile .sunlb-in{max-width:100%;max-height:calc(var(--pcvh) - 16px);padding:8px}html.is-mobile .sunlb-x{top:4px;right:4px}html.is-mobile .sunlb-sc img{max-height:calc(var(--pcvh) - 80px)}}
 .sunempty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:.8rem;text-align:center;border:1px dashed var(--line);border-radius:8px;min-height:80px}
 .sunempty .sunico{width:30px;height:30px;opacity:.75}
-@media(max-width:768px){
-  #sunCard{order:3}
-  #sunCard .sunimg{height:min(calc(var(--pcvh) * 0.7),520px);flex:none}
+@media (max-width:768px) {
+  html.is-mobile #sunCard{order:3}
+  html.is-mobile #sunCard .sunimg{height:min(calc(var(--pcvh) * 0.7),520px);flex:none}
   /* 모바일: 피드는 본문 아래로 자연스럽게 */
-  .side-sticky{display:contents}
-  .side-sticky>.card{margin-top:0!important}
-  #feedCard{order:2}
+  html.is-mobile .side-sticky{display:contents}
+  html.is-mobile .side-sticky>.card{margin-top:0!important}
+  html.is-mobile #feedCard{order:2}
 }
 
 /* 이번 주 보스를 아직 안 잡은 캐릭터: 예상 주간 수익 (강렬한 힘의 결정 아이콘) */
@@ -416,7 +416,7 @@ html.sunlb-open{overflow:hidden}
 .rcol>.pricecard{flex:1 1 0;min-height:110px;display:flex;flex-direction:column}
 .rcol>.pricecard .pc-list{flex:1 1 auto;min-height:40px;max-height:none}
 .rcol>.resetcard{flex:none;margin-top:auto;padding:10px 14px;font-size:.82rem;line-height:1.5}
-@media(max-width:768px){.rcol>.revpanel,.rcol>.pricecard{overflow:visible;max-height:none;flex:none}.rcol>.pricecard .pc-list{max-height:260px}}
+@media (max-width:768px) {html.is-mobile .rcol>.revpanel,html.is-mobile .rcol>.pricecard{overflow:visible;max-height:none;flex:none}html.is-mobile .rcol>.pricecard .pc-list{max-height:260px}}
 /* 캐릭터 목록: 8명 넘으면 목록 안에서 스크롤 (fitCharList 가 max-height 지정) */
 #charList.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
 #charList.sorted .char .drag-h{visibility:hidden}
@@ -459,7 +459,7 @@ h2.charh{display:flex;align-items:center;gap:6px}
 .ibtn.sbtn .rot{display:block;width:14px;height:14px}
 .ibtn.sbtn.busy .rot{animation:sbspin .9s linear infinite}
 .ibtn[hidden]{display:none!important}
-@media(max-width:768px){.ibtn.sbtn{width:32px;height:32px}.ibtn.sbtn .rot{width:16px;height:16px}}
+@media (max-width:768px) {html.is-mobile .ibtn.sbtn{width:32px;height:32px}html.is-mobile .ibtn.sbtn .rot{width:16px;height:16px}}
 
 /* 서버 모드 입장 화면: 빈 화면 + 가운데 상자 (초대 비밀번호 → 대표 키) */
 html.gated body>*:not(#svGate):not(#toast){visibility:hidden}
@@ -618,10 +618,10 @@ select.impworld option{color:#111}
 #charList .char{position:relative}
 #charList .char .drag-h{position:absolute;left:0;top:50%;transform:translateY(-50%);width:10px;padding:6px 0;text-align:center;font-size:.8rem;overflow:hidden;z-index:1}
 .stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:600px){.stats.s3{grid-template-columns:1fr}}
+@media (max-width:600px) {html.is-mobile .stats.s3{grid-template-columns:1fr}}
 /* b45: 오른쪽 열(이번 주 수익·결정석 가격) 넓힘 → 보스 이름+난이도+가격 한 줄. 전체는 가운데(좌우 여백 같음) */
 main{max-width:1760px;margin-left:auto;margin-right:auto}
-@media(min-width:769px){.bosslay{grid-template-columns:minmax(0,1fr) minmax(0,400px)}.rcol{width:400px;max-width:100%;box-sizing:border-box}}
+html.is-pc .bosslay{grid-template-columns:minmax(0,1fr) minmax(0,400px)}html.is-pc .rcol{width:400px;max-width:100%;box-sizing:border-box}
 .pricecard .pc-row .pc-nm{text-overflow:clip}
 .pricecard[style*='--pcfs'] .pc-row{font-size:var(--pcfs)}
 .pricecard[style*='--pcfs'] .pc-up{font-size:calc(var(--pcfs) - 1px)}
@@ -803,12 +803,12 @@ html body .dlv-extreme.dlv-extreme.dlv-extreme.dlv-extreme{
 .lpt rect{cursor:default}.lpt:hover circle,.mpt:hover circle:last-of-type{r:5.5}
 @media (prefers-reduced-motion:reduce){#mbtTip{transition:none;transform:none}}
 /* b61 모바일(≤760px): 못 가진 아이템 = 위 [아이콘 이름] / 아래 보스 목록(전체 폭, 묶음 단위 줄바꿈) — 잘림·가로 스크롤 없음 */
-@media(max-width:760px){
-  .misstbl tbody tr:not(.rkpad){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i n" "b b";align-items:center;height:auto;padding:4px 0;border-bottom:1px solid var(--line)}
-  .misstbl tbody tr:not(.rkpad) td{height:auto;border:0;padding-top:2px;padding-bottom:2px}
-  .misstbl td.missi{grid-area:i;width:auto}
-  .misstbl td.missn{grid-area:n;width:auto;white-space:normal;font-weight:700}
-  .misstbl td.missb{grid-area:b}
+@media (max-width:760px) {
+  html.is-mobile .misstbl tbody tr:not(.rkpad){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i n" "b b";align-items:center;height:auto;padding:4px 0;border-bottom:1px solid var(--line)}
+  html.is-mobile .misstbl tbody tr:not(.rkpad) td{height:auto;border:0;padding-top:2px;padding-bottom:2px}
+  html.is-mobile .misstbl td.missi{grid-area:i;width:auto}
+  html.is-mobile .misstbl td.missn{grid-area:n;width:auto;white-space:normal;font-weight:700}
+  html.is-mobile .misstbl td.missb{grid-area:b}
 }
 /* b61 낮은 창: 왼쪽 사이드바가 화면에 안 들어가면 sticky 해제(feedFit 이 .side-flow) → 페이지 스크롤로 소식·썬데이 카드까지 닿음 */
 .side-sticky.side-flow{position:static}
@@ -839,7 +839,7 @@ html body .dlv-extreme.dlv-extreme.dlv-extreme.dlv-extreme{
 .rvok{background:#ff8a1f;min-width:110px}
 .rvno{flex:none;align-self:flex-start;min-height:38px;padding:8px 16px}
 .rverr{color:#ff5a5a;font-size:.8rem;min-height:1em;margin-top:6px;text-align:center}
-@media(max-width:420px){.rvbody{gap:8px}.rvno{padding:8px 12px}}
+@media (max-width:420px) {html.is-mobile .rvbody{gap:8px}html.is-mobile .rvno{padding:8px 12px}}
 /* 이번 주 수익: 기록한 판매 수익 = 아이템 바로 아래, 1pt 작게, 핫핑크 */
 .dlw{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;white-space:nowrap}
 .dlrev{color:#ff4fa3;font-size:calc(1em - 1pt);font-weight:700;line-height:1.2;padding-left:2px}
@@ -923,10 +923,10 @@ html body .dlv-extreme.dlv-extreme.dlv-extreme.dlv-extreme{
 #bossLootKing .rg-bm .bdn{color:#000;-webkit-text-stroke:.5px rgba(255,255,255,.85);text-shadow:0 0 3px rgba(255,255,255,.9),0 0 8px rgba(190,170,255,.7)}
 #bossLootKing .rg-gr1 .bdn{background:linear-gradient(90deg,#8fdcff,#2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 #bossLootKing .rg-gr2 .bdn{background:linear-gradient(90deg,#ffb3d9,#ff1f8f);-webkit-background-clip:text;background-clip:text;color:transparent}
-@media (max-width:600px){#bossLootKing .blkchip .ln{display:none}}
-@media (max-width:600px){#bossLootKing .blktbl th:nth-child(1){width:34px}#bossLootKing .blktbl th:nth-child(2){width:52%}#bossLootKing .blktbl th:nth-child(3){width:48px}#bossLootKing .blkb .rkico{display:none}#bossLootKing td{padding-left:4px;padding-right:4px}}
+@media (max-width:600px) {html.is-mobile #bossLootKing .blkchip .ln{display:none}}
+@media (max-width:600px) {html.is-mobile #bossLootKing .blktbl th:nth-child(1){width:34px}html.is-mobile #bossLootKing .blktbl th:nth-child(2){width:52%}html.is-mobile #bossLootKing .blktbl th:nth-child(3){width:48px}html.is-mobile #bossLootKing .blkb .rkico{display:none}html.is-mobile #bossLootKing td{padding-left:4px;padding-right:4px}}
 #bossLootKing th{white-space:nowrap;overflow:hidden;text-overflow:clip}
-@media (max-width:600px){#bossLootKing th{font-size:.7rem}#bossLootKing .blktbl th:nth-child(1){width:40px}#bossLootKing .blktbl th:nth-child(3){width:56px}}
+@media (max-width:600px) {html.is-mobile #bossLootKing th{font-size:.7rem}html.is-mobile #bossLootKing .blktbl th:nth-child(1){width:40px}html.is-mobile #bossLootKing .blktbl th:nth-child(3){width:56px}}
 
 /* b84: 지하 수로 카드 */
 #suroCard h2{display:flex;align-items:center;gap:8px}
@@ -1056,7 +1056,7 @@ a.logo{color:inherit;text-decoration:none;cursor:pointer}
 @keyframes flyA{0%{left:-6px;top:-8px}25%{left:60%;top:-12px}50%{left:100%;top:2px}75%{left:40%;top:14px}100%{left:-6px;top:-8px}}
 @keyframes flyB{0%{left:100%;top:12px}25%{left:30%;top:16px}50%{left:-8px;top:0}75%{left:50%;top:-12px}100%{left:100%;top:12px}}
 @media(prefers-reduced-motion:reduce){.fly{animation:none;display:none}}
-@media (max-width:600px){#bossLootKing .blro{display:none}.itsum{gap:4px 10px}.itsum .loot{white-space:nowrap}}
+@media (max-width:600px) {html.is-mobile #bossLootKing .blro{display:none}html.is-mobile .itsum{gap:4px 10px}html.is-mobile .itsum .loot{white-space:nowrap}}
 .fly{width:14px;height:12px}
 /* b112: 수익 기록 전체 수정 — 보스별 묶음(초상화 1번 + 난이도 배지), 아이템 줄은 오른쪽 */
 .ragrp{display:flex;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
@@ -1131,7 +1131,7 @@ img.bicon{image-rendering:auto;object-fit:cover;background:none}
 /* b115: 오른쪽 칸 너비는 '순위·이름·금액' 줄과 보스 아이콘 줄만으로 정함 (아이템 줄·가격 카드는 그 너비 안에서 줄바꿈) */
 .rcol>*:not(.revpanel),.revpanel .rp-items,.revpanel .rp-total,.revpanel .rp-line,.revpanel>.muted{contain:inline-size}
 .rcol{max-width:520px}
-@media(max-width:600px){.rp-boss{flex-wrap:wrap}.rp-top .rp-nm{overflow:hidden;text-overflow:ellipsis}.rp-cl{white-space:normal}}
+@media (max-width:600px) {html.is-mobile .rp-boss{flex-wrap:wrap}html.is-mobile .rp-top .rp-nm{overflow:hidden;text-overflow:ellipsis}html.is-mobile .rp-cl{white-space:normal}}
 /* b116: 스케줄러 아이콘(점 4배) · 테두리 네 변 같은 두께 · 난이도 네모 = 맨 왼쪽 위, 테두리에 살짝 걸침(밖으로 조금 나옴) */
 .bpic{line-height:0;box-sizing:content-box}
 .bpic>.bicon{display:block;margin:0!important;flex:none}
@@ -1150,7 +1150,7 @@ img.bicon{image-rendering:auto;object-fit:cover;background:none}
 .sc{font-weight:700;white-space:nowrap}
 .ranktbl th.scth,.ranktbl td.sctd{text-align:left;padding-left:2px;padding-right:22px;width:1%;white-space:nowrap}
 .sc.sc-gold{color:#ffd54a}.sc.sc-silver{color:#d9dee6}.sc.sc-bronze{color:#d9925a}.sc.sc-w{color:#fff}
-#bossLootKing .blktbl th:nth-child(2){width:240px}@media (max-width:600px){#bossLootKing .blktbl th:nth-child(2){width:52%}} /* b118: 점수 열을 보스 열 가까이 */
+#bossLootKing .blktbl th:nth-child(2){width:240px}@media (max-width:600px) {html.is-mobile #bossLootKing .blktbl th:nth-child(2){width:52%}} /* b118: 점수 열을 보스 열 가까이 */
 #lootKing td:nth-child(2){white-space:nowrap;width:1%}#lootKing .rkname,#lootKing .rknm,#lootKing .rknm b{white-space:nowrap;word-break:keep-all;flex:none} /* b120: 반상이 늘어도 이름 줄바꿈 없음 */
 
 /* b121: 이번 주 수익 위 줄 — 글자 왼쪽, 메소 숫자 오른쪽 끝 · 반지 상자 줄 */
@@ -1376,7 +1376,7 @@ button,input,select,textarea{font-family:inherit}
 .lvwrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .lvgrid.lvone{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:760px;margin:0 auto;text-align:center}.lvgrid.lvone>.lvcol{width:100%}
-@media (max-width:768px){.lvgrid{grid-template-columns:1fr}}
+@media (max-width:768px) {html.is-mobile .lvgrid{grid-template-columns:1fr}}
 .lvcol{display:flex;flex-direction:column;gap:6px;text-align:center}
 .lvhd{font-weight:700;display:flex;justify-content:center;align-items:center;gap:6px}
 .lvoff{display:inline-block;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#bbb;font-size:.72em}
@@ -1448,11 +1448,11 @@ button.btn,.btn,.pctab,.ftab,[data-pckind],[data-pctab]{border-color:color-mix(i
 .logo-d .logo-g{filter:drop-shadow(0 0 2.5px rgba(255,200,0,.95)) drop-shadow(0 0 7px rgba(255,200,0,.55))}
 .chart .tsv{filter:drop-shadow(0 0 2px rgba(255,200,0,.95)) drop-shadow(0 0 6px rgba(255,200,0,.5))}
 .logo-d .logo-g{height:1.85em;width:calc(1.85em * var(--tw))}
-@media (max-width:600px){.logo-d .logo-g{height:1.55em;width:calc(1.55em * var(--tw))}}
+@media (max-width:600px) {html.is-mobile .logo-d .logo-g{height:1.55em;width:calc(1.55em * var(--tw))}}
 /* b175: 1~3등 효과 글씨 1.3배 (4등 이하 그대로) */
 .md-gold .spk,.md-silver .spk,.md-bronze .spk,.rkno.md-gold .rkn,.rkno.md-silver .rkn,.rkno.md-bronze .rkn,.sc.sc-gold,.sc.sc-silver,.sc.sc-bronze{font-size:1.3em}
 .md-gold .spk .spk,.md-silver .spk .spk,.md-bronze .spk .spk{font-size:1em}
-@media (max-width:600px){#mesoKing tr[class*=md-] .rknm b.spk{white-space:nowrap;word-break:keep-all}#mesoKing .rkname .rkav{width:28px;height:28px}}
+@media (max-width:600px) {html.is-mobile #mesoKing tr[class*=md-] .rknm b.spk{white-space:nowrap;word-break:keep-all}html.is-mobile #mesoKing .rkname .rkav{width:28px;height:28px}}
 /* b176 */
 .cisub.cione{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .revpanel .rp-line{font-size:.82rem}
@@ -1467,7 +1467,7 @@ nav.tabs button.on{color:var(--sap2)!important;text-shadow:0 0 8px rgba(40,110,2
 .rp-char.on,.char.on{border-color:var(--sap)!important;background:rgba(61,123,255,.12)!important;box-shadow:0 0 10px rgba(40,110,255,.35)!important}
 .pick-item.on,.accrow.on{border-color:var(--sap)!important;box-shadow:0 0 0 1px var(--sap) inset,0 0 8px rgba(40,110,255,.35)!important}
 .cisub.cione>span{display:inline-block}
-@media (max-width:600px){.cisub.cione{white-space:normal;overflow:visible;font-size:.8rem}}
+@media (max-width:600px) {html.is-mobile .cisub.cione{white-space:normal;overflow:visible;font-size:.8rem}}
 
 /* b179: 수익을 기록할까요? — 전체 가운데 정렬 + 오른쪽 위 라이트/다크 전환 버튼 */
 .rvbox{position:relative;text-align:center}
@@ -1616,7 +1616,7 @@ header .hbtn{display:inline-flex;align-items:center;justify-content:center;heigh
 header .thbtn{align-self:center}
 header .logo{align-self:center;line-height:1}
 header .logo-d .logo-g{transform:translateY(1.5px)}
-@media (max-width:600px){header .logo-d .logo-g{transform:translateY(1px)} header .hbtn{padding-left:8px;padding-right:8px} header .admhdr{margin-right:4px}}
+@media (max-width:600px) {html.is-mobile header .logo-d .logo-g{transform:translateY(1px)} html.is-mobile header .hbtn{padding-left:8px;padding-right:8px} html.is-mobile header .admhdr{margin-right:4px}}
 /* b204: 로고 수정 아이콘이 글자보다 낮아 보임 — 상자·잉크 범위는 맞지만 수정(위가 뾰족, 아래가 둥글고 진함)의 밝기 무게중심이 글자보다 1~1.2px 낮음(헤드리스 3x 측정).
  * 아이콘만 1px 올려 무게중심을 맞춤(transform, 레이아웃 그대로) */
 /* b205: 사용자 화면(Windows, DPR 1 — 글자 폭 74px 로 우리 DPR 1 렌더와 같음) 분석: 상자·잉크·밝기 중심은 0~0.5px 차이로 이미 맞음.
@@ -1637,9 +1637,9 @@ header .logo .logo-d{display:flex;align-items:center}
 .pc-kind-land{pointer-events:none}
 .pc-kind-land span{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:.86rem;font-weight:800;padding:6px;border-radius:8px;border:1px solid var(--accent);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
 .pc-kind-land span img{width:20px;height:20px;object-fit:contain}
-@media(max-width:760px){.landprices{grid-template-columns:1fr}}
+@media (max-width:760px) {html.is-mobile .landprices{grid-template-columns:1fr}}
 .landprices .pc-list{height:560px;max-height:none}
-@media(max-width:760px){.landprices .pc-list{height:420px}}
+@media (max-width:760px) {html.is-mobile .landprices .pc-list{height:420px}}
 /* b206: 아이템 시세 출처 줄(아이템 가격 표·수익을 기록할까요? 창) — 위 '가격 확인' 줄과 같은 글씨, 링크는 밑줄+강조색 */
 .pricecard .pc-src{margin-top:2px}
 .rvbox .rvsrc{margin-top:-8px}
@@ -1674,7 +1674,7 @@ header .logo .logo-d{display:flex;align-items:center}
 #view .dmbanner b{white-space:nowrap;font-weight:700}
 .dmbadge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:linear-gradient(180deg,#5ce1ff,#2aa8d8);color:#06222e;font-size:.72rem;font-weight:800;letter-spacing:.04em}
 [data-theme="light"] #view .dmbanner{border-color:rgba(20,130,180,.45);background:linear-gradient(90deg,rgba(42,168,216,.05),rgba(42,168,216,.14),rgba(42,168,216,.05))}
-@media (max-width:600px){#view .dmkey{flex-direction:column;gap:8px} #view .dmkey .dmk-t{font-size:.85rem} #view .dmbanner b{font-size:.78rem}}
+@media (max-width:600px) {html.is-mobile #view .dmkey{flex-direction:column;gap:8px} html.is-mobile #view .dmkey .dmk-t{font-size:.85rem} html.is-mobile #view .dmbanner b{font-size:.78rem}}
 
 /* b211: 주간 메소 — 넓힌 점 범위(보이지 않음, 점 크기 그대로) · 5주 페이지 버튼 */
 .linechart .whit{cursor:pointer;fill:transparent;stroke:none}
@@ -1729,11 +1729,11 @@ header .logo .logo-d{display:flex;align-items:center}
 #weekLoot .wlpager .cpg:disabled{opacity:.35;cursor:default}
 #weekLoot .wlnow{font-size:.85rem;font-weight:700;color:var(--muted,#a0a0ab);white-space:nowrap;min-width:12em;text-align:center}
 /* b229: 좁은 화면 — 캐릭터 이름 줄 아래에 아이템(가로 넘침·잘림 없음) */
-@media(max-width:560px){#weekLoot .wlrow{flex-direction:column;gap:4px}#weekLoot .wlb{min-width:0}#weekLoot .wlrow .loots{padding-left:30px;max-width:100%;box-sizing:border-box}#weekLoot .wlnow{min-width:0}}
+@media (max-width:560px) {html.is-mobile #weekLoot .wlrow{flex-direction:column;gap:4px}html.is-mobile #weekLoot .wlb{min-width:0}html.is-mobile #weekLoot .wlrow .loots{padding-left:30px;max-width:100%;box-sizing:border-box}html.is-mobile #weekLoot .wlnow{min-width:0}}
 
 /* b229: 홍옥 반지 상자 리4/컨4 버튼(보스 드롭 줄 맨 끝, 한 줄·안 잘림) + 창 */
 .rredrow{display:none}
-@media(max-width:470px){.boss:has(.rredrow){flex-wrap:wrap}.drops .rredbtn{display:none}.rredrow{display:flex;flex:1 0 100%;margin-top:2px}}
+@media (max-width:470px) {html.is-mobile .boss:has(.rredrow){flex-wrap:wrap}html.is-mobile .drops .rredbtn{display:none}html.is-mobile .rredrow{display:flex;flex:1 0 100%;margin-top:2px}}
 .rrbox{max-width:440px}
 .rrbox .rvh{font-size:1rem;white-space:nowrap}
 .rrbox .rrico{display:inline-flex;gap:2px;flex:none}
@@ -1741,7 +1741,7 @@ header .logo .logo-d{display:flex;align-items:center}
 .rrbox .rrnote{font-size:.72rem;margin:2px 0 0;white-space:nowrap}
 .rrbox .rrbody{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .rrbox .rrbtns{display:inline-flex;gap:6px}
-@media(max-width:480px){.rrbox .rvh{font-size:.86rem}.rrbox .rrnote{font-size:.6rem}.rrbox .rrico img,.rrbox .rrico .ric{width:22px;height:22px}}
+@media (max-width:480px) {html.is-mobile .rrbox .rvh{font-size:.86rem}html.is-mobile .rrbox .rrnote{font-size:.6rem}html.is-mobile .rrbox .rrico img,html.is-mobile .rrbox .rrico .ric{width:22px;height:22px}}
 
 /* b229: 홍옥 리4/컨4 — 아이콘 2개(홍옥 상자 + 반지), 이름은 숨김(.vh) */
 .vh{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}
@@ -1754,7 +1754,7 @@ header .logo .logo-d{display:flex;align-items:center}
 .rrbox .rrpick img,.rrbox .rrpick .ric{width:24px;height:24px;object-fit:contain}
 .rrbox .rrpick.on{color:var(--text);border-color:var(--accent,#ff8a1f);background:rgba(255,138,31,.12);box-shadow:0 0 0 1px var(--accent,#ff8a1f) inset}
 .hongsum>img,.hongsum>.ric,.hongsum>.ifb{width:22px;height:22px;object-fit:contain;vertical-align:middle}
-@media(max-width:560px){.hongsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.hongsum .hsr{flex:1 0 100%;padding-left:28px}}
+@media (max-width:560px) {html.is-mobile .hongsum{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}html.is-mobile .hongsum .hsr{flex:1 0 100%;padding-left:28px}}
 .drop.rredbtn.got::after{content:none;display:none}
 /* b229: 칸 너비가 정해진 아이콘 자리(이번 주 수익 총합 '이번주 획득 아이템') = 홍옥 상자 아이콘 위 오른쪽 아래에 작은 반지 아이콘 */
 .rpsico .hongico{position:relative;width:16px;height:16px;gap:0}
@@ -1772,15 +1772,15 @@ header .logo .logo-d{display:flex;align-items:center}
 #weekLoot .wlsel option{color:#111}
 /* 줄 안 아이템 아이콘도 고정 22px 칸 */
 #weekLoot .loot>img,#weekLoot .loot>.ric,#weekLoot .loot>.ifb,#weekLoot .loot .hongico>img,#weekLoot .loot .hongico>.ric{width:22px;height:22px;object-fit:contain;flex:none}
-@media(max-width:560px){#weekLoot h2{gap:6px}#weekLoot .wlsel{font-size:.74rem;padding:3px 4px}}
+@media (max-width:560px) {html.is-mobile #weekLoot h2{gap:6px}html.is-mobile #weekLoot .wlsel{font-size:.74rem;padding:3px 4px}}
 /* b233: 24px 초상화 공통(주별 득템 표 이름 앞 = 이번 주 수익 총합 캐릭터 이름 앞). 자르기 = .avatar img 공통(64px 원본, object-fit:none, 가운데 60%) */
 .avatar.av24{width:24px;height:24px;min-width:24px;flex:none;border-radius:10px;font-size:15px;line-height:1;font-weight:800}
 .rp-top .rp-av{align-self:center}
 
 /* zosu-testfix (2026-10-19): 320px 헤더 가로 넘침 — 테마 버튼(#themeBtn, b182)이 9px 밖으로 나가 가로 스크롤 생김. 360px 이하에서만 간격·여백·버튼 크기 줄임 (390px 이상 그대로) */
-@media (max-width:360px){
-  header .hwrap{gap:8px;padding-left:10px;padding-right:10px}
-  header .thbtn{width:30px;height:30px;margin-left:2px;font-size:14px}
+@media (max-width:360px) {
+  html.is-mobile header .hwrap{gap:8px;padding-left:10px;padding-right:10px}
+  html.is-mobile header .thbtn{width:30px;height:30px;margin-left:2px;font-size:14px}
 }
 
 /* zosu-hong: 홍옥 반지 상자 버튼 = 아이콘 + 이름 */
@@ -1791,7 +1791,7 @@ header .logo .logo-d{display:flex;align-items:center}
 .drop.rredbtn .rrbico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none} /* 칸 = 다른 칩 아이콘 26px(높이 같음), 그림은 20px */
 .drop.rredbtn .rrbico img,.drop.rredbtn .rrbico .ric{width:20px!important;height:20px!important;object-fit:contain;margin:0}
 .drop.rredbtn .rrbt{white-space:nowrap}
-@media(max-width:470px){.drops .drop.rredbtn{display:none}}
+@media (max-width:470px) {html.is-mobile .drops .drop.rredbtn{display:none}}
 
 /* b239→b240: 드롭 칩 가격 등급 — 4겹 배경(반짝 줄 / 채움 / 패널 / 테두리) . :root 접두 + !important = 라이트 테마 칩 배경 규칙보다 우선 */
 :root .drop.tz{border:1px solid transparent!important;--fl:linear-gradient(transparent,transparent);--gl:linear-gradient(transparent,transparent);--pn:var(--panel);
@@ -1841,13 +1841,13 @@ header .logo .logo-d{display:flex;align-items:center}
 .cg-ico>img:not(.cg-beam){position:relative;z-index:1}
 /* b244: 2배(576x343) + 가장자리 페더(프레임에 타원 알파 감쇠 + mask), 위아래 자르지 않음 → 빛 나오는 점 = 높이 68.4% */
 .cg-beam{position:absolute;z-index:0;left:50%;top:50%;width:576px;height:343px;transform:translate(-49.65%,-68.19%);pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
-@media(max-width:480px){.cg-beam{width:460px;height:274px}}
+@media (max-width:480px) {html.is-mobile .cg-beam{width:460px;height:274px}}
 .cg-in>:not(.cg-ico){position:relative;z-index:1} /* b244: 글자는 빛 위 */
 #congrats{overflow:hidden} /* b244: 큰 빛줄기는 화면에서 잘림(스크롤 없음) */
 /* b396: 정지 빔은 동작 줄이기 설정에서도 그대로 표시 */
 /* b246: 빛줄기 = canvas(1152x689 스프라이트 프레임, 2배 해상도), 높이 = 576x344 · 모바일 460x275, 빛 나오는 점 68.19% */
 .cg-beam{height:344px}
-@media(max-width:480px){.cg-beam{height:275px}}
+@media (max-width:480px) {html.is-mobile .cg-beam{height:275px}}
 
 /* b244: 수익 기록 창 수수료 버튼 (판매 수수료 / 분배 수수료 0·3·5%) */
 .rvfee{display:flex;flex-direction:column;gap:6px;width:100%;max-width:300px;margin:0 auto}
@@ -1862,7 +1862,7 @@ header .logo .logo-d{display:flex;align-items:center}
 /* b247: 수익 기록 전체 수정 — 수수료 전체 적용 (맨 위 보스 바로 위) */
 .rafee{max-width:none;margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 .rafh{font-size:.78rem;font-weight:700;text-align:center}
-@media(max-width:480px){.rafee .rvfrow{gap:4px}.rafee .rvfbtn{min-width:40px;padding:4px 8px}}
+@media (max-width:480px) {html.is-mobile .rafee .rvfrow{gap:4px}html.is-mobile .rafee .rvfbtn{min-width:40px;padding:4px 8px}}
 
 /* b248: 수익을 기록할까요? — 판매가 칸 왼쪽 작은 결과 글자(전체 수정 창 .ram 과 같은 모양) */
 .rvamtrow{display:flex;align-items:center;justify-content:center;gap:8px}
@@ -1874,7 +1874,7 @@ header .logo .logo-d{display:flex;align-items:center}
 .ram .rlab{color:#ffd23f}.ram .rval{color:#4ade80;font-weight:800}
 [data-theme=light] .ram .rlab{color:#a86b00}[data-theme=light] .ram .rval{color:#13803d}
 .rvamtrow{flex-wrap:wrap;row-gap:4px}
-@media(max-width:480px){.ram,.rvamtrow .rvram{font-size:.92rem}}
+@media (max-width:480px) {html.is-mobile .ram,html.is-mobile .rvamtrow .rvram{font-size:.92rem}}
 .drop.s-포션{border-color:#c9a64a}
 
 /* b266: 이번 주 수익 총합 — 현황 게이지(주간 결정석 개수) + 7세그먼트 숫자 */
@@ -1968,7 +1968,7 @@ header .hbtn.arbtn.on{border-color:#5fd38a;color:#bff5d0}
 .ar-toast.show{transform:translate(-50%,0)}.ar-toast img{width:28px;height:28px}
 .ar-toast .ar-undo{background:none;border:1px solid var(--line);color:var(--accent);border-radius:8px;padding:3px 10px;cursor:pointer}
 .ar-panel .btn.primary{border-color:var(--accent);color:var(--accent);font-weight:700}
-@media (max-width:760px){.arbtn{display:none!important}}
+@media (max-width:760px) {html.is-mobile .arbtn{display:none!important}}
 .ar-perf{font-size:12px;color:var(--muted,#888);margin:2px 0 4px;font-variant-numeric:tabular-nums}
 .ar-amb{margin:4px 0;font-size:12px}.ar-amb .btn{margin-left:4px}
 
@@ -1995,7 +1995,7 @@ header .hbtn.arbtn.on{border-color:#5fd38a;color:#bff5d0}
 .ar-guide .ar-gh{display:flex;align-items:center}.ar-guide .ar-gh b{flex:1;font-size:1rem}.ar-guide ul{margin:8px 0;padding-left:18px;line-height:1.6}
 .ar-gimg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px}.ar-gimg img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
 .ar-pk{color:#ff4fa0}.ar-or{color:#f39b2a}.ar-gf{display:flex;justify-content:center;margin-top:10px}.ar-gf .btn{min-width:120px}
-@media (max-width:768px){.ar-dash{height:auto}.ar-g{grid-template-columns:1fr;grid-template-rows:none}.ar-g>.ar-c{grid-column:auto;grid-row:auto}.ar-vw{min-height:220px}}
+@media (max-width:768px) {html.is-mobile .ar-dash{height:auto}html.is-mobile .ar-g{grid-template-columns:1fr;grid-template-rows:none}html.is-mobile .ar-g>.ar-c{grid-column:auto;grid-row:auto}html.is-mobile .ar-vw{min-height:220px}}
 .ar-cset[hidden]{display:none!important}
 /* b297ui: 보스 득템 자동 기록 탭 — 은은한 네온 · 어두운 유리 카드 (라이트는 맑은 유리 + 옅은 네온) */
 #arPanel{--ng1:#5ee7ff;--ng2:#b48cff;--glass:rgba(14,18,32,.62);--gline:rgba(120,200,255,.22);--gtxt:#e9f1ff}
@@ -2043,7 +2043,7 @@ header .hbtn.arbtn.on{border-color:#5fd38a;color:#bff5d0}
 .mesorow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
 .mesorow .mesolast{grid-column:2 / 4;justify-self:end;font-size:12px;color:var(--muted,#8a8f98);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mesorow .mesosto{opacity:.8}
-@media(max-width:600px){.mesorow{grid-template-columns:1fr}.mesorow .mesolast{grid-column:1;white-space:normal}}
+@media (max-width:600px) {html.is-mobile .mesorow{grid-template-columns:1fr}html.is-mobile .mesorow .mesolast{grid-column:1;white-space:normal}}
 
 /* t529: 보스 칸 오른쪽 위 최근 클리어 시간 (네온) */
 .boss{position:relative}
@@ -2065,7 +2065,7 @@ header .hbtn.arbtn.on{border-color:#5fd38a;color:#bff5d0}
 /* b315(t570): 클리어 시간 글씨 = 같은 칸 결정석 가격(.price .8rem) × 1.3, 'N분 N초' 형식 유지 */
 .boss .clrtime{font-size:calc(.8rem * 1.3);top:4px;right:10px;letter-spacing:normal}
 /* b314: Pretendard 스택은 Orbit 보다 넓음 → 휴대폰 폭에서 API 안내 줄 넘침 방지(넓은 화면은 한 줄 그대로) */
-@media (max-width:520px){#svMainSec .apiguide li{white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:520px) {html.is-mobile #svMainSec .apiguide li{white-space:normal;overflow-wrap:anywhere}}
 /* b316(t571): 상단 탭 = 네모 박스 네온 버튼(t523 네온 버튼과 같은 색 --nb1 시안 → --nb2 보라). 선택 탭 = 더 밝게, hover = 빛 커짐. ㅡ 구분선(.tabsep) 유지. 휴대폰 = 줄바꿈(가로 넘침 없음) */
 nav.tabs{gap:8px!important;padding:3px 12px 4px!important;align-items:center;flex-wrap:wrap;overflow:visible!important}
 html body nav.tabs button{position:relative;padding:5px 16px!important;border-radius:8px!important;border:1.5px solid transparent!important;border-image:none!important;
@@ -2083,11 +2083,11 @@ html body nav.tabs button.on{color:var(--nbtx)!important;font-weight:800;
 [data-theme=light] body nav.tabs button.on{color:#14306e!important;text-shadow:none!important;box-shadow:0 2px 10px rgba(40,60,120,.16),0 0 16px color-mix(in srgb,var(--nb1) 55%,transparent),0 0 28px color-mix(in srgb,var(--nb2) 28%,transparent)!important}
 [data-theme=light] nav.tabs .tabsep{background:color-mix(in srgb,var(--nb2) 60%,#888)}
 html body nav.tabs button:focus-visible{outline:2px solid var(--nb1);outline-offset:2px}
-@media (max-width:640px){nav.tabs{gap:6px!important;padding:6px 8px!important;justify-content:center}html body nav.tabs button{padding:6px 10px!important;font-size:.82rem}nav.tabs .tabsep{width:10px;margin:0 2px}}
+@media (max-width:640px) {html.is-mobile nav.tabs{gap:6px!important;padding:6px 8px!important;justify-content:center}html.is-mobile body nav.tabs button{padding:6px 10px!important;font-size:.82rem}html.is-mobile nav.tabs .tabsep{width:10px;margin:0 2px}}
 /* b317(t572): 자동 기록 안내창 크게 — 사진 약 2배(260→520px), 글씨 조금 크게, 넘치면 창 내부 스크롤, 휴대폰 = 사진 한 줄에 하나 */
 .ar-guide{padding:18px 22px;font-size:1rem;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
 .ar-guide .ar-gh b{font-size:1.15rem}.ar-gimg{gap:12px;margin:10px 0 4px}.ar-gimg img{border-radius:8px}
-@media (max-width:700px){.ar-guide{padding:14px}.ar-gimg{grid-template-columns:1fr}}
+@media (max-width:700px) {html.is-mobile .ar-guide{padding:14px}html.is-mobile .ar-gimg{grid-template-columns:1fr}}
 /* b318(t573): '보스 득템 자동 기록' 탭만 빨강 네온(테두리·빛·선택·hover 모두 빨강 계열). b316 규칙의 색 변수만 바꿈 */
 html body nav.tabs button[data-tab=auto]{--nb1:#ff4d5e;--nb2:#ff2a7a;--nbtx:#ffe3e6}
 [data-theme=light] body nav.tabs button[data-tab=auto]{--nb1:#e0203a;--nb2:#c4125f;--nbtx:#6e0a1a}
@@ -2157,7 +2157,7 @@ html body nav.tabs button[data-tab=auto]{--nb1:#ff4d5e;--nb2:#ff2a7a;--nbtx:#ffe
 [data-theme=light] .caldet{background:#fff}
 [data-theme=light] .caldi{background:#f6f4ff;border-color:rgba(110,110,220,.18)}
 [data-theme=light] .calit b,[data-theme=light] .calmore,[data-theme=light] .caldi b{color:#4b4fd6}
-@media (max-width:760px){.calc{min-height:76px;padding:4px}.calin{display:none}.calgrid,.calwk{gap:4px}.calsum{margin-left:0}}
+@media (max-width:760px) {html.is-mobile .calc{min-height:76px;padding:4px}html.is-mobile .calin{display:none}html.is-mobile .calgrid,html.is-mobile .calwk{gap:4px}html.is-mobile .calsum{margin-left:0}}
 html body .calcard .calhd h2.calti{margin:0!important;padding:0!important;border:0!important;font-size:1.55rem!important;color:var(--n1)!important;text-shadow:0 0 10px var(--n1),0 0 22px color-mix(in srgb,var(--n1) 50%,transparent)!important;background:none!important;-webkit-text-fill-color:currentColor}
 [data-theme=light] html body .calcard .calhd h2.calti,html[data-theme=light] body .calcard .calhd h2.calti{color:#4b4fd6!important;text-shadow:0 0 8px rgba(110,120,255,.35)!important}
 
@@ -2288,7 +2288,7 @@ nav.tabs button .ecico{display:inline-block;width:16px;height:16px;vertical-alig
 .echd .ecico{width:24px;height:24px;border-radius:50%;box-shadow:0 0 10px rgba(255,170,80,.7)}
 .ecsub{font-size:.82rem;opacity:.7}.ecst{font-size:.8rem;margin-left:auto;opacity:.75}.ecst.on{color:#7dff9a;opacity:1}
 .ecgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-@media (max-width:768px){.ecgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:768px) {html.is-mobile .ecgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .eccard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:rgba(20,16,28,.85);border:1.5px solid rgba(255,154,60,.45);box-shadow:0 0 8px rgba(255,154,60,.25),inset 0 0 10px rgba(180,107,255,.08);transition:box-shadow .2s,transform .15s}
 .eccard:hover,.eccard:focus-visible{transform:translateY(-2px);box-shadow:0 0 14px rgba(255,154,60,.7),0 0 28px rgba(180,107,255,.35)}
 .ecthumb{position:relative;aspect-ratio:16/9;background:#000}.ecthumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2382,7 +2382,7 @@ body.cg-on .card,body.cg-on header,body.cg-on #arPanel .ar-sbar,body.cg-on #arPa
 .calbt{display:flex;gap:12px;flex-wrap:wrap}
 .calbt label{display:flex;align-items:center;gap:6px;font-weight:700}
 .calbt select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--n1) 35%,transparent);background:var(--panel);color:inherit}
-@media (max-width:560px){.calbbody{grid-template-columns:1fr}.calbcl{max-height:calc(var(--pcvh) * 0.28)}}
+@media (max-width:560px) {html.is-mobile .calbbody{grid-template-columns:1fr}html.is-mobile .calbcl{max-height:calc(var(--pcvh) * 0.28)}}
 [data-theme=light] .calmi{border-left-color:#0f9d58}[data-theme=light] .calsi{border-left-color:#e0144c}
 [data-theme=light] .calmt{background:#fff}
 :is(.calbsub,.calsn,.calbi) .dbadge{position:relative;left:auto;top:auto;display:inline-block;vertical-align:middle;max-width:none;flex:none}
@@ -2518,7 +2518,7 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 .cald-money{text-align:right;font-variant-numeric:tabular-nums;font-size:.95rem;white-space:nowrap;color:var(--text)}
 .cald-chars{margin-top:20px;padding:12px 0;border-top:1px solid var(--line)}.cald-chars summary{cursor:pointer;font-size:.85rem;color:var(--muted)}.cald-chars>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:.85rem}.cald-chars b{font-variant-numeric:tabular-nums}
 .cald-notes{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}.cald-notes h4{margin-bottom:12px}.cald-notes .calnb{margin:0 0 12px}.cald-notes .calnbt{min-height:36px}
-@media(max-width:650px){.cald-clean{padding:12px}.cald-head{grid-template-columns:minmax(0,1fr) 28px;gap:10px}.cald-head>div:first-child{grid-column:1}.cald-close{grid-column:2;grid-row:1}.cald-total{grid-column:1/-1;grid-row:2;text-align:left}.cald-metrics{gap:6px}.cald-metrics>div{padding:9px 7px;gap:6px}.cald-metrics b{font-size:.78rem}.cald-metrics small{font-size:.68rem}.cald-row,.cald-colhd{grid-template-columns:48px minmax(0,1fr) 72px;gap:8px}.cald-info{gap:6px}.cald-icon{width:24px}.cald-icon img{width:24px;height:24px}.cald-name{font-size:.76rem}.cald-meta,.cald-row time{font-size:.68rem}.cald-money{font-size:.83rem}.cald-head h3{font-size:1.15rem}}
+@media (max-width:650px) {html.is-mobile .cald-clean{padding:12px}html.is-mobile .cald-head{grid-template-columns:minmax(0,1fr) 28px;gap:10px}html.is-mobile .cald-head>div:first-child{grid-column:1}html.is-mobile .cald-close{grid-column:2;grid-row:1}html.is-mobile .cald-total{grid-column:1/-1;grid-row:2;text-align:left}html.is-mobile .cald-metrics{gap:6px}html.is-mobile .cald-metrics>div{padding:9px 7px;gap:6px}html.is-mobile .cald-metrics b{font-size:.78rem}html.is-mobile .cald-metrics small{font-size:.68rem}html.is-mobile .cald-row,html.is-mobile .cald-colhd{grid-template-columns:48px minmax(0,1fr) 72px;gap:8px}html.is-mobile .cald-info{gap:6px}html.is-mobile .cald-icon{width:24px}html.is-mobile .cald-icon img{width:24px;height:24px}html.is-mobile .cald-name{font-size:.76rem}html.is-mobile .cald-meta,html.is-mobile .cald-row time{font-size:.68rem}html.is-mobile .cald-money{font-size:.83rem}html.is-mobile .cald-head h3{font-size:1.15rem}}
 /* b399: 월 탐색/요약/7열 날짜/표식의 고정 기준선. 결정석은 합산값만. */
 .calcard{padding:20px;box-shadow:none}
 .calhd{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -2563,10 +2563,10 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 .calmonth-clean .cald-chars .caldl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .calmonth-clean .cald-chars .caldl>.caldi{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:6px;align-items:center;margin:0;padding:6px;font-size:.8rem}
 .calmonth-clean .cald-chars>div:not(.caldl){flex-wrap:wrap}.calmonth-clean .caldci{margin-left:auto}
-@media(max-width:760px){
- .calcard{padding:10px}.calhd{gap:8px;flex-wrap:wrap;margin-bottom:12px}.cal-navigation{grid-template-columns:30px minmax(110px,1fr) 30px 42px;gap:4px;flex:1}.calcard .cal-navigation .neonBtn{height:34px;padding:0 4px}.calcard .cal-navigation .calti{font-size:.95rem}.calcard button.calsum{height:34px;padding:0 10px;font-size:.7rem;gap:5px}
- .cal-overview{margin-bottom:12px}.cal-overview .calmb{gap:5px}.cal-overview .calmb>span{padding:8px;gap:3px;font-size:.65rem;grid-template-columns:14px minmax(0,1fr)}.cal-overview .calmb>span>i,.cal-overview .calmb img,.cal-overview .calmb svg{width:14px;height:14px}.cal-overview .calmb b{font-size:.95rem}
- .calwk,.calgrid{gap:3px}.calwk{font-size:.7rem}.calgrid .calc,.calgrid .calc.neonBtn{height:92px;min-height:92px;padding:4px;grid-template-rows:20px 22px minmax(0,1fr);gap:4px;border-radius:6px}.calgrid .cald{width:19px;height:19px;font-size:.7rem}.calgrid .calm{font-size:.7rem}.calgrid .calbg{gap:2px;font-size:.4rem}.calgrid .calbg i span{display:none}.calgrid .cali{justify-content:flex-end;min-height:16px}.cal-item-count{font-size:.58rem}.cal-item-count>span{display:none}.cal-item-icons{display:none}.cal-legend{gap:10px;font-size:.6rem;margin:10px 0 14px}.calnote{font-size:.6rem}.calmonth-clean{padding:10px}.calmonth-clean .calchips{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+@media (max-width:760px) {
+ html.is-mobile .calcard{padding:10px}html.is-mobile .calhd{gap:8px;flex-wrap:wrap;margin-bottom:12px}html.is-mobile .cal-navigation{grid-template-columns:30px minmax(110px,1fr) 30px 42px;gap:4px;flex:1}html.is-mobile .calcard .cal-navigation .neonBtn{height:34px;padding:0 4px}html.is-mobile .calcard .cal-navigation .calti{font-size:.95rem}html.is-mobile .calcard button.calsum{height:34px;padding:0 10px;font-size:.7rem;gap:5px}
+ html.is-mobile .cal-overview{margin-bottom:12px}html.is-mobile .cal-overview .calmb{gap:5px}html.is-mobile .cal-overview .calmb>span{padding:8px;gap:3px;font-size:.65rem;grid-template-columns:14px minmax(0,1fr)}html.is-mobile .cal-overview .calmb>span>i,html.is-mobile .cal-overview .calmb img,html.is-mobile .cal-overview .calmb svg{width:14px;height:14px}html.is-mobile .cal-overview .calmb b{font-size:.95rem}
+ html.is-mobile .calwk,html.is-mobile .calgrid{gap:3px}html.is-mobile .calwk{font-size:.7rem}html.is-mobile .calgrid .calc,html.is-mobile .calgrid .calc.neonBtn{height:92px;min-height:92px;padding:4px;grid-template-rows:20px 22px minmax(0,1fr);gap:4px;border-radius:6px}html.is-mobile .calgrid .cald{width:19px;height:19px;font-size:.7rem}html.is-mobile .calgrid .calm{font-size:.7rem}html.is-mobile .calgrid .calbg{gap:2px;font-size:.4rem}html.is-mobile .calgrid .calbg i span{display:none}html.is-mobile .calgrid .cali{justify-content:flex-end;min-height:16px}html.is-mobile .cal-item-count{font-size:.58rem}html.is-mobile .cal-item-count>span{display:none}html.is-mobile .cal-item-icons{display:none}html.is-mobile .cal-legend{gap:10px;font-size:.6rem;margin:10px 0 14px}html.is-mobile .calnote{font-size:.6rem}html.is-mobile .calmonth-clean{padding:10px}html.is-mobile .calmonth-clean .calchips{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 }
 
 /* b412(t489): b399의 .calgrid .calc:not(.today):not(.sel) / .today 규칙이
@@ -2617,43 +2617,43 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 #arPanel .ar-connectbar{gap:14px;align-items:center}#arPanel .ar-st{font-size:.8rem}
 #arPanel .ar-connectbar .ar-sw{font-size:.8rem;display:flex;align-items:center;gap:6px;margin:0}
 #arPanel .ar-maple-connect{margin:0;min-height:46px;font-size:.95rem;letter-spacing:0}
-@media(max-width:760px){#arPanel .ar-guide-inline,#arPanel .ar-c,#arPanel .ar-connectbar{padding:14px}#arPanel .ar-guide ul{font-size:.78rem;gap:9px}#arPanel .ar-recl{grid-template-columns:minmax(0,1fr)}#arPanel .ar-gimg{grid-template-columns:minmax(0,1fr)}#arPanel .ar-example summary small{font-size:.6rem}}
+@media (max-width:760px) {html.is-mobile #arPanel .ar-guide-inline,html.is-mobile #arPanel .ar-c,html.is-mobile #arPanel .ar-connectbar{padding:14px}html.is-mobile #arPanel .ar-guide ul{font-size:.78rem;gap:9px}html.is-mobile #arPanel .ar-recl{grid-template-columns:minmax(0,1fr)}html.is-mobile #arPanel .ar-gimg{grid-template-columns:minmax(0,1fr)}html.is-mobile #arPanel .ar-example summary small{font-size:.6rem}}
 
 /* b406(t377/t378): 모바일 전용 정렬 — 768px 이하에서만 적용, 컴퓨터 화면 규칙은 그대로 */
-@media(max-width:768px){
+@media (max-width:768px) {
   /* 상단 탭: 3칸 격자로 정렬, ㅡ 구분선 숨김, 득템 자동 기록 탭은 모바일에서 숨김 */
-  html body nav.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;padding:4px 10px 6px!important}
-  html body nav.tabs .tabsep,html body nav.tabs button[data-tab="auto"]{display:none!important}
-  html body nav.tabs button{padding:7px 4px!important;min-height:36px;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:4px}
+  html.is-mobile body nav.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;padding:4px 10px 6px!important}
+  html.is-mobile body nav.tabs .tabsep,html.is-mobile body nav.tabs button[data-tab="auto"]{display:none!important}
+  html.is-mobile body nav.tabs button{padding:7px 4px!important;min-height:36px;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;gap:4px}
   /* 보스 카드: 이름·드롭 한 줄 전체 → 아래에 파티(왼쪽)·금액(오른쪽) */
-  .boss{flex-wrap:wrap;row-gap:6px}
-  .boss>.grow{flex:1 1 100%}
-  .boss>.party{margin-right:auto}
-  .boss>.price{text-align:right}
-  .drops .rredbtn{display:none}
-  .rredrow{display:flex;flex:1 0 100%;margin-top:0}
+  html.is-mobile .boss{flex-wrap:wrap;row-gap:6px}
+  html.is-mobile .boss>.grow{flex:1 1 100%}
+  html.is-mobile .boss>.party{margin-right:auto}
+  html.is-mobile .boss>.price{text-align:right}
+  html.is-mobile .drops .rredbtn{display:none}
+  html.is-mobile .rredrow{display:flex;flex:1 0 100%;margin-top:0}
   /* 순위 표: 글자 단위 세로 줄바꿈 대신 단어 단위, 여백·글자 축소 */
-  .card th,.card td{word-break:keep-all;overflow-wrap:normal}
-  .ranktbl th,.ranktbl td{padding-left:4px!important;padding-right:4px!important;font-size:.78rem}
-  .card table{max-width:100%}
-  .card:has(>table),.card :has(>table.ranktbl){overflow-x:auto}
+  html.is-mobile .card th,html.is-mobile .card td{word-break:keep-all;overflow-wrap:normal}
+  html.is-mobile .ranktbl th,html.is-mobile .ranktbl td{padding-left:4px!important;padding-right:4px!important;font-size:.78rem}
+  html.is-mobile .card table{max-width:100%}
+  html.is-mobile .card:has(>table),html.is-mobile .card :has(>table.ranktbl){overflow-x:auto}
   /* 주간 메소 그래프: 범례 줄바꿈, '총 누적' 배지는 범례 위로 (겹침 방지) */
-  .wlegend{flex-wrap:wrap;gap:4px 10px;margin:2px 0 0 4px;white-space:normal}
-  .chart.lux .ctot{position:static;width:max-content;margin:0 0 6px auto}
+  html.is-mobile .wlegend{flex-wrap:wrap;gap:4px 10px;margin:2px 0 0 4px;white-space:normal}
+  html.is-mobile .chart.lux .ctot{position:static;width:max-content;margin:0 0 6px auto}
   /* 획득 아이템 칩: 긴 이름은 칩 안에서 줄바꿈 (화면 밖으로 안 나가게) */
-  .loots{min-width:0;max-width:100%}
-  .loots .loot{white-space:normal;max-width:100%;min-width:0}
+  html.is-mobile .loots{min-width:0;max-width:100%}
+  html.is-mobile .loots .loot{white-space:normal;max-width:100%;min-width:0}
   /* 캘린더 월 목록: 가로 스크롤 표 → 2줄 카드 (아이템·금액 / 날짜·보스·캐릭터) */
-  .calmonth-clean .calml{overflow-x:visible}
-  html body .calmonth-clean .calmr{min-width:0;grid-template-columns:24px auto auto minmax(0,1fr) auto!important;column-gap:8px;row-gap:2px;padding:8px 6px}
-  .calmonth-clean .calmrh{display:none!important}
-  .calmonth-clean .calmr>:nth-child(1){grid-row:1/3;grid-column:1}
-  .calmonth-clean .calmr>:nth-child(2){grid-row:1;grid-column:2/5;font-weight:700}
-  .calmonth-clean .calmr>:nth-child(6){grid-row:1/3;grid-column:5;align-self:center}
-  .calmonth-clean .calmr>:nth-child(3),.calmonth-clean .calmr>:nth-child(4),.calmonth-clean .calmr>:nth-child(5){grid-row:2;font-size:.75rem;opacity:.75}
+  html.is-mobile .calmonth-clean .calml{overflow-x:visible}
+  html.is-mobile body .calmonth-clean .calmr{min-width:0;grid-template-columns:24px auto auto minmax(0,1fr) auto!important;column-gap:8px;row-gap:2px;padding:8px 6px}
+  html.is-mobile .calmonth-clean .calmrh{display:none!important}
+  html.is-mobile .calmonth-clean .calmr>:nth-child(1){grid-row:1/3;grid-column:1}
+  html.is-mobile .calmonth-clean .calmr>:nth-child(2){grid-row:1;grid-column:2/5;font-weight:700}
+  html.is-mobile .calmonth-clean .calmr>:nth-child(6){grid-row:1/3;grid-column:5;align-self:center}
+  html.is-mobile .calmonth-clean .calmr>:nth-child(3),html.is-mobile .calmonth-clean .calmr>:nth-child(4),html.is-mobile .calmonth-clean .calmr>:nth-child(5){grid-row:2;font-size:.75rem;opacity:.75}
 }
 /* b407(t379): 모바일에서 이번 주 보스 외 탭은 캐릭터 목록 숨김 → 탭 내용이 바로 위에 */
-@media(max-width:768px){body[data-curtab]:not([data-curtab="boss"]) .side-sticky>.card:has(#charList){display:none}}
+@media (max-width:768px) {html.is-mobile body[data-curtab]:not([data-curtab="boss"]) .side-sticky>.card:has(#charList){display:none}}
 /* b408(t381): 에픽빔 닉네임 초상화 — 실제 넥슨 캐릭터 그림은 300×300(캐릭터는 가운데 아래, 얼굴 중심 ≈ 원본 142,158). b407 은 96px 로 잘못 가정해 원 안에 투명 여백만 보였음.
    원본 60px 창(얼굴 중심 142,158)을 24px 원에 꽉 차게: 300→120px(0.4배), 얼굴 중심(56.8,63.2)을 원 가운데(12,12)로. PC·모바일 같은 24px 칸 */
 .ectl .avatar.ecav img{position:absolute;left:0;top:0;width:120px!important;height:120px!important;max-width:none!important;max-height:none!important;margin:-51px 0 0 -45px!important;object-fit:fill;object-position:0 0;border-radius:0;image-rendering:auto}
@@ -2672,7 +2672,7 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 .admview .admv-v{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;flex:1}
 .admview .admv-k{min-width:76px;flex:none;line-height:1.6;color:var(--muted,#9aa);font-size:.78rem;font-weight:600}
 .admview .admv-chip{font-size:.76rem;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
-@media(max-width:768px){.admview .admv-grid{grid-template-columns:1fr}.admview .admv-k{min-width:64px}}
+@media (max-width:768px) {html.is-mobile .admview .admv-grid{grid-template-columns:1fr}html.is-mobile .admview .admv-k{min-width:64px}}
 /* b435 t585u: PIP 첫 줄에 [화면 공유 종료]가 있을 때 미인식 고르기(이 캐릭터예요)도 한 줄에 다 들어가게 — PIP 창(.arpipw) 전용 */
 .arpipw .ar-pipchar:has(.ar-pipstopb):has(.ar-teach)>span.muted{display:none}
 .arpipw .ar-pipchar:has(.ar-pipstopb) .ar-teach{flex:0 1 auto;min-width:0;flex-wrap:nowrap}
@@ -2695,28 +2695,28 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 .calwrap.calweek .calgrid .calc.other .cald{font-size:.78rem}
 .calwrap.calweek .calgrid .calc,
 .calwrap.calweek .calgrid .calc.neonBtn{height:148px;min-height:148px}
-@media(max-width:768px){
-  .calwrap.calweek .calcard{padding:10px}
-  .calwrap.calweek .calhd{flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .calwrap.calweek .cal-navigation{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;flex:1 1 100%}
-  .calwrap.calweek .cal-navigation .caltd{grid-column:1/-1;height:32px;justify-self:stretch}
-  .calwrap.calweek .cal-navigation .calti{min-height:40px;padding:4px 6px}
-  .calwrap.calweek .cal-navigation .caltit{font-size:.92rem}
-  .calwrap.calweek .cal-navigation .calrng{font-size:.62rem}
-  .calwrap.calweek .calcard .cal-navigation .neonBtn{height:34px}
-  .calwrap.calweek .calcard button.calsum{width:100%;height:34px;padding:0 10px;font-size:.75rem}
-  .calwrap.calweek .calwk{display:none}
-  .calwrap.calweek .calgrid{grid-template-columns:1fr;gap:6px}
-  .calwrap.calweek .calgrid .calc,
-  .calwrap.calweek .calgrid .calc.neonBtn{height:auto;min-height:64px;display:grid;grid-template-columns:86px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;justify-items:stretch;padding:8px 10px;gap:8px;border-radius:8px}
-  .calwrap.calweek .calc .calwd{display:inline;font-size:.72rem;font-weight:700;opacity:.75;margin-left:4px}
-  .calwrap.calweek .calgrid .caldw{align-items:center;justify-content:flex-start;gap:2px}
-  .calwrap.calweek .calgrid .cald{width:auto;min-width:22px;justify-content:center}
-  .calwrap.calweek .calgrid .calm{text-align:right;font-size:.95rem;align-self:center}
-  .calwrap.calweek .calgrid .cali{justify-content:flex-end;min-height:0;grid-column:3;grid-row:1}
-  .calwrap.calweek .cal-item-icons{display:flex}
-  .calwrap.calweek .cal-legend{gap:10px;font-size:.62rem;margin:10px 0 14px}
-  .calwrap.calweek .calyp{width:min(300px,calc(100vw - 24px))}
+@media (max-width:768px) {
+  html.is-mobile .calwrap.calweek .calcard{padding:10px}
+  html.is-mobile .calwrap.calweek .calhd{flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  html.is-mobile .calwrap.calweek .cal-navigation{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;flex:1 1 100%}
+  html.is-mobile .calwrap.calweek .cal-navigation .caltd{grid-column:1/-1;height:32px;justify-self:stretch}
+  html.is-mobile .calwrap.calweek .cal-navigation .calti{min-height:40px;padding:4px 6px}
+  html.is-mobile .calwrap.calweek .cal-navigation .caltit{font-size:.92rem}
+  html.is-mobile .calwrap.calweek .cal-navigation .calrng{font-size:.62rem}
+  html.is-mobile .calwrap.calweek .calcard .cal-navigation .neonBtn{height:34px}
+  html.is-mobile .calwrap.calweek .calcard button.calsum{width:100%;height:34px;padding:0 10px;font-size:.75rem}
+  html.is-mobile .calwrap.calweek .calwk{display:none}
+  html.is-mobile .calwrap.calweek .calgrid{grid-template-columns:1fr;gap:6px}
+  html.is-mobile .calwrap.calweek .calgrid .calc,
+  html.is-mobile .calwrap.calweek .calgrid .calc.neonBtn{height:auto;min-height:64px;display:grid;grid-template-columns:86px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;justify-items:stretch;padding:8px 10px;gap:8px;border-radius:8px}
+  html.is-mobile .calwrap.calweek .calc .calwd{display:inline;font-size:.72rem;font-weight:700;opacity:.75;margin-left:4px}
+  html.is-mobile .calwrap.calweek .calgrid .caldw{align-items:center;justify-content:flex-start;gap:2px}
+  html.is-mobile .calwrap.calweek .calgrid .cald{width:auto;min-width:22px;justify-content:center}
+  html.is-mobile .calwrap.calweek .calgrid .calm{text-align:right;font-size:.95rem;align-self:center}
+  html.is-mobile .calwrap.calweek .calgrid .cali{justify-content:flex-end;min-height:0;grid-column:3;grid-row:1}
+  html.is-mobile .calwrap.calweek .cal-item-icons{display:flex}
+  html.is-mobile .calwrap.calweek .cal-legend{gap:10px;font-size:.62rem;margin:10px 0 14px}
+  html.is-mobile .calwrap.calweek .calyp{width:min(300px,calc(100vw - 24px))}
 }
 
 /* b445: 주차 목록 화면 · 월간 요약 · 파티 일정 달력 · 모든 가운데 창 X 닫기 */
@@ -2783,15 +2783,15 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 [data-theme=light] .calscell.past { background: #f4f0ea; }
 
 @media (max-width: 768px) {
-  .calwrap.calplain .calhd { flex-direction: column; gap: 8px; }
-  .calwrap.calplain .cal-navigation { width: 100%; }
-  .calwrap.calplain .calacts { width: 100%; }
-  .calwrap.calplain .calacts .neonBtn { flex: 1 1 calc(50% - 8px); height: 36px; padding: 0 8px; font-size: .75rem; }
-  .calwrap.calplain .cal-navigation .calti { min-height: 40px; padding: 4px 8px; }
-  .calwrap.calplain .cal-navigation .caltit { font-size: .92rem; }
-  .calms-best { grid-template-columns: 1fr; }
-  .calscell { min-height: 64px; padding: 4px; }
-  #calMonthModal .calmsmd, #calSchedModal .calschmd { padding: 18px 12px 14px; }
+  html.is-mobile .calwrap.calplain .calhd { flex-direction: column; gap: 8px; }
+  html.is-mobile .calwrap.calplain .cal-navigation { width: 100%; }
+  html.is-mobile .calwrap.calplain .calacts { width: 100%; }
+  html.is-mobile .calwrap.calplain .calacts .neonBtn { flex: 1 1 calc(50% - 8px); height: 36px; padding: 0 8px; font-size: .75rem; }
+  html.is-mobile .calwrap.calplain .cal-navigation .calti { min-height: 40px; padding: 4px 8px; }
+  html.is-mobile .calwrap.calplain .cal-navigation .caltit { font-size: .92rem; }
+  html.is-mobile .calms-best { grid-template-columns: 1fr; }
+  html.is-mobile .calscell { min-height: 64px; padding: 4px; }
+  html.is-mobile #calMonthModal .calmsmd, html.is-mobile #calSchedModal .calschmd { padding: 18px 12px 14px; }
 }
 
 
@@ -2877,36 +2877,51 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 #calMonthModal .calms-cnt{
   font-size:.72rem; line-height:28px; font-weight:700; opacity:.75;
 }
-@media (max-width:768px){
-  #calMonthModal .calms-best{ grid-template-columns:1fr; }
-  #calMonthModal .calms-prize{ grid-template-rows:24px 48px 24px; }
-  #calMonthModal .calms-amrow{ height:24px; min-height:24px; }
-  #calMonthModal .calms-am{ font-size:1rem; line-height:24px; }
-  #calMonthModal .calms-cnt{ line-height:24px; }
+@media (max-width:768px) {
+  html.is-mobile #calMonthModal .calms-best{ grid-template-columns:1fr; }
+  html.is-mobile #calMonthModal .calms-prize{ grid-template-rows:24px 48px 24px; }
+  html.is-mobile #calMonthModal .calms-amrow{ height:24px; min-height:24px; }
+  html.is-mobile #calMonthModal .calms-am{ font-size:1rem; line-height:24px; }
+  html.is-mobile #calMonthModal .calms-cnt{ line-height:24px; }
 }
 
-/* b453 (t732): PC(>768px)는 2560×1440 배치가 기준. 그보다 좁으면 같은 비율로 줄여 열·여백·글자 비율을 유지.
- * 2560 이상은 가운데 1760 셸(양쪽 여백만 늘어남). 모바일(≤768)과 작은 팝업(arpip)은 스케일 없음. */
-@media (min-width:769px) and (max-width:2559px){
-  html:not(:has(body.arpipw)){width:2560px;zoom:calc(100vw / 2560px);overflow-x:hidden}
-  body:not(.arpipw){overflow-x:hidden}
+/* b455 (t734): zoom 제거. 피씨(html.is-pc)는 2560×1440 본문 셸 1760을 실제 픽셀로 고정.
+ * 화면이 1760 이상이면 가운데 정렬(1920은 양쪽 여백 80, 2560은 400). 더 좁은 창모드도 모바일로 바뀌지 않고
+ * 같은 1760 배치 + 가로 스크롤. 모바일은 html.is-mobile(터치·모바일 UA·pointer:coarse)일 때만. */
+
+
+
+  html.is-pc .hwrap,html.is-pc nav.tabs,html.is-pc .foot,html.is-pc main{max-width:1760px;margin-left:auto;margin-right:auto}
+  html.is-pc main{grid-template-columns:320px minmax(0,1fr)}
+  html.is-pc .bosslay{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
+  html.is-pc .rcol{width:400px;max-width:100%;box-sizing:border-box}
+  html.is-pc .rcol{position:sticky;height:calc(var(--pcvh) - 172px);max-height:calc(var(--pcvh) - 172px);overflow-y:auto}
+  html.is-pc .rcol>.revpanel{overflow-y:auto;flex:0 0 auto;max-height:max(170px,calc(var(--pcvh) - 172px - 564px))}
+  html.is-pc .rcol>.pricecard{flex:1 1 0;min-height:110px;overflow:visible}
+  html.is-pc .rcol>.pricecard .pc-list{max-height:none}
+  html.is-pc .stats.s4,html.is-pc .bosslay .stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.is-pc .lvgrid{grid-template-columns:1fr 1fr}
+  html.is-pc .ar-g{grid-template-columns:minmax(240px,1fr) minmax(0,2.4fr) minmax(260px,1.1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  html.is-pc .ar-dash{height:calc(var(--pcvh) - 175px)}
+  html.is-pc .ecgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.is-pc .toolbar,html.is-pc nav.tabs,html.is-pc .calacts,html.is-pc .toolbar .seg{flex-wrap:nowrap}
+  html.is-pc .toolbar{min-width:0}
+  html.is-pc .toolbar > span{min-width:0}
+  html.is-pc .toolbar .seg,html.is-pc .toolbar .pbtn,html.is-pc .toolbar .seg button{white-space:nowrap;flex-shrink:0}
+
+
+/* 1760 이상: 본문 1760 고정(1920은 여백 80, 2560은 400). 1280~1760: 같은 비율로 실제 픽셀 유동(zoom 없음).
+ * 1280 미만 창모드: 최소 1280 + 가로 스크롤. 글자·선은 항상 1:1 네이티브 픽셀. */
+html.is-pc body:not(.arpipw){min-width:1280px;overflow-x:auto}
+html.is-pc:not(:has(body.arpipw)) .hwrap,
+html.is-pc:not(:has(body.arpipw)) nav.tabs,
+html.is-pc:not(:has(body.arpipw)) .foot,
+html.is-pc:not(:has(body.arpipw)) main{
+  width:100%;max-width:1760px;min-width:0;margin-left:auto;margin-right:auto;box-sizing:border-box
 }
-@media (min-width:769px){
-  .hwrap,nav.tabs,.foot,main{max-width:1760px;margin-left:auto;margin-right:auto}
-  main{grid-template-columns:320px minmax(0,1fr)}
-  .bosslay{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
-  .rcol{width:400px;max-width:100%;box-sizing:border-box}
-  .rcol{position:sticky;height:calc(var(--pcvh) - 172px);max-height:calc(var(--pcvh) - 172px);overflow-y:auto}
-  .rcol>.revpanel{overflow-y:auto;flex:0 0 auto;max-height:max(170px,calc(var(--pcvh) - 172px - 564px))}
-  .rcol>.pricecard{flex:1 1 0;min-height:110px;overflow:visible}
-  .rcol>.pricecard .pc-list{max-height:none}
-  .stats.s4,.bosslay .stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .lvgrid{grid-template-columns:1fr 1fr}
-  .ar-g{grid-template-columns:minmax(240px,1fr) minmax(0,2.4fr) minmax(260px,1.1fr);grid-template-rows:auto auto minmax(0,1fr)}
-  .ar-dash{height:calc(var(--pcvh) - 175px)}
-  .ecgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .toolbar,nav.tabs,.calacts,.toolbar .seg{flex-wrap:nowrap}
-  .toolbar{min-width:0}
-  .toolbar > span{min-width:0}
-  .toolbar .seg,.toolbar .pbtn,.toolbar .seg button{white-space:nowrap;flex-shrink:0}
-}
+html.is-pc main{grid-template-columns:320px minmax(0,1fr)}
+html.is-pc .bosslay{grid-template-columns:minmax(0,1fr) 400px}
+html.is-pc .rcol{width:400px;max-width:100%;box-sizing:border-box}
+html.is-pc .rcol{height:calc(100vh - 172px);max-height:calc(100vh - 172px)}
+html.is-pc .rcol>.revpanel{max-height:max(170px,calc(100vh - 172px - 564px))}
+html.is-pc .ar-dash{height:calc(100vh - 175px)}
