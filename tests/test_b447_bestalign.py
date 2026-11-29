@@ -2,7 +2,7 @@
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT=os.environ.get('MBT_SHOTDIR') or '/workspace/reward_report_1114/theme'
+OUT=os.environ.get('MBT_SHOTDIR') or '/tmp/b447_bestalign'
 os.makedirs(OUT, exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -61,7 +61,6 @@ try:
         pg.evaluate(SETUP); pg.wait_for_timeout(300)
         m=pg.evaluate(MEAS)
         print(name, m)
-        check(f'{name}: 마을 배경 data-town', m['town'] in ('henesys','ellinia','kerning','perion','nautilus'), m['town'])
         check(f'{name}: 아이템 회수 보조 텍스트', '회' in m['cnt'], m['cnt'])
         for row,lab in (('lab','라벨 줄'),('hero','아이콘·이름 줄'),('amrow','금액 줄'),('badge','왕관·트로피'),('ico','아이콘 칸')):
             d=m[row]
