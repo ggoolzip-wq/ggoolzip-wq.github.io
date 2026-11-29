@@ -1,4 +1,11 @@
 'use strict';
+/* b453: 피씨에서 2560 기준 배율일 때 100vh 대신 쓰는 --pcvh (레이아웃 높이 = 보이는 높이 / 배율) */
+function pcZoom(){ const z=parseFloat(getComputedStyle(document.documentElement).zoom); return (Number.isFinite(z)&&z>0)?z:1; }
+function syncPcVh(){ const r=document.documentElement, w=innerWidth, h=innerHeight;
+  if(w<=768||w>=2560||document.body?.classList.contains('arpipw')){ r.style.removeProperty('--pcvh'); return; }
+  r.style.setProperty('--pcvh',(h/(w/2560))+'px'); }
+syncPcVh(); addEventListener('resize',syncPcVh);
+
 /* b223: 새로고침(그리고 새로 들어옴·뒤로/앞으로 다시 불러옴)하면 페이지 맨 위에서 시작 — 바로(애니메이션 없음). 브라우저 스크롤 복원 끔(manual),
  * 시작·첫 그리기·load·첫 동기화 끝 때 다시 맨 위. 사용자가 먼저 스크롤·클릭·키를 누르면 그 뒤로는 안 건드림(TOP_PIN 끝). bfcache 복원(persisted)은 그대로 둠 */
 let TOP_PIN=true;
@@ -2075,7 +2082,7 @@ function fitCharList(){ // 2026-10-10: 스크롤 대신 페이지(8명) — 높�
     const aside=el.closest('.side-sticky'), card=el.closest('.card');
     if(aside&&card){
       const A=aside.getBoundingClientRect(), relTop=el.getBoundingClientRect().top-A.top, padB=card.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
-      const stick=parseFloat(getComputedStyle(aside).top)||0, docTop=A.top+scrollY;
+      const stick=(parseFloat(getComputedStyle(aside).top)||0)*pcZoom(), docTop=A.top+scrollY;
       const foot=$('.foot'), main=aside.parentElement, below=parseFloat(getComputedStyle(main).paddingBottom)+(foot?foot.offsetHeight:0);
       const room=Math.min(innerHeight-stick-16, innerHeight-docTop-below)-relTop-padB-SIDE_FEED_MIN; // 목록이 쓸 수 있는 높이
       const top=el.getBoundingClientRect().top;
@@ -4206,7 +4213,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b452'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b453'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4548,7 +4555,7 @@ function feedFit(){
     const inner=c.getBoundingClientRect().top-aside.getBoundingClientRect().top;
     const topDoc=main.getBoundingClientRect().top+scrollY+parseFloat(ms.paddingTop)+inner;     // 맨 위에 있을 때
     const below=parseFloat(ms.paddingBottom)+(foot?foot.offsetHeight:0);
-    const stick=parseFloat(getComputedStyle(aside).top)||0;
+    const stick=(parseFloat(getComputedStyle(aside).top)||0)*pcZoom();
     const view=$('#view'), viewBot=view?Math.max(0,...[...view.children].map(e=>e.getBoundingClientRect().bottom))+scrollY:0; // 그리드가 #view 를 늘리므로 내용 끝 기준
     // 본문이 더 길면 본문 끝까지 써도 페이지 길이가 안 늘어남 / 짧으면 화면 끝(아래 안내문 포함)까지
     const hStatic=Math.max(innerHeight-topDoc-below, viewBot-topDoc);
