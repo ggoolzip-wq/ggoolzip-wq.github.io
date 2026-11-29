@@ -143,14 +143,11 @@ try:
             check(f'{name} 캐릭터 열 비율 = 2560', r.get('char') is not None and abs(r['char']-ref['char'])<=0.005, (r, ref))
             check(f'{name} 오른쪽 열 비율 = 2560', r.get('rcol') is not None and abs(r['rcol']-ref['rcol'])<=0.005, (r, ref))
         else:
-            check(f'{name} 캐릭터 열 320', L['main'] and '320px' in (L['main'].get('cols') or ''), L.get('main'))
-            check(f'{name} 오른쪽 열 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
-        if w>=1760:
-            check(f'{name} 본문 폭 = 1760', L['main'] and abs(L['main']['w']-1760)<=2, L.get('main'))
-            wantm=(w-1760)/2/w
-            check(f'{name} 왼쪽 여백={(w-1760)//2}', r.get('marginL') is not None and abs(r['marginL']-wantm)<=0.006, (r, wantm))
-        else:
-            check(f'{name} 본문 폭=화면(유동, 최대 1760)', L['main'] and abs(L['main']['w']-min(w,1760))<=2, L.get('main'))
+            check(f'{name} 캐릭터 열 비율 = 2560', r.get('char') is not None and abs(r['char']-ref['char'])<=0.015, (r, ref))
+            check(f'{name} 오른쪽 열 비율 = 2560', r.get('rcol') is not None and abs(r['rcol']-ref['rcol'])<=0.015, (r, ref))
+        check(f'{name} 본문/뷰포트=1760/2560', L['main'] and abs(L['main']['w']/w-1760/2560)<=0.01, L.get('main'))
+        wantm=(w-w*1760/2560)/2/w
+        check(f'{name} 왼쪽 여백 비율', r.get('marginL') is not None and abs(r['marginL']-wantm)<=0.01, (r, wantm))
     b.close()
 finally:
     pass

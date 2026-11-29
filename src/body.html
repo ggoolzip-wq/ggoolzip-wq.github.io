@@ -10,7 +10,7 @@
   <p>넥슨 Open API 키로 캐릭터를 불러오면 게임 스케줄러의 주간 보스 클리어가 자동으로 체크되고, 이번 주 수익·남은 결정석·주간 메소 그래프·득템 분석·결정석 가격표·아이템 가격표를 볼 수 있습니다.</p>
   <p>주요 기능: 이번 주 보스 체크, 캐릭터별 주간 결정석 수익, 검은 마법사 결정석, 반지 상자·블랙 아이템 득템 기록, 수익 분석, 보스 결정석 가격표(패치 노트 기준 자동 갱신), 보스 수익 계산, 주간 보스 기록, 득템 기록.</p>
 </section>
-<noscript><div style="padding:24px;max-width:760px;margin:0 auto;line-height:1.7"><h1>메보기 - 메이플 보스 수익·결정석 기록 사이트</h1><p>메이플스토리 주간 보스·검은 마법사 처치와 결정석 수익, 득템을 캐릭터별로 기록하는 사이트입니다. 이 사이트를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></div></noscript>
+<noscript><div style="padding:1.5rem;max-width:47.5rem;margin:0 auto;line-height:1.7"><h1>메보기 - 메이플 보스 수익·결정석 기록 사이트</h1><p>메이플스토리 주간 보스·검은 마법사 처치와 결정석 수익, 득템을 캐릭터별로 기록하는 사이트입니다. 이 사이트를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></div></noscript>
 <header>
   <div class="hwrap">
     <a class="logo" id="logoHome" href="#" title="이번 주 보스" aria-label="메보기 — 이번 주 보스 탭으로">
@@ -42,8 +42,8 @@
       <div class="wtabs" id="worldTabs"></div>
       <div class="chars" id="charList"></div>
     </div>
-    <div class="card feedcard" id="feedCard" style="margin-top:12px"></div>
-    <div class="card feedcard suncard" id="sunCard" style="margin-top:12px"></div>
+    <div class="card feedcard" id="feedCard" style="margin-top:0.75rem"></div>
+    <div class="card feedcard suncard" id="sunCard" style="margin-top:0.75rem"></div>
   </aside>
   <section id="view"></section>
 </main>
@@ -57,14 +57,14 @@
       <div class="pick-list" id="fPick"></div></div>
     <div class="field"><label>캐릭터 이름</label>
       <div class="keyrow"><input type="text" id="fName" maxlength="20" placeholder="예: 단풍잎용사"><button class="btn sm plain" id="fLookup" title="넥슨 Open API로 직업·레벨·월드·이미지 불러오기">API 조회</button></div>
-      <div class="muted" id="fLookupMsg" style="margin-top:4px"></div></div>
-    <div style="display:flex;gap:10px;align-items:flex-start">
+      <div class="muted" id="fLookupMsg" style="margin-top:0.25rem"></div></div>
+    <div style="display:flex;gap:0.625rem;align-items:flex-start">
       <div class="avatar lg" id="fAvatar">?</div>
       <div style="flex:1">
         <div class="field"><label>직업</label><input type="text" id="fJob" list="jobList" maxlength="20" placeholder="예: 아크메이지(불,독)"></div>
       </div>
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:0.5rem">
       <div class="field" style="flex:1"><label>레벨</label><input type="number" id="fLevel" min="1" max="300" placeholder="예: 270"></div>
       <div class="field" style="flex:1"><label>월드</label><input type="text" id="fWorld" list="worldList" maxlength="12" placeholder="예: 스카니아"></div>
     </div>
@@ -95,7 +95,7 @@
     <section class="addsec" id="impSec">
       <span id="impTitle" hidden></span><span id="impCount" hidden></span>
       <div class="impmsg" id="impMsg"></div>
-      <div class="toolbar" id="impTools"><input type="search" id="impQ" class="pin" placeholder="이름·직업 검색" style="width:130px;text-align:left"><span class="muted">최소 레벨</span><input type="number" id="impMin" value="" min="0" placeholder="전체" style="width:70px" class="pin"><select id="impWorld" class="btn sm ghost impworld"></select><button class="btn sm" id="impOk">캐릭터 추가</button><span style="flex:1"></span><button class="btn sm plain" id="impAll">전체 선택</button></div>
+      <div class="toolbar" id="impTools"><input type="search" id="impQ" class="pin" placeholder="이름·직업 검색" style="width:8.125rem;text-align:left"><span class="muted">최소 레벨</span><input type="number" id="impMin" value="" min="0" placeholder="전체" style="width:4.375rem" class="pin"><select id="impWorld" class="btn sm ghost impworld"></select><button class="btn sm" id="impOk">캐릭터 추가</button><span style="flex:1"></span><button class="btn sm plain" id="impAll">전체 선택</button></div>
       <div class="imp-list" id="impList"></div>
       <div class="row"><span class="muted tiny" style="flex:1">처음 추가하면 레벨이 가장 높은 캐릭터가 본캐(★)가 됩니다. 추가 후 이미지·보스 클리어를 자동 동기화합니다.</span></div>
     </section>
@@ -112,7 +112,7 @@
       <button class="ringc gl" data-ring="gl" hidden><span class="ringico" id="ricG"></span><b>생명의 연마석을 먹었어요</b></button>
       <button class="ringc x" data-ring="x"><span class="ringico ricx">✕</span><b>둘 다 못 먹었어요</b></button>
     </div>
-    <div class="muted" style="font-size:.75rem;margin-top:8px">✕ · Esc · 취소를 누르면 아무것도 기록하지 않고 닫습니다.</div>
+    <div class="muted" style="font-size:0.703125rem;margin-top:0.5rem">✕ · Esc · 취소를 누르면 아무것도 기록하지 않고 닫습니다.</div>
   </div>
 </div>
 <div class="modal-bg" id="driveModal">
