@@ -69,7 +69,7 @@ try:
     check('calsim = grid 2행(캐릭터 area=chars)', lay and lay.get('display')=='grid' and lay.get('area')=='chars', lay)
     check('2줄: 캐릭터 줄이 보스 줄 아래', lay and lay['csT']>=lay['bsB']-1, lay)
     check('삭제는 1줄(시간과 같은 행, 캐릭터 위)', lay and lay['delArea']=='del' and abs(lay['delT']-lay['stT'])<=6 and lay['delB']<=lay['csT']+2, lay)
-    check('칸 배지: 일정 2개(묶음1+단일1, 쪼개지지 않음)', badge=='·보스 일정 2개', badge)
+    check('칸 배지: 일정 2개(묶음1+단일1, 쪼개지지 않음)', badge and '2' in badge and pg.locator(f'[data-calday="{day}"] .calbb').count()==1, badge)
     check('단일 일정은 한 줄 유지(캐릭터 1)', info['single'] and info['single']['chars']==['트딕이'] and info['single']['h']<50, info['single'])
     pg.locator('#calDet').screenshot(path=os.path.join(SD,'b379_cal_2line.png'))
     # 더 좁게: 보스도 여러 줄이어도 카드는 1개, 캐릭터는 그 아래

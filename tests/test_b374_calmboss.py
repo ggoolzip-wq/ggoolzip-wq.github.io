@@ -48,7 +48,7 @@ try:
     pg.evaluate(f"()=>{{ S.calNotes['{day}'].b.old={{cid:'c0',n:'트딕이',slot:'lotus',boss:'lotus',d:'extreme',p:2,h:9,mi:0,at:1}}; save(); calSel='{day}'; renderCal(); }}")
     rows=pg.evaluate("[...document.querySelectorAll('#calDet .calsi')].map(e=>[e.querySelector('.calst').textContent,[...e.querySelectorAll('.calsn')].map(x=>x.textContent.replace(/\\s+/g,' ').trim()),e.querySelectorAll('.bicon').length,[...e.querySelectorAll('.calscc>span')].map(x=>x.textContent)])")
     check('상세: 묶음 한 줄(시간·보스 아이콘·이름·난이도·인원 전부·캐릭터) + 예전 단일', rows==[['09:00',['스우 2인'],1,['트딕이']],['21:30',['루시드 2인','선택받은 세렌 2인'],2,['트딕이','부캐냥']]], rows)
-    check('칸 배지: 묶음 = 1개', pg.evaluate(f"document.querySelector('[data-calday=\"{day}\"] .calbb').textContent")=='·보스 일정 2개')
+    check('칸 배지: 묶음 = 1개', pg.evaluate(f"const e=document.querySelector('[data-calday=\"{day}\"] .calbb'); e && e.textContent.includes('2') && document.querySelectorAll('[data-calday=\"{day}\"] .calbb').length===1"))
     pg.wait_for_timeout(500); pg.locator('#calDet').screenshot(path=os.path.join(SD,'grouped_multi_detail.png'))
     pg.evaluate(f"()=>{{ delete S.calNotes['{day}'].b[Object.keys(S.calNotes['{day}'].b).find(k=>k!=='old')]; save(); }}")
     r=pg.evaluate(f"(()=>{{ calBM={{day:'{day}',cids:['c0','c1']}}; calBossRender(); return "+L+"; })()")

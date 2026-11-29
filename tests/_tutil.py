@@ -101,3 +101,8 @@ try:
         Browser._tutil_wrapped = True
 except Exception:
     pass
+
+
+def cal_goto_week(pg, day, sel=None):
+    """그 날짜가 든 목요일 시작 주차로 캘린더를 옮긴다. sel 이 있으면 그 날을 선택한 채로."""
+    pg.evaluate("""([d,s])=>{calWeek=weekInfo(d).id; calYP=null; calPM=null; calDef=1; calSel=s||null; renderCal();}""", [day, sel])

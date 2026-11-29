@@ -1,6 +1,7 @@
 # test_b365 (t680): 캘린더 월 전체 머리 — 결정석(아이콘) 합계 / 아이템 N개 금액 / 합계 줄, API 키 지운 캐릭터 제외, 다크·라이트.
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
+from _tutil import cal_goto_week
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out'); os.makedirs(OUT,exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -29,20 +30,20 @@ try:
     pg.route('https://open.api.nexon.com/**',lambda r:r.abort())
     pg.goto(f'http://127.0.0.1:{PORT}/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate(SETUP); pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
-    pg.locator('[data-calmv="-1"]').click(); pg.wait_for_timeout(200); pg.evaluate("calSel='M:'+calMon; renderCal()"); pg.wait_for_timeout(300)
+    cal_goto_week(pg,'2026-10-30'); pg.wait_for_timeout(200)
     shot=os.environ.get('B365_SHOT','b365_month')
-    pg.locator('#calDet .caldh').screenshot(path=os.path.join(OUT,shot+'.png'))
+    pg.locator('.cal-overview').screenshot(path=os.path.join(OUT,shot+'.png'))
     if not os.environ.get('B365_SHOTONLY'):
-      r=pg.evaluate("""()=>{ const ids=activeIds(), R=calRecs(calLoad()).filter(r=>r.day.startsWith(calMon)); const cm=R.filter(r=>!r.k).reduce((a,r)=>a+r.m,0), im=R.filter(r=>r.k).reduce((a,r)=>a+r.m,0), n=R.filter(r=>r.k).reduce((a,r)=>a+r.n,0);
-        const q=s=>{const e=document.querySelector('#calDet .calmb .'+s); return e?e.textContent.replace(/[ ≈]/g,''):null;};
-        return {exp:['결정석'+calEok(cm),'아이템'+n+'개'+calEok(im),'합계'+calEok(cm+im)], got:[q('calmb-c'),q('calmb-i'),q('calmb-t')], icon:!!document.querySelector('#calDet .calmb .calmb-c img,#calDet .calmb .calmb-c svg'), foreign:R.some(r=>!ids.has(r.id)), hasC1:S.characters.some(c=>c.id==='c1'&&!ids.has('c1'))}; }""")
-      check('월 전체: 결정석·아이템 N개 금액·합계 3줄', r['exp']==r['got'], r)
+      r=pg.evaluate("""()=>{ const ids=new Set(activeIds()), ds=weekDays(calWeek), R=calRecs(calLoad()).filter(r=>r.day>=ds[0]&&r.day<=ds[6]); const cm=R.filter(r=>!r.k).reduce((a,r)=>a+r.m,0), im=R.filter(r=>r.k).reduce((a,r)=>a+r.m,0), n=R.filter(r=>r.k).reduce((a,r)=>a+r.n,0);
+        const q=s=>{const e=document.querySelector('.cal-overview .calmb .'+s)||document.querySelector('#calDet .calmb .'+s); return e?e.textContent.replace(/[ ≈]/g,''):null;};
+        return {exp:['결정석'+calEok(cm),'아이템'+n+'개'+calEok(im),'합계'+calEok(cm+im)], got:[q('calmb-c'),q('calmb-i'),q('calmb-t')], icon:!!document.querySelector('.cal-overview .calmb-c img,.cal-overview .calmb-c svg,#calDet .calmb-c img,#calDet .calmb-c svg'), foreign:R.some(r=>!ids.has(r.id)), hasC1:S.characters.some(c=>c.id==='c1'&&!ids.has('c1'))}; }""")
+      check('주 전체: 결정석·아이템 N개 금액·합계 3줄', r['exp']==r['got'], r)
       check('결정석 줄 아이콘', r['icon'], r)
       check('API 키 지운 캐릭터 제외', not r['foreign'] and r['hasC1'], r)
       pg.evaluate("document.documentElement.dataset.theme='light'"); pg.wait_for_timeout(200)
-      col=pg.evaluate("getComputedStyle(document.querySelector('#calDet .calmb-t b')).color")
+      col=pg.evaluate("getComputedStyle(document.querySelector('.cal-overview .calmb-t b')).color")
       check('라이트 테마 색 적용', col not in ('rgb(255, 215, 122)',), col)
-      pg.locator('#calDet .caldh').screenshot(path=os.path.join(OUT,shot+'_light.png'))
+      pg.locator('.cal-overview').screenshot(path=os.path.join(OUT,shot+'_light.png'))
     check('페이지 오류 없음',not errs,errs)
     b.close()
 finally:

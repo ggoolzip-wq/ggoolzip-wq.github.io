@@ -1,6 +1,7 @@
 # test_b340 (t646): 캘린더 탭·화면만 Paperlogy(woff2, swap), 다른 탭·화면은 그대로. MBT_SHOTDIR 에 calendar_font.png
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
+from _tutil import cal_goto_week
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=os.environ.get('MBT_SHOTDIR') or os.path.join(ROOT,'tests','out'); os.makedirs(OUT,exist_ok=True)
 fails=[]; errs=[]
 def check(n,c,d=''):
@@ -35,7 +36,7 @@ try:
     check('캘린더 탭 = Paperlogy',ff('#tabs [data-tab=cal]').startswith('"Paperlogy"') or ff('#tabs [data-tab=cal]').startswith('Paperlogy'),ff('#tabs [data-tab=cal]'))
     check('보스 화면은 Paperlogy 아님','Paperlogy' not in ff('#view'),ff('#view'))
     pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(300)
-    pg.locator('[data-calmv="-1"]').click(); pg.locator('button.calsum').click(); pg.wait_for_timeout(300)
+    cal_goto_week(pg,'2026-10-30'); pg.locator('button.calsum').click(); pg.wait_for_timeout(300)
     for s_ in ('.calti','.calc .calm','button.calsum','.calchip','.calmr .calmrb'): check('캘린더 '+s_+' = Paperlogy','Paperlogy' in ff(s_),ff(s_))
     pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(300)
     ld=pg.evaluate("async()=>{ await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px Paperlogy','캘린더'))); return [...document.fonts].filter(f=>f.family.replace(/\"/g,'')==='Paperlogy').map(f=>f.status); }")

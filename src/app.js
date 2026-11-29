@@ -606,6 +606,19 @@ function weekStartMs(t=Date.now()){
   return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-back) - KST_MS;
 }
 function weekId(t){return dayId(weekStartMs(t))}
+/* b444: 목요일 시작 주차. 년·월·순번은 그 주 시작 목요일이 속한 달의 몇 번째 목요일. */
+function weekInfo(t=Date.now()){
+  const ms=typeof t==='string'?Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(t)?t+'T12:00:00+09:00':t):+t;
+  const start=weekStartMs(ms), d=kst(start);
+  return {start, end:start+6*864e5, y:d.getUTCFullYear(), m:d.getUTCMonth()+1, n:Math.ceil(d.getUTCDate()/7), id:dayId(start)};
+}
+function weekDays(wid){ const t=Date.parse((wid||weekId())+'T00:00:00+09:00'); return Array.from({length:7},(_,i)=>dayId(t+i*864e5)); }
+function weeksOfMonth(y,m){ const nd=new Date(Date.UTC(y,m,0)).getUTCDate(), out=[];
+  for(let d=1;d<=nd;d++){ const t=Date.parse(`${y}-${pad(m)}-${pad(d)}T12:00:00+09:00`); if(kst(t).getUTCDay()===CONFIG.WEEKLY_RESET_DAY) out.push(weekInfo(t)); }
+  return out; }
+function weeksForPicker(y,m){ const w=weeksOfMonth(y,m), first=weekInfo(`${y}-${pad(m)}-01`);
+  if(!w.length||w[0].id!==first.id) w.unshift(first); return w; }
+function calRangeText(wid){ const ds=weekDays(wid), f=id=>{ const [,m,d]=id.split('-').map(Number); return `${m}월 ${d}일`; }; return `${f(ds[0])} ~ ${f(ds[6])}`; }
 function fmtWeek(wid){
   const s=Date.parse(wid+'T00:00:00+09:00'); const e=s+6*864e5;
   const a=kst(s),b=kst(e); return `${a.getUTCMonth()+1}/${a.getUTCDate()} ~ ${b.getUTCMonth()+1}/${b.getUTCDate()}`;
@@ -4042,7 +4055,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-cpage],[data-tab],[data-move],[data-wmove],[data-id],[data-edit],[data-filter],[data-check],[data-toggle],[data-setdiff],[data-delhist],[data-acctest],[data-accdel],button[id]');
   if(!t) return;
   const c=activeChar();
-  if(t.dataset.tab){ const go=()=>{ if(tab!==t.dataset.tab){ TIR_LAST.clear(); TSV_SEEN.clear(); } /* b173: 탭 복귀 시 디지털 숫자 다시 카운팅 */ const sw=tab!==t.dataset.tab; tab=t.dataset.tab; if(sw&&tab==='cal'){ calMon=null; calDef=0; } /* b345: 캘린더 탭 열 때 = 이번 달 합계 눌린 상태 */ try{ localStorage.setItem(TAB_KEY,tab); }catch(e){} syncTabs(); render(); if(sw) tabTop(); tabTick(); };
+  if(t.dataset.tab){ const go=()=>{ if(tab!==t.dataset.tab){ TIR_LAST.clear(); TSV_SEEN.clear(); } /* b173: 탭 복귀 시 디지털 숫자 다시 카운팅 */ const sw=tab!==t.dataset.tab; tab=t.dataset.tab; if(sw&&tab==='cal'){ calWeek=null; calMon=null; calDef=0; calYP=null; calPM=null; } /* b444: 캘린더 탭 열 때 = 이번 주 */ try{ localStorage.setItem(TAB_KEY,tab); }catch(e){} syncTabs(); render(); if(sw) tabTop(); tabTick(); };
     // 저장 안 한 변경이 있으면 탭 이동 전에 묻기: 예 = 저장 후 이동 / 아니오 = 스냅샷으로 되돌리고 이동 / 닫기 = 머무름
     if(pend&&t.dataset.tab!==tab){ pendGuard(go); return; }
     go(); return; }
@@ -4192,7 +4205,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b443'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b444'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4664,7 +4677,7 @@ setTimeout(async()=>{ if(SV_ON||!SYNC_TEST_URL||!/github\.io$/.test(location.hos
  * 이전 스냅샷과 비교해 늘어난(줄어든) 만큼을 오늘(KST) 칸에 더함. 이 브라우저 localStorage(CAL_KEY)에만 저장(서버 호출 없음). 주·달이 바뀌면 그 부분 기준 = 0.
  * 처음 켠 순간은 기준만 잡음(빈 달력에서 시작). 표시는 지금 보이는(키 등록된) 캐릭터만(activeIds). */
 const CAL_KEY='mapleBossTracker.cal';
-let calMon=null, calSel=null, calDef=0, calYP=null; /* b372: 년/월 선택 팝오버 (보고 있는 연도, null=닫힘) */
+let calMon=null, calWeek=null, calSel=null, calDef=0, calYP=null, calPM=null; /* b444: calWeek=시작 목요일(YYYY-MM-DD). calYP/calPM=주차 선택 팝오버의 년·월(null=닫힘) */
 function calLoad(){ try{ const d=JSON.parse(localStorage.getItem(CAL_KEY)||'{}'); return d&&typeof d==='object'?d:{}; }catch(e){ return {}; } }
 function calSnapOf(c){ const r=charRevenue(c), w=charDrops(c,'weekly'), m=charDrops(c,'monthly');
   const it=d=>{ const o={}; for(const [k,n] of Object.entries(d.items)){ const x=parseIK(k).it; if(ITEMS[x]&&+n>0) o[x]=(o[x]||0)+(+n); } return o; };
@@ -4742,6 +4755,15 @@ function calMonList(R){ const rs=R.filter(r=>r.day.startsWith(calMon)&&(r.m||r.k
   return `<div class="calchips">${chips}</div><div class="calml" id="calML"><button type="button" class="neonBtn nb-cyan calmgh" data-calgo="${calMD}"><b>${mm}월 ${dd}일</b>${calCry(g[calMD])}<span>그 날 상세 보기 ›</span></button><div class="calmr calmrh"><span></span><span>아이템</span><span>날짜</span><span>보스</span><span>캐릭터</span><span>금액</span></div>${rows}</div>`; }
 /* b367(t681): 캘린더 메모·보스 일정 — S.calNotes={'YYYY-MM-DD':{m:{id:{t,at}},b:{id:{cid,n,slot,boss,d,p,h,mi,at}}}}
    S 안에 두어 로컬 저장(save) + 계정 동기화(backupData→gdPush, gdMerge)가 그대로 적용. id 키 객체라 다른 PC와 병합해도 충돌 없이 합쳐짐 */
+function calWeekList(R,days){ const lo=days[0], hi=days[6], rs=R.filter(r=>r.day>=lo&&r.day<=hi&&(r.m||r.k)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:b.m-a.m), g={};
+  for(const r of rs) (g[r.day]=g[r.day]||[]).push(r); const ap='<i class="calap" title="대략(정확한 날짜 없음)">≈</i>';
+  const keys=Object.keys(g); if(!keys.length) return ''; if(!g[calMD]) calMD=keys[keys.length-1];
+  const chips=keys.map(d=>{ const [,mm,dd]=d.split('-').map(Number), t=g[d].reduce((a,r)=>a+r.m,0);
+    return `<button type="button" class="neonBtn nb-gold nb-sm calchip${d===calMD?' on':''}" data-calmd="${d}" aria-pressed="${d===calMD}">${mm}/${dd} <b>${g[d].some(r=>r.ap&&r.m)?ap:''}${calEok(t)}</b></button>`; }).join('');
+  const rows=calRows(g[calMD].filter(r=>r.k));
+  const [,mm,dd]=calMD.split('-').map(Number);
+  return `<div class="calchips">${chips}</div><div class="calml" id="calML"><button type="button" class="neonBtn nb-cyan calmgh" data-calgo="${calMD}"><b>${mm}월 ${dd}일</b>${calCry(g[calMD])}<span>그 날 상세 보기 ›</span></button><div class="calmr calmrh"><span></span><span>아이템</span><span>날짜</span><span>보스</span><span>캐릭터</span><span>금액</span></div>${rows}</div>`; }
+
 let calMemoOn=null, calBM=null;
 const calNotes=()=>{ const o=S.calNotes; return o&&typeof o==='object'&&!Array.isArray(o)?o:(S.calNotes={}); };
 const calNDay=id=>{ const o=S.calNotes; return o&&typeof o==='object'&&o[id]||null; };
@@ -4757,7 +4779,7 @@ function calNoteDet(id){ const o=calNDay(id)||{}, ms=Object.entries(o.m||{}).sor
   +(calMemoOn===id?`<div class="calme"><textarea class="calmt" rows="3" maxlength="500" placeholder="이 날의 메모를 입력하세요"></textarea><div class="calmeb"><button type="button" class="neonBtn nb-green" data-calmsave>저장</button><button type="button" class="neonBtn nb-mute" data-calmcancel>취소</button></div></div>`:'')
   +(bs.length?`<div class="calsl">${bs.map(([k,s])=>{ const one=x=>{ const b=findBoss(x.boss)||findBoss(x.slot); return `${b?bossIcon(b):''}<span class="calsn">${esc(b?b.name:String(x.boss||''))} ${diffBadge(x.d)} <i class="calsp">${+x.p||1}인</i></span>`; }, B=calSB(s); return `<div class="calsi${B.length>1?' calsim':''}"><b class="calst">${calHM(s.h,s.mi)}</b>${B.length>1?`<span class="calsbs">${B.map(x=>`<span class="calsb">${one(x)}</span>`).join('')}</span>`:one(B[0])}<span class="calsc">${calSC(s).map(c=>`<span class="calscc">${avatar(c,'calsav')}<span>${esc(c.name)}</span></span>`).join('')}</span><button type="button" class="neonBtn nb-mute nb-sm calndel" data-calndel="b:${esc(k)}" aria-label="삭제" title="삭제">✕</button></div>`; }).join('')}</div>`:'')
   +(ms.length?`<div class="calmm">${ms.map(([k,m])=>`<div class="calmi"><span class="calmx">${esc(m.t||'')}</span><button type="button" class="neonBtn nb-mute nb-sm calndel" data-calndel="m:${esc(k)}" aria-label="삭제" title="삭제">✕</button></div>`).join('')}</div>`:''); }
-function calNoteBind(v){ const id=calSel; if(!id||id.startsWith('M:')) return;
+function calNoteBind(v){ const id=calSel; if(!id||id.startsWith('M:')||id.startsWith('W:')) return;
   v.querySelectorAll('[data-calmemo]').forEach(b=>b.onclick=()=>{ calMemoOn=calMemoOn===id?null:id; renderCal(); const t=$('#view .calmt'); if(t) t.focus(); });
   v.querySelectorAll('[data-calmcancel]').forEach(b=>b.onclick=()=>{ calMemoOn=null; renderCal(); });
   v.querySelectorAll('[data-calmsave]').forEach(b=>b.onclick=()=>{ const t=v.querySelector('.calmt'), s=(t&&t.value||'').trim(); if(!s){ if(t) t.focus(); return; } calMemoOn=null; calNPut(id,'m',{t:s,at:Date.now()}); renderCal(); });
@@ -4798,45 +4820,54 @@ function calBossRender(){ let m=$('#calBossModal'); if(!calBM){ if(m) m.remove()
   m.querySelectorAll('[data-calbreset]').forEach(b=>b.onclick=()=>{ calBM.slots=[]; calBossRender(); });
   m.querySelectorAll('[data-calbsave]').forEach(b=>b.onclick=()=>{ if(!sel) return; const h=+m.querySelector('.calbh').value, mi=+m.querySelector('.calbmi').value, day=calBM.day;
     const bs=sels.map(o=>({slot:o.slot,boss:o.b.id,d:o.d,p:o.p})); calNPut(day,'b',{cids:cs.map(c=>c.id),ns:cs.map(c=>c.name),slot:sel.slot,boss:sel.b.id,d:sel.d,p:sel.p,...(bs.length>1?{bs}:{}),h,mi,at:Date.now()}); calBM={day,cids:ids}; calBossRender(); if(tab==='cal') renderCal(); }); }
-function calYPop(R,Y,M){ const now=new Date(), cy=now.getFullYear(), ys=new Set([cy-1,cy,cy+1,Y]); R.forEach(r=>ys.add(+r.day.slice(0,4))); Object.keys(S.calNotes||{}).forEach(d=>ys.add(+d.slice(0,4)));
-  const L=[...ys].filter(y=>y>2000&&y<3000).sort((a,b)=>a-b), y=calYP, lo=L[0], hi=L[L.length-1];
-  return `<div class="calyp" id="calYP" role="dialog" aria-label="년·월 선택"><div class="calypy"><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="-1"${y<=lo?' disabled':''} aria-label="이전 해">‹</button><b data-calyv>${y}년</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="1"${y>=hi?' disabled':''} aria-label="다음 해">›</button></div>
-    <div class="calypm">${Array.from({length:12},(_,i)=>`<button type="button" class="neonBtn nb-violet nb-sm${y===Y&&i+1===M?' on':''}${y===cy&&i===now.getMonth()?' calypnow':''}" data-calym2="${i+1}">${i+1}월</button>`).join('')}</div></div>`; }
+function calYPop(R,Y,M){ const kd=kst(Date.now()), cy=kd.getUTCFullYear(), cm=kd.getUTCMonth()+1, ys=new Set([cy-1,cy,cy+1,Y]);
+  R.forEach(r=>ys.add(+r.day.slice(0,4))); Object.keys(S.calNotes||{}).forEach(d=>ys.add(+d.slice(0,4)));
+  const L=[...ys].filter(y=>y>2000&&y<3000).sort((a,b)=>a-b), y=calYP, lo=L[0], hi=L[L.length-1], pm=calPM||M;
+  const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
+  return `<div class="calyp" id="calYP" role="dialog" aria-label="주차 선택"><div class="calypy"><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="-1"${y<=lo?' disabled':''} aria-label="이전 해">‹</button><b data-calyv>${y}년</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calyy="1"${y>=hi?' disabled':''} aria-label="다음 해">›</button></div>
+    <div class="calypm">${Array.from({length:12},(_,i)=>`<button type="button" class="neonBtn nb-violet nb-sm${y===Y&&i+1===pm?' on':''}${y===cy&&i+1===cm?' calypnow':''}" data-calym2="${i+1}">${i+1}월</button>`).join('')}</div>
+    <div class="calypw">${weeksForPicker(y,pm).map(w=>`<button type="button" class="neonBtn nb-gold nb-sm${w.id===calWeek?' on':''}" data-calwk="${w.id}" aria-pressed="${w.id===calWeek}">${w.n}주차 <small>${wr(w)}</small></button>`).join('')}</div></div>`; }
 let calYPdoc=false;
-function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId(Date.now()); if(!calMon) calMon=monthId(Date.now()); if(!calDef){ calDef=1; calSel='M:'+calMon; }
-  const [Y,M]=calMon.split('-').map(Number), first=new Date(Date.UTC(Y,M-1,1)), nd=new Date(Date.UTC(Y,M,0)).getUTCDate(), lead=first.getUTCDay();
-  let tot=0; const itTot={}; const cells=[];
-  for(let i=0;i<lead;i++) cells.push('<div class="calc emp"></div>');
-  for(let d=1;d<=nd;d++){ const id=`${calMon}-${pad(d)}`, x=calDay(R,id); tot+=x.m; for(const [k,n] of Object.entries(x.it)) itTot[k]=(itTot[k]||0)+n;
-    const ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]), wd=(lead+d-1)%7;
+function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId(Date.now());
+  if(!calWeek){ const cur=weekInfo(Date.now()); if(calMon){ const [y,m]=calMon.split('-').map(Number); calWeek=(cur.y===y&&cur.m===m)?cur.id:(weeksOfMonth(y,m)[0]||cur).id; } else calWeek=cur.id; }
+  if(!calDef){ calDef=1; calSel=null; }
+  const W=weekInfo(calWeek), days=weekDays(W.id), isW=calSel==='W:'+W.id, thisW=W.id===weekId(Date.now()), WDS=['일','월','화','수','목','금','토'];
+  calMon=`${W.y}-${pad(W.m)}`;
+  const cells=[];
+  for(const id of days){ const x=calDay(R,id), ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]), wd=new Date(id+'T12:00:00+09:00').getUTCDay();
+    const [,mm,dd]=id.split('-').map(Number), same=mm===W.m, dlabel=same?String(dd):`${mm}/${dd}`;
     const cnt=ks.reduce((n,[,v])=>n+v,0), label=`${id} · 합계 ${calEok(x.m)} 메소 · 아이템 ${cnt}개`, val=x.m>=1e12?(x.m/1e12).toFixed(2).replace(/\.?0+$/,'')+'조':calEok(x.m);
-    cells.push(`<button type="button" class="neonBtn nb-violet calc${id===today?' today':''}${id===calSel?' sel':''}${x.m||ks.length?' has':''}${id<today?' past':''}${(()=>{const n=(S.calNotes||{})[id]||{};return Object.keys(n.b||{}).length?' cbB':Object.keys(n.m||{}).length?' cbM':''})()}${wd===0?' sun':wd===6?' sat':''}" data-calday="${id}" aria-label="${esc(label)}" aria-pressed="${id===calSel}" title="${esc(label)}"><span class="caldw"><span class="cald">${d}</span>${calBadge(id)}</span><span class="calm${x.m?'':' calm-empty'}">${x.m?(x.ap?CAL_AP:'')+val:'—'}</span><span class="cali">${cnt?`<span class="cal-item-count">아이템 <b>${cnt}</b><span>개</span></span><span class="cal-item-icons" aria-hidden="true">${ks.slice(0,2).map(([k,n])=>`<span title="${esc(ITEMS[k].n)} ×${n}">${itemIcon(k)}</span>`).join('')}${ks.length>2?`<small>+${ks.length-2}</small>`:''}</span>`:''}</span></button>`); }
-  while(cells.length%7) cells.push('<div class="calc emp"></div>');
-  const icnt=Object.values(itTot).reduce((a,b)=>a+b,0);
-  let det=''; const isM=calSel==='M:'+calMon;
-  if(isM||calSel&&calSel.startsWith(calMon)){ const x=calDay(R,isM?d=>d.startsWith(calMon):calSel), [,mm,dd]=(isM?calMon+'-0':calSel).split('-').map(Number), ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]);
-    if(isM) det=`<div class="caldet calmonth-clean" id="calDet"><header class="cald-head"><div><small>날짜별 수익과 획득 기록</small><h3>${mm}월 전체 기록</h3></div><button type="button" class="neonBtn nb-mute nb-sm cald-close" data-calclose aria-label="닫기">✕</button></header>
-      ${calMonList(R)||'<p class="muted cald-empty">이 달 기록된 수익이나 아이템이 없어요.</p>'}
-      ${ks.length?`<details class="cald-chars"><summary>이 달 획득 아이템 <small>${ks.length}종</small></summary><div class="caldl">${ks.map(([k,n])=>`<div class="caldi">${itemIcon(k)}<span>${esc(ITEMS[k].n)}${x.ia[k]?' '+CAL_AP:''}</span><b>×${n}</b></div>`).join('')}</div></details>`:''}
-      ${x.by.length?`<details class="cald-chars"><summary>캐릭터별 월 합계 <small>${x.by.length}명</small></summary>${x.by.map(b=>`<div><span>${esc(b.name||'')}</span><b>${b.ap?CAL_AP:''}${calEok(b.m)} 메소</b><span class="caldci">${Object.entries(b.i).map(([k,n])=>`${itemIcon(k)}${n>1?`<b>×${n}</b>`:''}`).join('')}</span></div>`).join('')}</details>`:''}</div>`;
+    const note=(()=>{ const n=(S.calNotes||{})[id]||{}; return Object.keys(n.b||{}).length?' cbB':Object.keys(n.m||{}).length?' cbM':''; })();
+    cells.push(`<button type="button" class="neonBtn nb-violet calc${id===today?' today':''}${id===calSel?' sel':''}${x.m||ks.length?' has':''}${id<today?' past':''}${note}${wd===0?' sun':wd===6?' sat':''}${same?'':' other'}" data-calday="${id}" aria-label="${esc(label)}" aria-pressed="${id===calSel}" title="${esc(label)}"><span class="caldw"><span class="cald">${dlabel}</span><span class="calwd">${WDS[wd]}</span>${calBadge(id)}</span><span class="calm${x.m?'':' calm-empty'}">${x.m?(x.ap?CAL_AP:'')+val:'—'}</span><span class="cali">${cnt?`<span class="cal-item-count">아이템 <b>${cnt}</b><span>개</span></span><span class="cal-item-icons" aria-hidden="true">${ks.slice(0,2).map(([k,n])=>`<span title="${esc(ITEMS[k].n)} ×${n}">${itemIcon(k)}</span>`).join('')}${ks.length>2?`<small>+${ks.length-2}</small>`:''}</span>`:''}</span></button>`); }
+  let det='';
+  if(isW||(calSel&&days.includes(calSel))){ const x=calDay(R,isW?d=>d>=days[0]&&d<=days[6]:calSel), ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]);
+    if(isW) det=`<div class="caldet calmonth-clean" id="calDet"><header class="cald-head"><div><small>날짜별 수익과 획득 기록</small><h3>${W.y}년 ${W.m}월 ${W.n}주차 전체 기록</h3></div><button type="button" class="neonBtn nb-mute nb-sm cald-close" data-calclose aria-label="닫기">✕</button></header>
+      ${calWeekList(R,days)||'<p class="muted cald-empty">이 주 기록된 수익이나 아이템이 없어요.</p>'}
+      ${ks.length?`<details class="cald-chars"><summary>이 주 획득 아이템 <small>${ks.length}종</small></summary><div class="caldl">${ks.map(([k,n])=>`<div class="caldi">${itemIcon(k)}<span>${esc(ITEMS[k].n)}${x.ia[k]?' '+CAL_AP:''}</span><b>×${n}</b></div>`).join('')}</div></details>`:''}
+      ${x.by.length?`<details class="cald-chars"><summary>캐릭터별 주 합계 <small>${x.by.length}명</small></summary>${x.by.map(b=>`<div><span>${esc(b.name||'')}</span><b>${b.ap?CAL_AP:''}${calEok(b.m)} 메소</b><span class="caldci">${Object.entries(b.i).map(([k,n])=>`${itemIcon(k)}${n>1?`<b>×${n}</b>`:''}`).join('')}</span></div>`).join('')}</details>`:''}</div>`;
     else det=calDayDetail(R,calSel); }
-  v.innerHTML=`<div class="calwrap"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="-1" aria-label="이전 달">‹</button><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="년·월 선택">${Y}년 ${M}월 <small>⌄</small></button><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="1" aria-label="다음 달">›</button><button type="button" class="neonBtn nb-mute nb-sm calnav caltd" data-calmv="0">오늘</button></div>${calYP!=null?calYPop(R,Y,M):''}
-    <button type="button" class="neonBtn nb-gold calsum${isM?' on':''}" data-calmonth aria-pressed="${isM}" title="이 달 기록 전체 보기">월 전체 보기 <span>›</span></button></div>
-    <div class="cal-overview" aria-label="이 달 수익 요약">${calMonBrk(R.filter(r=>r.day.startsWith(calMon)))}</div>
-    <div class="calwk">${['일','월','화','수','목','금','토'].map((w,i)=>`<span class="${i===0?'sun':i===6?'sat':''}">${w}</span>`).join('')}</div>
+  const wkR=R.filter(r=>r.day>=days[0]&&r.day<=days[6]);
+  v.innerHTML=`<div class="calwrap calweek"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="-1" aria-label="이전 주">‹</button><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="1" aria-label="다음 주">›</button><button type="button" class="neonBtn nb-mute nb-sm calnav caltd${thisW?' on':''}" data-calmv="0">이번 주</button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
+    <button type="button" class="neonBtn nb-gold calsum${isW?' on':''}" data-calweek aria-pressed="${isW}" title="이 주 기록 전체 보기">주 전체 보기 <span>›</span></button></div>
+    <div class="cal-overview" aria-label="이 주 수익 요약">${calMonBrk(wkR)}</div>
+    <div class="calwk">${['목','금','토','일','월','화','수'].map((w,i)=>`<span class="${w==='일'?'sun':w==='토'?'sat':''}">${w}</span>`).join('')}</div>
     <div class="calgrid">${cells.join('')}</div><div class="cal-legend"><span><i class="cal-today-dot"></i>오늘</span><span><i class="calbm">●</i>메모</span><span><i class="calbb">●</i>보스 일정</span><span>금액 단위: 메소</span></div>${det}<div class="muted calnote">≈ 정확한 날짜가 없어 목요일 리셋일·처치일 등으로 어림한 기록 · API 키를 지운 캐릭터 제외</div></div></div>`;
-  /* b340: 글꼴 = Paperlogy (extra.css .calwrap) */
-  v.querySelectorAll('[data-calmv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.calmv; if(!k){ calMon=monthId(Date.now()); calSel=today; } else { const t=new Date(Date.UTC(Y,M-1+k,1)); calMon=`${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}`; } renderCal(); });
+  v.querySelectorAll('[data-calmv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.calmv;
+    if(!k){ calWeek=weekId(Date.now()); calSel=today; }
+    else { calWeek=weekInfo(weekInfo(calWeek).start+k*7*864e5).id; if(calSel&&calSel.startsWith('W:')) calSel='W:'+calWeek; else if(calSel&&!weekDays(calWeek).includes(calSel)) calSel=null; }
+    calYP=null; calPM=null; renderCal(); });
   v.querySelectorAll('[data-calmd]').forEach(b=>b.onclick=()=>{ calMD=b.dataset.calmd; renderCal(); });
   v.querySelectorAll('[data-calgo]').forEach(b=>b.onclick=()=>{ calSel=b.dataset.calgo; renderCal(); });
   v.querySelectorAll('[data-calday]').forEach(b=>b.onclick=()=>{ calSel=calSel===b.dataset.calday?null:b.dataset.calday; renderCal(); });
-  { const t=v.querySelector('[data-calym]'), tg=()=>{ calYP=calYP==null?Y:null; renderCal(); }; t.onclick=tg; t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } };
+  { const t=v.querySelector('[data-calym]'), tg=()=>{ if(calYP==null){ calYP=W.y; calPM=W.m; } else { calYP=null; calPM=null; } renderCal(); }; t.onclick=tg; t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } };
     v.querySelectorAll('[data-calyy]').forEach(b=>b.onclick=()=>{ calYP+= +b.dataset.calyy; renderCal(); });
-    v.querySelectorAll('[data-calym2]').forEach(b=>b.onclick=()=>{ calMon=`${calYP}-${pad(+b.dataset.calym2)}`; calYP=null; renderCal(); });
-    if(!calYPdoc){ calYPdoc=true; const off=()=>{ if(calYP!=null){ calYP=null; if(tab==='cal') renderCal(); } };
+    v.querySelectorAll('[data-calym2]').forEach(b=>b.onclick=()=>{ calPM=+b.dataset.calym2; renderCal(); });
+    v.querySelectorAll('[data-calwk]').forEach(b=>b.onclick=()=>{ calWeek=b.dataset.calwk; calYP=null; calPM=null; calSel=null; renderCal(); });
+    if(!calYPdoc){ calYPdoc=true; const off=()=>{ if(calYP!=null){ calYP=null; calPM=null; if(tab==='cal') renderCal(); } };
       document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&calYP!=null){ off(); } });
       document.addEventListener('mousedown',e=>{ if(calYP!=null&&!e.target.closest('#calYP,[data-calym]')) off(); },true); } }
-  v.querySelectorAll('[data-calmonth]').forEach(b=>b.onclick=()=>{ calSel=isM?null:'M:'+calMon; renderCal(); });
+  v.querySelectorAll('[data-calweek]').forEach(b=>b.onclick=()=>{ calSel=isW?null:'W:'+W.id; renderCal(); });
   v.querySelectorAll('[data-calclose]').forEach(b=>b.onclick=()=>{ calSel=null; renderCal(); }); calNoteBind(v); }
+
 // b217: 모든 선언이 끝난 뒤 한 번 더 그림 (시작 렌더가 아직 없는 값 때문에 실패했어도 화면이 제대로 나오게)
 bootRender('end'); pageTop(); requestAnimationFrame(()=>pageTop()); // b223
