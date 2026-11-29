@@ -964,7 +964,7 @@ function arNameWatch(src){ if(!src) return; const sw=src.videoWidth||src.width, 
   arMesoTick(src,now); /* t520u: 인벤·창고 창이 열려 있으면 보유 메소 읽기 */
   if(T&&(T.cid||T.blank)) return; /* 이미지 대조로 정해짐 / 검은 화면 → 유지 */
   let od=1e9; const q=ARX.nOcrPrev; if(q&&q.length===d.length){ od=0; for(let i=0;i<d.length;i+=4) od+=Math.abs(d[i]-q[i])+Math.abs(d[i+1]-q[i+1])+Math.abs(d[i+2]-q[i+2]); od/=96*12*3; }
-  const rew=!!(ARX.rew||(typeof arRewMap==='function'&&arRewMap(now))); const due=now-(ARX.nOcrT||0)>(rew?0:2500);
+  const rew=!!(ARX.rew||(typeof arRewMap==='function'&&arRewMap(now))); const due=now-(ARX.nOcrT||0)>(rew?0:1000); /* t733u: 비보상맵(마을) 닉네임 OCR 1초 */
   const need=(!ARX.nameOk&&(rew||due||od>=3))||od>=3; if(!need||ARX.nameBusy) return; ARX.nameBusy=true; ARX.nOcrT=now; ARX.nOcrPrev=Uint8ClampedArray.from(d); ARX.nOcrHp=T&&T.hp||null; ARX.nOcrHp2=ARX.lastHp2||null;
   const HN=T&&T.hp||(()=>{ try{ return arNameHp(src,sw,sh,r); }catch(e){ return null; } })();
   const eng0=S.characters.some(c=>/^[A-Za-z0-9]{2,}$/.test(c.name)), kor0=S.characters.some(c=>/[가-힣]/.test(c.name));
