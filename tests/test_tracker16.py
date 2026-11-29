@@ -80,7 +80,7 @@ try:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
     check('Esc closes, focus back on the image button', pg.locator('#sunLb').count()==0 and pg.evaluate("document.activeElement.classList.contains('sunimg')") and not pg.evaluate("document.documentElement.classList.contains('sunlb-open')"))
     pg.click('#sunCard .sunimg'); pg.wait_for_selector('#sunLb'); pg.click('#sunLb .sunlb-x'); check('✕ closes', pg.locator('#sunLb').count()==0)
-    pg.click('#sunCard .sunimg'); pg.wait_for_selector('#sunLb'); pg.mouse.click(5,5); check('click outside (backdrop) closes', pg.locator('#sunLb').count()==0)
+    pg.click('#sunCard .sunimg'); pg.wait_for_selector('#sunLb'); pg.mouse.click(5,5); check('click outside (backdrop) stays', pg.locator('#sunLb').count()==1); pg.click('#sunLb .sunlb-x'); check('X closes sunLb', pg.locator('#sunLb').count()==0)
     for vw,vh in [(1280,800),(1920,1080)]:
         pg.set_viewport_size({'width':vw,'height':vh}); pg.wait_for_timeout(300)
         for t in ['boss','auto']:

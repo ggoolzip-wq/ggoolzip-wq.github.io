@@ -31,7 +31,10 @@ with sync_playwright() as p:
         pg.click('.boss:has-text("진 힐라") [data-drop="jinhilla|r_black"]'); pg.wait_for_selector('#ringModal.show')
         if how=='x': pg.click('#ringClose')
         elif how=='esc': pg.keyboard.press('Escape')
-        else: pg.mouse.click(10,500)
+        else:
+            pg.mouse.click(10,500); pg.wait_for_timeout(80)
+            print('C backdrop keeps open:', pg.is_visible('#ringModal.show'))
+            pg.click('#ringClose')
         pg.wait_for_timeout(100); print('C cancel via',how,'→ modal open:', pg.is_visible('#ringModal.show'), '| drops:', st_()['drops'], '| outs:', st_().get('dropOut'))
     # modal screenshot
     pg.click('.boss:has-text("진 힐라") [data-drop="jinhilla|r_black"]'); pg.wait_for_selector('#ringModal.show'); pg.wait_for_timeout(200)

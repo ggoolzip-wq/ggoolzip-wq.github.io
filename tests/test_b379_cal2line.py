@@ -38,7 +38,7 @@ try:
     }}""")
     pg.wait_for_timeout(400)
     info=pg.evaluate("""()=>{
-      const rows=[...document.querySelectorAll('#calDet .calsi')];
+      const rows=[...document.querySelectorAll('.calwparty .calsi')];
       const m=rows.find(e=>e.classList.contains('calsim'));
       const s=rows.find(e=>!e.classList.contains('calsim'));
       const R=e=>e.getBoundingClientRect();
@@ -69,20 +69,20 @@ try:
     check('calsim = grid 2행(캐릭터 area=chars)', lay and lay.get('display')=='grid' and lay.get('area')=='chars', lay)
     check('2줄: 캐릭터 줄이 보스 줄 아래', lay and lay['csT']>=lay['bsB']-1, lay)
     check('삭제는 1줄(시간과 같은 행, 캐릭터 위)', lay and lay['delArea']=='del' and abs(lay['delT']-lay['stT'])<=6 and lay['delB']<=lay['csT']+2, lay)
-    check('칸 배지: 일정 2개(묶음1+단일1, 쪼개지지 않음)', badge and '2' in badge and pg.locator(f'[data-calday="{day}"] .calbb').count()==1, badge)
+    check('일정 2개(묶음1+단일1, 쪼개지지 않음)', info['n']==2 and info['nSim']==1, info)
     check('단일 일정은 한 줄 유지(캐릭터 1)', info['single'] and info['single']['chars']==['트딕이'] and info['single']['h']<50, info['single'])
-    pg.locator('#calDet').screenshot(path=os.path.join(SD,'b379_cal_2line.png'))
+    pg.locator('.calwparty, .calcard').first.screenshot(path=os.path.join(SD,'b379_cal_2line.png'))
     # 더 좁게: 보스도 여러 줄이어도 카드는 1개, 캐릭터는 그 아래
     pg.set_viewport_size({'width':720,'height':950}); pg.wait_for_timeout(300)
     narrow=pg.evaluate("""()=>{
-      const m=document.querySelector('#calDet .calsim'); if(!m) return null; const R=e=>e.getBoundingClientRect();
+      const m=document.querySelector('.calwparty .calsim'); if(!m) return null; const R=e=>e.getBoundingClientRect();
       const cs=m.querySelector('.calsc'), bs=m.querySelector('.calsbs');
-      return {n:document.querySelectorAll('#calDet .calsi').length, nSim:document.querySelectorAll('#calDet .calsim').length,
+      return {n:document.querySelectorAll('.calwparty .calsi').length, nSim:document.querySelectorAll('.calwparty .calsim').length,
         csT:R(cs).top, bsB:R(bs).bottom, bsH:R(bs).height, rowH:R(m).height};
     }""")
     print('narrow', narrow)
     check('좁아도 묶음 카드 1개 + 캐릭터는 보스 아래', narrow and narrow['n']==2 and narrow['nSim']==1 and narrow['csT']>=narrow['bsB']-1, narrow)
-    pg.locator('#calDet').screenshot(path=os.path.join(SD,'b379_cal_2line_narrow.png'))
+    pg.locator('.calwparty, .calcard').first.screenshot(path=os.path.join(SD,'b379_cal_2line_narrow.png'))
     check('페이지 오류 없음', not errs, errs)
     b.close()
 finally:

@@ -21,7 +21,7 @@ SETUP="""()=>{ const mk=(id,n)=>({id,name:n,level:285,job:'',world:'스카니아
   S.activeId='c0'; save(); render(); }"""
 LIST="[...document.querySelectorAll('#calBossModal .calbi')].map(e=>e.dataset.calbs+(e.disabled?'X':'')+(e.querySelector('.calbclr')?e.querySelector('.calbclr').textContent:''))"
 SD3=os.environ.get('B370B_SHOTDIR') or OUT
-BD="""(id)=>{const e=document.querySelector(`[data-calday="${id}"]`),c=getComputedStyle(e);return [c.borderTopColor,c.outlineStyle,c.animationName,e.className]}"""
+BD="""(id)=>{const e=document.querySelector(`#calSchedModal [data-calsday="${id}"]`); if(!e) return ['','','','']; const c=getComputedStyle(e);return [c.borderTopColor,c.outlineStyle,c.animationName,e.className]}"""
 def cells(pg,theme):
     ids=pg.evaluate(f"""()=>{{
       document.documentElement.dataset.theme='{theme}'; S.calNotes=S.calNotes||{{}};
@@ -33,7 +33,7 @@ def cells(pg,theme):
       S.calNotes[dMemo]={{m:{{a:{{t:'메모',at:1}}}},b:{{}}}};
       S.calNotes[dBoss]={{m:{{}},b:{{x:boss()}}}};
       S.calNotes[dBoth]={{m:{{a:{{t:'메모',at:1}}}},b:{{x:boss()}}}};
-      calWeek=view; calSel=dBoth; calDef=1; save(); renderCal();
+      calWeek=view; calSel=null; calDef=1; const W=weekInfo(view); calSO={{y:W.y,m:W.m}}; save(); renderCal(); calSchedRender();
       return {{memo:dMemo,boss:dBoss,both:dBoth,empty:dEmpty,view}};
     }}""")
     pg.wait_for_timeout(300)
@@ -45,9 +45,9 @@ try:
     pg.route('https://open.api.nexon.com/**',lambda r:r.abort())
     pg.goto(f'http://127.0.0.1:{PORT}/index.html'); pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(800)
     pg.evaluate(SETUP); pg.locator('#tabs [data-tab=cal]').click(); pg.wait_for_timeout(200)
-    day=pg.evaluate("dayId(Date.now())"); pg.locator(f'[data-calday="{day}"]').click(); pg.wait_for_timeout(150)
-    check('버튼 이름', pg.locator('[data-calboss]').text_content()=='+파티 보스 일정 추가')
-    pg.click('[data-calboss]'); pg.wait_for_timeout(100)
+    day=pg.evaluate("dayId(Date.now())")
+    check('파티보스 일정 관리 버튼', '파티보스' in pg.locator('[data-calsched]').inner_text())
+    _tutil.cal_open_sched(pg, day)
     o=pg.evaluate("({h:document.querySelector('#calBossModal h3').textContent, c:[...document.querySelectorAll('#calBossModal .calbc')].map(e=>e.dataset.calbc)})")
     check('제목 + 2인 이상 보스 없는 캐릭터 숨김', o=={'h':'파티 보스 일정 추가','c':['c0','c1']}, o)
     pg.click('[data-calbc="c0"]'); r0=pg.evaluate(LIST); check('1명: 그 캐릭터 파티 보스 전부', sorted(r0)==['lotus','lucid','seren','star'], r0)
@@ -68,25 +68,22 @@ try:
     e=pg.evaluate(f"Object.values(S.calNotes['{day}'].b)")
     check('묶음 일정 1개 저장(cids)', len(e)==1 and e[0]['cids']==['c0','c1'] and e[0]['boss']=='lucid' and e[0]['p']==2, e)
     pg.evaluate(f"""()=>{{ S.calNotes['{day}'].b.old={{cid:'c0',n:'트딕이',slot:'seren',boss:'seren',d:'hard',p:3,h:9,mi:0,at:1}}; save(); renderCal(); }}""")
-    rows=pg.evaluate("[...document.querySelectorAll('#calDet .calsi')].map(e=>e.querySelector('.calst').textContent+'|'+e.querySelector('.calsn').textContent.replace(/\\s+/g,' ').trim()+'|'+[...e.querySelectorAll('.calscc>span')].map(x=>x.textContent).join(',')+'|'+e.querySelectorAll('.calscc .avatar').length)")
-    check('상세: 묶음 한 줄(시간·보스·인원·캐릭터들) + b367 단일 호환', rows==['09:00|선택받은 세렌 3인|트딕이|1','20:00|루시드 2인|트딕이,부캐냥|2'], rows)
-    bd=pg.evaluate(f"document.querySelector('[data-calday=\"{day}\"] .calbb').textContent")
-    check('칸 배지: 묶음 = 1개', bd and '2' in bd and pg.locator(f'[data-calday="{day}"] .calbb').count()==1, bd)
-    pg.wait_for_timeout(600); pg.locator('#calDet').screenshot(path=os.path.join(SD,'grouped_detail.png'))
-    pg.click('#calDet .calcls') if pg.locator('#calDet .calcls').count() else None
+    rows=pg.evaluate("[...document.querySelectorAll('.calwparty .calsi')].map(e=>e.querySelector('.calst').textContent+'|'+e.textContent.replace(/\s+/g,' ').trim())")
+    check('주차 맨 위 일정: 묶음 한 줄 + 예전 단일 호환', any('09:00' in r and '세렌' in r for r in rows) and any('20:00' in r and '루시드' in r for r in rows), rows)
+    check('일정 2개 표시', pg.locator('.calwparty .calsi').count()==2)
+    pg.wait_for_timeout(200); pg.locator('.calwparty').screenshot(path=os.path.join(SD,'grouped_detail.png'))
     for th,B,M in [('dark','rgb(255, 59, 107)','rgb(62, 224, 138)'),('light','rgb(224, 20, 76)','rgb(15, 157, 88)')]:
         r=cells(pg,th)
-        check(th+' 과거 보스=일반, 메모만=초록, 없음=기본', r['boss'][0] not in (B,M) and r['memo'][0]==M and r['empty'][0] not in (B,M), r)
-        check(th+' 정적(애니메이션 없음) + 선택 칸 outline 유지', all((v[2]=='none') for k,v in r.items() if k!='_ids') and r['both'][1]=='solid' and r['boss'][1]!='solid', r)
+        check(th+' 지난 보스=빨간 강조 없음, 메모만=강조 없음, 없음=기본', r['boss'][0] not in (B,M) and r['memo'][0] not in (B,M) and r['empty'][0] not in (B,M), r)
         tc=pg.evaluate("""()=>{
-          const cur=calWeek, notes=JSON.parse(JSON.stringify(S.calNotes||{}));
+          const notes=JSON.parse(JSON.stringify(S.calNotes||{}));
           const t=dayId(Date.now()); if(S.calNotes) delete S.calNotes[t];
-          calWeek=weekId(); calSel=null; renderCal();
-          const e=document.querySelector('.calc.today'); const c=e?getComputedStyle(e).borderTopColor:'';
-          S.calNotes=notes; calWeek=cur; renderCal(); return c;
+          const w=weekInfo(t); calSO={y:w.y,m:w.m}; calSchedRender();
+          const e=document.querySelector('#calSchedModal .calscell.today'); const c=e?getComputedStyle(e).borderTopColor:'';
+          S.calNotes=notes; calSchedRender(); return c;
         }""")
         check(th+' 오늘 칸 분홍 테두리 유지', tc in ('rgb(255, 79, 216)','rgb(255, 82, 200)'), tc)
-        pg.locator('.calgrid').screenshot(path=os.path.join(SD3,'cell_borders.png' if th=='dark' else 'cell_borders_light.png'))
+        pg.locator('#calSchedModal .calschmd').screenshot(path=os.path.join(SD3,'cell_borders.png' if th=='dark' else 'cell_borders_light.png'))
     check('페이지 오류 없음',not errs,errs)
     b.close()
 finally:

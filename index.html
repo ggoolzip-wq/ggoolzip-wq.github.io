@@ -2853,6 +2853,81 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
   .calwrap.calweek .cal-legend{gap:10px;font-size:.62rem;margin:10px 0 14px}
   .calwrap.calweek .calyp{width:min(300px,calc(100vw - 24px))}
 }
+
+/* b445: 주차 목록 화면 · 월간 요약 · 파티 일정 달력 · 모든 가운데 창 X 닫기 */
+.modal, .svaskbox, .ecbox, .sunlb-in { position: relative; }
+.modalx, .modal .ringx, .modal .calbcls {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 34px; height: 34px; min-width: 34px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: none;
+}
+.modal > h3, .modal .rvh, .svaskbox { padding-right: 48px; }
+.svaskbox { position: relative; }
+#calBossModal { z-index: 60; }
+
+.calwrap.calplain .calhd { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.calwrap.calplain .cal-navigation { flex: 1 1 auto; min-width: 0; display: block; }
+.calwrap.calplain .cal-navigation .calti { width: 100%; height: auto; min-height: 42px; padding: 6px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: normal; line-height: 1.25; text-align: center; }
+.calwrap.calplain .calacts { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; align-items: center; }
+.calwrap.calplain .calacts .neonBtn { height: 38px; padding: 0 14px; white-space: nowrap; box-shadow: none; }
+.calwrap.calplain .calwbody { display: flex; flex-direction: column; gap: 22px; }
+.calwrap.calplain .calwsec h3 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 800; }
+.calwrap.calplain .calwparty .calsl { display: flex; flex-direction: column; gap: 8px; }
+.calwrap.calplain .calwrecs .calml { margin-top: 10px; }
+
+#calMonthModal .calmsmd, #calSchedModal .calschmd { max-width: 720px; width: min(720px, 96vw); max-height: 90vh; overflow: auto; padding: 22px 22px 18px; }
+.calms-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 16px; }
+.calms-nav b { font-size: 1.1rem; min-width: 8.5em; text-align: center; }
+.calms-weeks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.calms-w { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--n1) 22%, transparent); }
+.calms-w.empty { opacity: .7; }
+.calms-wh { display: flex; flex-direction: column; gap: 2px; }
+.calms-wh small { opacity: .7; font-weight: 600; }
+.calms-wa { font-weight: 800; }
+.calms-tot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 12px; margin: 4px 0 14px; border-top: 1px solid color-mix(in srgb, var(--n1) 28%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--n1) 28%, transparent); }
+.calms-tot small { font-weight: 700; opacity: .75; }
+.calms-tot b { font-size: 1.25rem; }
+.calms-best { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.calms-bc, .calms-bi { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--n1) 22%, transparent); }
+.calms-lab { font-size: .72rem; font-weight: 800; letter-spacing: .02em; opacity: .8; }
+.calms-nm { font-size: 1.02rem; display: flex; align-items: center; gap: 6px; }
+.calms-nm img { width: 28px; height: 28px; }
+.calms-am { font-weight: 700; opacity: .9; }
+.calms-empty { text-align: center; padding: 28px 8px; }
+
+.calschwk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; text-align: center; font-size: .75rem; font-weight: 800; }
+.calschwk .sun, .calscell.sun .cald { color: #ff6b7a; }
+.calschwk .sat, .calscell.sat .cald { color: #6aa8ff; }
+.calschgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calscell { min-height: 86px; height: auto; padding: 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border-radius: 8px; text-align: left; box-shadow: none; }
+.calscell.pad { min-height: 0; border: none; background: none; }
+.calscell .cald { font-weight: 800; font-size: .85rem; }
+.calscell.past { opacity: .45; pointer-events: none; cursor: default; background: rgba(255,255,255,.03); border: 1px dashed color-mix(in srgb, var(--n1) 18%, transparent); }
+.calscell.has { border: 1.5px solid #ff3b6b; box-shadow: none; }
+.calscell.today { border: 2px solid #ff52c8; box-shadow: none; }
+.calscell.today.has { border: 2px solid #ff3b6b; box-shadow: none; }
+.calscell.past.has { border: 1px dashed color-mix(in srgb, var(--n1) 18%, transparent); }
+[data-theme=light] .calscell.has { border-color: #e0144c; }
+[data-theme=light] .calscell.today { border-color: #ff52c8; }
+[data-theme=light] .calscell.today.has { border-color: #e0144c; }
+[data-theme=light] .calscell.past.has { border-color: #d9cfc4; }
+.calscb { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.calscp { display: flex; align-items: center; gap: 4px; font-size: .62rem; font-weight: 700; }
+.calscp img, .calscp .bico { width: 16px; height: 16px; }
+[data-theme=light] .calscell.past { background: #f4f0ea; }
+
+@media (max-width: 768px) {
+  .calwrap.calplain .calhd { flex-direction: column; gap: 8px; }
+  .calwrap.calplain .cal-navigation { width: 100%; }
+  .calwrap.calplain .calacts { width: 100%; }
+  .calwrap.calplain .calacts .neonBtn { flex: 1 1 calc(50% - 8px); height: 36px; padding: 0 8px; font-size: .75rem; }
+  .calwrap.calplain .cal-navigation .calti { min-height: 40px; padding: 4px 8px; }
+  .calwrap.calplain .cal-navigation .caltit { font-size: .92rem; }
+  .calms-best { grid-template-columns: 1fr; }
+  .calscell { min-height: 64px; padding: 4px; }
+  #calMonthModal .calmsmd, #calSchedModal .calschmd { padding: 18px 12px 14px; }
+}
 </style>
 </head>
 <body>
@@ -2904,6 +2979,7 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
 
 <div class="modal-bg" id="charModal">
   <div class="modal">
+    <button type="button" class="neonBtn nb-mute nb-sm modalx" id="charClose" aria-label="닫기">✕</button>
     <h3 id="charModalTitle">캐릭터 추가</h3>
     <div class="field hidden" id="fPickWrap"><label>이 계정 캐릭터에서 선택 · <span id="fPickAcc"></span> <button type="button" class="linkbtn" id="fPickReload">새로고침</button></label>
       <div class="pick-list" id="fPick"></div></div>
@@ -2964,7 +3040,7 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
       <button class="ringc gl" data-ring="gl" hidden><span class="ringico" id="ricG"></span><b>생명의 연마석을 먹었어요</b></button>
       <button class="ringc x" data-ring="x"><span class="ringico ricx">✕</span><b>둘 다 못 먹었어요</b></button>
     </div>
-    <div class="muted" style="font-size:.75rem;margin-top:8px">✕ · Esc · 바깥을 누르면 아무것도 기록하지 않고 닫습니다.</div>
+    <div class="muted" style="font-size:.75rem;margin-top:8px">✕ · Esc · 취소를 누르면 아무것도 기록하지 않고 닫습니다.</div>
   </div>
 </div>
 <div class="modal-bg" id="driveModal">
@@ -3352,7 +3428,7 @@ function openRred(slot){
   const had=rredGot(c,slot); if(had){ for(const k of ['hong_r4','hong_c4']){ delete c.drops[slot+'|'+k]; if(c.drev) delete c.drev[slot+'|'+k]; } if(c.drev&&!Object.keys(c.drev).length) delete c.drev; save(); render(); return; } // 기록된 것 다시 누름 = 취소
   document.querySelector('#rredModal')?.remove(); let pick='r4';
   const el=document.createElement('div'); el.id='rredModal'; el.className='modal-bg show'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','rrTitle');
-  el.innerHTML=`<div class="modal rvbox rrbox"><h3 class="rvh" id="rrTitle"><span class="rrico">${miniIcon('ring_restraint')}${miniIcon('ring_continuous')}</span>홍옥 반지 상자로 리4/컨4를 먹었을 경우</h3>
+  el.innerHTML=`<div class="modal rvbox rrbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-rr="cancel" aria-label="닫기">✕</button><h3 class="rvh" id="rrTitle"><span class="rrico">${miniIcon('ring_restraint')}${miniIcon('ring_continuous')}</span>홍옥 반지 상자로 리4/컨4를 먹었을 경우</h3>
     <div class="rrnote muted">(홍옥 반지 상자는 카운팅X, 리4/컨4 판매금은 아이템 메소에 편입됩니다)</div>
     <div class="rrpicks" role="radiogroup" aria-label="얻은 반지"><button type="button" class="rrpick on" data-rrpick="r4" role="radio" aria-checked="true" title="${esc(OUT_NAME.r4)}">${miniIcon('ring_restraint')}<span>리4</span></button><button type="button" class="rrpick" data-rrpick="c4" role="radio" aria-checked="false" title="${esc(OUT_NAME.c4)}">${miniIcon('ring_continuous')}<span>컨4</span></button></div>
     <div class="rrbody"><label class="rvin"><input id="rrAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="판매금 (억 메소)"><span>억 메소</span></label>
@@ -3364,7 +3440,7 @@ function openRred(slot){
     const cc=S.characters.find(x=>x.id===c.id)||c, key=slot+'|hong_'+pick; dropMap(cc,'weekly')[key]=1; (cc.drev||(cc.drev={}))[key]={m:Math.round(v*1e8),a:Math.round(v*1e4)/1e4,p:1,i:'hong_'+pick}; save(); close(); render(); };
   const kd=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); cancel(); } else if(e.key==='Enter'&&e.target.id==='rrAmt'){ e.preventDefault(); ok(); } };
   document.addEventListener('keydown',kd,true);
-  el.onclick=e=>{ if(e.target===el) return cancel(); const pk=e.target.closest('[data-rrpick]'); if(pk){ pick=pk.dataset.rrpick; el.querySelectorAll('[data-rrpick]').forEach(x=>{ const on=x===pk; x.classList.toggle('on',on); x.setAttribute('aria-checked',on?'true':'false'); }); return; }
+  el.onclick=e=>{ if(e.target===el) return; const pk=e.target.closest('[data-rrpick]'); if(pk){ pick=pk.dataset.rrpick; el.querySelectorAll('[data-rrpick]').forEach(x=>{ const on=x===pk; x.classList.toggle('on',on); x.setAttribute('aria-checked',on?'true':'false'); }); return; }
     const t=e.target.closest('[data-rr]'); if(t) t.dataset.rr==='ok'?ok():cancel(); };
   setTimeout(()=>$('#rrAmt')?.focus(),30);
 }
@@ -3378,13 +3454,13 @@ function askBbang(c,b,key,apply,cel,disp){
   document.querySelector('#bbModal')?.remove();
   const el=document.createElement('div'); el.id='bbModal'; el.className='modal-bg show cbmodal'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
   const ik=key.split('|')[1], d=disp||{ico:itemIcon(ik), name:ITEMS[ik]?.n||''}; // 반지 상자·칠흑: 고른 결과/장신구
-  el.innerHTML=`<div class="modal cbbox bbbox"><div class="bbico">${d.ico}</div><div class="bbname">${esc(d.name)}</div><div class="cblist">
+  el.innerHTML=`<div class="modal cbbox bbbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-bb="" aria-label="닫기">✕</button><div class="bbico">${d.ico}</div><div class="bbname">${esc(d.name)}</div><div class="cblist">
     <button class="cbopt neonBtn nb-violet" data-bb="w">${miniIcon('blink')}<span>블빵승리</span></button>
     <button class="cbopt neonBtn nb-mute" data-bb="l"><span class="gray">${miniIcon('blink')}</span><span>블빵패배</span></button>
     <button class="cbopt neonBtn nb-cyan" data-bb="s">${miniIcon('meso')}<span>분배</span></button>
     <button class="cbopt neonBtn nb-gold bbsolo" data-bb="n">${avatar(c)}<span>독식</span></button></div><button class="neonBtn nb-mute cbcancel" data-bb="">취소</button></div>`;
   document.body.appendChild(el);
-  el.onclick=e=>{ const t=e.target.closest('[data-bb]'); if(!t&&e.target!==el) return; el.remove(); const m=t?t.dataset.bb:'';
+  el.onclick=e=>{ const t=e.target.closest('[data-bb]'); if(!t) return; el.remove(); const m=t.dataset.bb;
     if(!m){ if(pend&&pendSig(S)===pendSig(pend.base)) pend=null; render(); return; }
     done(m); };
 }
@@ -3410,7 +3486,7 @@ function askRev(c,b,key,ik,cel){
   const feeHtml=`<div class="rvfee">${feeRow('s','판매 수수료')}${div>1?feeRow('d','분배 수수료'):''}<div class="rvprev" id="rvPrev"></div></div>`; // b244: 1인 = 판매만, 2인 이상 분배 = 판매+분배
   const ap=admPriceOf(ik); // b104: 관리자만 — maple.ai.kr 시세로 미리 채움 (수정 가능)
   const el=document.createElement('div'); el.id='revModal'; el.className='modal-bg show'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','rvTitle');
-  el.innerHTML=`<div class="modal rvbox"><h3 class="rvh" id="rvTitle"><span class="rvico">${lootIco(ik)}</span>수익을 기록할까요?</h3><div class="rvguide muted" id="rvGuide">${ap?`가격 확인 : ${kstStamp(ap.t)}`:'이 아이템의 경매장 최저가 시세를 적어주세요.'}</div>${ap?priceSrcHtml('rvguide rvsrc muted'):''}${div>1?`<div class="rvname muted">${div}인 분배 · 수수료 반영 1인 실수령</div>`:''}
+  el.innerHTML=`<div class="modal rvbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-rv="cancel" aria-label="닫기">✕</button><h3 class="rvh" id="rvTitle"><span class="rvico">${lootIco(ik)}</span>수익을 기록할까요?</h3><div class="rvguide muted" id="rvGuide">${ap?`가격 확인 : ${kstStamp(ap.t)}`:'이 아이템의 경매장 최저가 시세를 적어주세요.'}</div>${ap?priceSrcHtml('rvguide rvsrc muted'):''}${div>1?`<div class="rvname muted">${div}인 분배 · 수수료 반영 1인 실수령</div>`:''}
     <div class="rvbody"><div class="rvleft"><div class="rvamtrow"><small class="ram rvram" id="rvRam" aria-live="polite"></small><label class="rvin"><input id="rvAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0" aria-label="판매 금액 (억 메소)"${ap?` value="${Math.round(ap.p/1e4)/1e4}"`:''}><span>억 메소</span></label></div>${feeHtml}<span class="rvbtns rvrow1"><button class="btn rvok" data-rv="ok">기록하기</button><button class="btn plain rvno" data-rv="no">기록 없이 저장</button></span><span class="rvbtns rvrow2"><button class="btn ghost rvcancel" data-rv="cancel">취소</button></span></div></div><div class="rverr" id="rvErr" role="alert"></div></div>`;
   document.body.appendChild(el);
   let closed=false; const fin=()=>{ if(closed) return; closed=true; el.remove(); document.removeEventListener('keydown',kd,true); if(cel) cel(); };
@@ -3426,7 +3502,7 @@ function askRev(c,b,key,ik,cel){
   $('#rvAmt').addEventListener('input',prev); prev();
   const kd=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fin(); } else if(e.key==='Enter'&&e.target.id==='rvAmt'){ e.preventDefault(); ok(); } };
   document.addEventListener('keydown',kd,true);
-  el.onclick=e=>{ if(e.target===el) return undo(); const f=e.target.closest('[data-fee]'); if(f){ fs[f.dataset.fee]=+f.dataset.v; el.querySelectorAll(`[data-fee="${f.dataset.fee}"]`).forEach(x=>{const on=x===f; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on);}); prev(); return; } const t=e.target.closest('[data-rv]'); if(t) return t.dataset.rv==='ok'?ok():t.dataset.rv==='cancel'?undo():fin(); }; // b110: 바깥(배경) 클릭 = [취소] (체크 되돌림)
+  el.onclick=e=>{ if(e.target===el) return; const f=e.target.closest('[data-fee]'); if(f){ fs[f.dataset.fee]=+f.dataset.v; el.querySelectorAll(`[data-fee="${f.dataset.fee}"]`).forEach(x=>{const on=x===f; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on);}); prev(); return; } const t=e.target.closest('[data-rv]'); if(t) return t.dataset.rv==='ok'?ok():t.dataset.rv==='cancel'?undo():fin(); }; // b445: 바깥 클릭으로는 닫지 않음. X·취소만
   setTimeout(()=>{ const i=$('#rvAmt'); if(i){ i.focus(); if(ap) i.select(); } },30);
 }
 /* b110: 아이템 이름 옆에 그 아이템을 준 보스 아이콘 = 공통 bossIcon() (보스 아이콘을 바꾸면 여기도 같이 바뀜)
@@ -3452,7 +3528,7 @@ const diffBadge=d=>DIFF_BADGE[d]?`<span class="dbadge db-${d}" data-d="${DIFF_BA
 function openRevAll(){
   const c=activeChar(); if(!c) return; document.querySelector('#revAllModal')?.remove(); const rows=revAllRows(c);
   const el=document.createElement('div'); el.id='revAllModal'; el.className='modal-bg show'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','raTitle');
-  el.innerHTML=`<div class="modal rabox"><h3 id="raTitle">수익 기록 전체 수정</h3>
+  el.innerHTML=`<div class="modal rabox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-rab="cancel" aria-label="닫기">✕</button><h3 id="raTitle">수익 기록 전체 수정</h3>
     <div class="raicons">${rows.filter((x,i)=>rows.findIndex(y=>icoId(y.ik)===icoId(x.ik))===i).map(x=>`<span class="raic" title="${esc(lootName(x.ik))}">${lootIco(x.ik)}</span>`).join('')||'<span class="muted">이번 주·이번 달 체크한 아이템이 없습니다.</span>'}</div>
     ${rows.some(x=>x.m>0)?(()=>{ const rec=rows.filter(x=>x.m>0), cm=k=>{ const v=rec.map(x=>x[k]); return v.every(y=>y===v[0])?v[0]:-1; }, sp=rec.some(x=>x.div>1), cs=cm('fs'), cd=sp?cm('fd'):-1;
       const fr=(k,lab,cv)=>`<div class="rvfrow" data-rafrow="${k}"><span class="rvflab">${lab} :</span>${[0,3,5].map(v=>`<button type="button" class="rvfbtn${cv===v?' on':''}" data-rafee="${k}" data-v="${v}" aria-pressed="${cv===v}">${v}%</button>`).join('')}</div>`;
@@ -3483,7 +3559,7 @@ function openRevAll(){
   const kd=e=>{ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } else if(e.key==='Enter'&&e.target.dataset?.ra!=null){ e.preventDefault(); ok(); } };
   document.addEventListener('keydown',kd,true);
   el.addEventListener('input',e=>{ const i=e.target.dataset?.ra; if(i==null) return; showM(+i); });
-  el.onclick=e=>{ if(e.target===el) return close(); const f=e.target.closest('[data-rafee]'); if(f) return feeAll(f.dataset.rafee,+f.dataset.v); const t=e.target.closest('[data-rab]'); if(t) t.dataset.rab==='ok'&&rows.length?ok():close(); }; // b110: 바깥 클릭 = [취소]
+  el.onclick=e=>{ if(e.target===el) return; const f=e.target.closest('[data-rafee]'); if(f) return feeAll(f.dataset.rafee,+f.dataset.v); const t=e.target.closest('[data-rab]'); if(t) t.dataset.rab==='ok'&&rows.length?ok():close(); }; // b445: 바깥 클릭으로는 닫지 않음. X·취소만
   setTimeout(()=>(el.querySelector('[data-ra]')||el.querySelector('[data-rab]'))?.focus(),30);
 }
 function changeDrop(key, delta){
@@ -3511,7 +3587,7 @@ function openRing(key){
   { const g=document.querySelector('#ringModal [data-ring="gl"]'); if(g) g.hidden=item!=='r_life'; const xb=document.querySelector('#ringModal [data-ring="x"] b'); if(xb) xb.textContent=item==='r_life'?'셋 다 못 먹었어요':'둘 다 못 먹었어요'; }
   $('#ringModal').classList.add('show'); setTimeout(()=>document.querySelector('#ringModal [data-ring="r4"]')?.focus(),30);
 }
-function closeRing(){ ringPending=null; $('#ringModal').classList.remove('show'); if(pend&&pendSig(S)===pendSig(pend.base)){ pend=null; render(); } } // b110: 닫기(✕·바깥·Esc) = 취소 — 바뀐 게 없으면 저장 대기도 풂
+function closeRing(){ ringPending=null; $('#ringModal').classList.remove('show'); if(pend&&pendSig(S)===pendSig(pend.base)){ pend=null; render(); } } // b445: 닫기(✕·Esc) = 취소 — 바뀐 게 없으면 저장 대기도 풂. 바깥 클릭으로는 닫지 않음
 /* b344: 반지 상자 결과 저장 (chooseRing · PIP 고르기 같이 씀) → 수익 기록할 아이템 키, 꽝이면 null */
 function ringApply(c,b,key,o){ pendStart(); const m=dropMap(c,b.type);
   if(o==='x'){ m[key]=1; const om=outMap(c,b.type); (om[key]||(om[key]=[])).push('x'); modeMap(c,b.type)[key]='n'; save(); render(); return null; } // 꽝: 블빵 창 없이 1인처럼 (라벨 없음)
@@ -4000,9 +4076,9 @@ const chaosApply=(c,b,key,k)=>{ dropMap(c,b.type)[key]=1; outMap(c,b.type)[key]=
 function openChaos(key){
   const c=activeChar(); if(!c) return; document.querySelector('#chaosModal')?.remove();
   const el=document.createElement('div'); el.id='chaosModal'; el.className='modal-bg show cbmodal'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
-  el.innerHTML=`<div class="modal cbbox"><h3>어떤 장신구를 획득하셨나요?</h3><div class="cblist">${CHAOS_PICK.map(k=>`<button class="cbopt" data-cbpick="${k}">${itemIcon(k)}<span>${esc(ITEMS[k].n)}</span></button>`).join('')}</div><button class="btn ghost cbcancel" data-cbpick="">취소</button></div>`;
+  el.innerHTML=`<div class="modal cbbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-cbpick="" aria-label="닫기">✕</button><h3>어떤 장신구를 획득하셨나요?</h3><div class="cblist">${CHAOS_PICK.map(k=>`<button class="cbopt" data-cbpick="${k}">${itemIcon(k)}<span>${esc(ITEMS[k].n)}</span></button>`).join('')}</div><button class="btn ghost cbcancel" data-cbpick="">취소</button></div>`;
   document.body.appendChild(el);
-  el.onclick=e=>{ const t=e.target.closest('[data-cbpick]'); if(!t&&e.target!==el) return; el.remove(); const k=t?t.dataset.cbpick:'';
+  el.onclick=e=>{ const t=e.target.closest('[data-cbpick]'); if(!t) return; el.remove(); const k=t.dataset.cbpick;
     if(!k){ if(pend&&pendSig(S)===pendSig(pend.base)) pend=null; render(); return; }
     const cc=S.characters.find(x=>x.id===c.id); const b=findBoss(key.split('|')[0]); if(!cc||!b) return;
     pendStart(); askBbang(cc,b,key,()=>chaosApply(cc,b,key,k),()=>askRev(cc,b,key,'cb:'+k,()=>celebrate(null,k,b)),{ico:itemIcon(k),name:ITEMS[k].n}); };
@@ -7007,8 +7083,8 @@ function svUnsaved(){ return SV_ON&&!!svTok()&&gdMeta.on&&(gdLocalDirty()||!!pen
 async function svSaveNow(quiet){ const ok=await gdPush({manual:true}); if(ok&&!quiet) toast('☁ 서버에 저장했습니다'); gdRender(); return ok; }
 function svAsk(msg,btns,head=''){ return new Promise(res=>{
   const d=document.createElement('div'); d.id='svAsk'; d.className='svask';
-  d.innerHTML=`<div class="svaskbox">${head}<div class="svaskmsg">${esc(msg)}</div><div class="svaskbtns">${btns.map(([k,t],i)=>`<button class="btn sm${i?' ghost':''}" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`;
-  d.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b||e.target===d){ e.stopPropagation(); d.remove(); res(b?b.dataset.k:'cancel'); } });
+  d.innerHTML=`<div class="svaskbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-k="cancel" aria-label="닫기">✕</button>${head}<div class="svaskmsg">${esc(msg)}</div><div class="svaskbtns">${btns.map(([k,t],i)=>`<button class="btn sm${i?' ghost':''}" data-k="${k}">${esc(t)}</button>`).join('')}</div></div>`;
+  d.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; e.stopPropagation(); d.remove(); res(b.dataset.k); });
   if(head) d.classList.add('svaskc');
   document.body.appendChild(d); d.querySelector('[data-k]')?.focus();
 }); }
@@ -7042,7 +7118,7 @@ document.addEventListener('click',e=>{
   const wtb=e.target.closest('[data-wtab]'); if(wtb){ if(Date.now()-dndEndAt>350 && wtb.dataset.wtab!==worldTab) setWorldTab(wtb.dataset.wtab); return; }
   const cso=e.target.closest('[data-csort]'); if(cso){ if(cso.dataset.csort!==charSort) setCharSort(cso.dataset.csort); return; }
   const rc=e.target.closest('[data-ring]'); if(rc){ chooseRing(rc.dataset.ring); return; }
-  if(e.target.closest('#ringClose')||e.target.id==='ringModal'){ closeRing(); return; }
+  if(e.target.closest('#ringClose')){ closeRing(); return; }
   if(e.target.closest('#congrats')){ endCelebrate(); return; }
   const dd=e.target.closest('[data-dropdec]'); if(dd){ e.stopPropagation(); changeDrop(dd.dataset.dropdec,-1); return; }
   const dm=e.target.closest('[data-dropmore]'); if(dm){ const id=dm.dataset.dropmore; dropOpen.has(id)?dropOpen.delete(id):dropOpen.add(id); render(); return; }
@@ -7176,13 +7252,14 @@ $('#fName').addEventListener('input',()=>{ if(lookup&&lookup.name&&$('#fName').v
 $('#fPickWrap').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b&&!b.disabled){ pickChar(b.dataset.pick); return; } if(e.target.closest('#fPickRetry,#fPickReload')) loadPick(true); });
 $('#impAll').onclick=()=>{ const boxes=[...document.querySelectorAll('#impList input:not(:disabled)')]; const all=boxes.every(b=>b.checked); boxes.forEach(b=>b.checked=!all); };
 $('#impOk').onclick=doImport;
-$('#importModal').addEventListener('click',e=>{ if(e.target.id==='importModal') closeImport(); });
+$('#importModal').addEventListener('click',e=>{ /* b445: 바깥 클릭으로는 닫지 않음 */ });
 $('#newAccKey').addEventListener('keydown',e=>{ if(e.key==='Enter') addAccount(); });
 document.addEventListener('click',e=>{ const m=$('#gMenu'); if(m&&!m.hidden&&!e.target.closest('.gwrap')&&!e.target.closest('#driveModal')) gdMenu(false); });
 $('#addCharBtn').onclick=()=>openAdd();
 $('#fCancel').onclick=closeCharModal; $('#fSave').onclick=saveChar; $('#fDelete').onclick=deleteChar; $('#fLookup').onclick=lookupByName;
-$('#charModal').addEventListener('click',e=>{ if(e.target.id==='charModal') closeCharModal(); });
-$('#driveModal').addEventListener('click',e=>{ if(e.target.id==='driveModal') e.target.classList.remove('show'); }); // b110: 모든 가운데 창 — 바깥 클릭 = 닫기/취소
+$('#charClose').onclick=closeCharModal;
+$('#charModal').addEventListener('click',e=>{ /* b445: 바깥 클릭으로는 닫지 않음 */ });
+$('#driveModal').addEventListener('click',e=>{ /* b445: 바깥 클릭으로는 닫지 않음 */ });
 document.addEventListener('keydown',e=>{ if(!$('#charModal').classList.contains('show')) return; if(e.key==='Escape') closeCharModal(); if(e.key==='Enter'&&e.target.id!=='fName') saveChar(); if(e.key==='Enter'&&e.target.id==='fName') (hasApi()?lookupByName():saveChar()); });
 
 // 드라이브 저장용 직렬화 (withKeys=true: API 키 포함 / false: 비교용, 키 제외)
@@ -7203,7 +7280,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b444'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b445'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -7389,7 +7466,7 @@ function openMkt(){
   if(!svIsAdmin()) return; document.querySelector('#mktModal')?.remove(); const P=itemPrices(), L=revItems();
   const el=document.createElement('div'); el.id='mktModal'; el.className='modal-bg show'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','mktTitle');
   const v=k=>{ const o=P[priceId(k)]; return o?String(Math.round(o.p/1e4)/1e4):''; };
-  el.innerHTML=`<div class="modal rabox mktbox"><h3 id="mktTitle">시세 등록</h3>
+  el.innerHTML=`<div class="modal rabox mktbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-mkb="cancel" aria-label="닫기">✕</button><h3 id="mktTitle">시세 등록</h3>
     <div class="ralist">${L.map((k,i)=>`<div class="rarow" data-pid="${esc(priceId(k))}"><span class="raic">${lootIco(k)}</span><span class="raname">${esc(lootName(k))}<small class="ram" data-mkm="${i}">${P[priceId(k)]?meso(P[priceId(k)].p):''}</small></span>${admMaiGot&&!admMaiGot.has(priceId(k))?'<span class="mkno">시세 정보 없음</span>':'' /* b208 */}<label class="rvin rain"><input type="number" inputmode="decimal" min="0" step="0.01" placeholder="-" data-mk="${i}" data-orig="${v(k)}" value="${v(k)}" aria-label="${esc(lootName(k))} 시세 (억 메소)"><span>억 메소</span></label></div>`).join('')}</div>
     <div class="rverr" id="mktErr" role="alert"></div>
     <div class="rabtns"><button class="btn raok" data-mkb="ok">저장</button><button class="btn ghost" data-mkb="cancel">취소</button></div></div>`;
@@ -7405,7 +7482,7 @@ function openMkt(){
     admPriceSave(out); itemPricePut({...itemPrices(),...out}); repaintPriceCard(); renderAdmPrice(); close();
     try{ const sv=await svFetch('/api/admin/prices',{method:'PUT',body:{prices:out}}); admPriceSave(sv.prices); itemPricePut(sv.prices); repaintPriceCard(); renderAdmPrice(); toast(`시세 ${Object.keys(out).length}개 저장`); }
     catch(e){ toast(`⚠ 시세를 서버에 저장하지 못했어요: ${e.message}`); } };
-  el.onclick=e=>{ if(e.target===el) return close(); const b=e.target.closest('[data-mkb]'); if(b) b.dataset.mkb==='ok'?ok():close(); };
+  el.onclick=e=>{ if(e.target===el) return; const b=e.target.closest('[data-mkb]'); if(b) b.dataset.mkb==='ok'?ok():close(); };
   admPriceLoad(); /* b220: 열 때마다 서버 mai(자동 갱신 포함) 받아 '시세 정보 없음' 다시 칠함 */
   setTimeout(()=>el.querySelector('[data-mk]')?.focus(),30);
 }
@@ -7413,8 +7490,8 @@ let admPage=1; const admOpen=new Set(); // b91: 펼친 본계정 id
 const admDay=t=>t?new Date(t+9*3600e3).toISOString().slice(0,10):'-'; // KST
 const admJoinReg=u=>`<span class="admreg muted tiny">가입 : ${admDay(u.joinAt)} · 최근 갱신 : ${u.syncAt?hm(u.syncAt):'-'}</span>`; // b238: 등록 → 최근 갱신(users.sync_click = 마지막으로 끝난 동기화; last_sync_at 은 배포 시각으로 채워져 안 씀), 정보 줄의 중복 '최근 갱신' 제거 · b237: 본계정 줄 = 가입(users.created_at)·등록(본계정 키 등록, 없으면 -) 따로
 const admReg=t=>`<span class="admreg muted tiny">등록 날짜 : ${t?new Date(t+9*3600e3).toISOString().slice(0,10):'-'}</span>`; // KST
-document.addEventListener('click',e=>{ const av=e.target.closest('[data-admview]'); if(av){ admViewOpen(av.dataset.admview); return; } if(e.target.id==='admViewModal'||e.target.closest('#admvClose')){ admViewClose(); return; } const at=e.target.closest('[data-admalt]'); if(at){ const id=at.dataset.admalt; admOpen.has(id)?admOpen.delete(id):admOpen.add(id); renderAdmin(); return; } const pg=e.target.closest('[data-admpage]'); if(pg){ admPage=+pg.dataset.admpage; renderAdmin(); return; } const t=e.target.closest('[data-adm]'); if(t){ const r=t.closest('[data-admuser]'); if(r) admDecide(r.dataset.admuser,t.dataset.adm); return; }
-  if(e.target.id==='adminModal') e.target.classList.remove('show'); });
+document.addEventListener('click',e=>{ const av=e.target.closest('[data-admview]'); if(av){ admViewOpen(av.dataset.admview); return; } if(e.target.closest('#admvClose')){ admViewClose(); return; } const at=e.target.closest('[data-admalt]'); if(at){ const id=at.dataset.admalt; admOpen.has(id)?admOpen.delete(id):admOpen.add(id); renderAdmin(); return; } const pg=e.target.closest('[data-admpage]'); if(pg){ admPage=+pg.dataset.admpage; renderAdmin(); return; } const t=e.target.closest('[data-adm]'); if(t){ const r=t.closest('[data-admuser]'); if(r) admDecide(r.dataset.admuser,t.dataset.adm); return; }
+  /* b445: adminModal 바깥 클릭으로는 닫지 않음 */ });
 setTimeout(()=>{ if(!SV_ON) return; itemPriceLoad(); if(svTok()&&gdMeta.on) svAdminCheck(); else if(svPend()?.key) svLogin(svPend().key,'',{quiet:true}); gdRender(); },800); // 승인 대기 → 열 때 한 번 다시 확인
 
 /* =====================================================================
@@ -7514,7 +7591,7 @@ function renderSun(){
   c.innerHTML=`<div class="ftabs"><span class="ftab on stab" role="heading" aria-level="2">${SUN_SVG}썬데이</span></div><div class="sunbody">${body}</div>`;
   c.dataset.sid=JSON.stringify(s||null);
 }
-/* 썬데이 이미지 크게 보기 (라이트박스): 바깥 클릭·✕·Esc 로 닫기, 이미지를 누르면 원본 폭으로 확대(스크롤) */
+/* 썬데이 이미지 크게 보기 (라이트박스): ✕·Esc 로 닫기(b445: 바깥 클릭으로는 닫지 않음), 이미지를 누르면 원본 폭으로 확대(스크롤) */
 let sunLbPrev=null;
 function sunLightbox(){
   const s=feedSun(); if(!s) return;
@@ -7526,7 +7603,7 @@ function sunLightbox(){
     `<div class="sunlb-bar"><span class="sunlb-t">${SUN_SVG}${esc(s.title||'썬데이 메이플')}${when?` <small>${esc(when)}</small>`:''}</span>${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">공지 보기 ↗</a>`:''}</div></div>`;
   document.body.appendChild(lb); document.documentElement.classList.add('sunlb-open');
   lb.addEventListener('click',e=>{
-    if(e.target.closest('.sunlb-x')||!e.target.closest('.sunlb-in')) return sunLbClose();
+    if(e.target.closest('.sunlb-x')) return sunLbClose();
     if(e.target.tagName==='IMG') lb.classList.toggle('zoom');
   });
   lb.querySelector('.sunlb-x').focus();
@@ -7801,7 +7878,7 @@ function calBossCommon(cs,day){ if(!cs.length) return []; const Ls=cs.map(calBos
     return {...o,cl:who.length?(o.b.type==='monthly'?'m':'w'):'',who:who.map(c=>c.name),sc:sc.map(([c,x])=>`${c.name}, ${x.d.slice(5,7)}/${x.d.slice(8)} ${p2(x.h)}:${p2(x.mi)}`)}; }); }
 function calBossRender(){ let m=$('#calBossModal'); if(!calBM){ if(m) m.remove(); return; }
   if(!m){ m=document.createElement('div'); m.id='calBossModal'; m.className='modal-bg show calbmod'; document.body.appendChild(m);
-    m.addEventListener('click',e=>{ if(e.target===m){ calBM=null; calBossRender(); } }); }
+    /* b445: 바깥 클릭으로는 닫지 않음. X·취소만 */ }
   const all=activeChars().filter(c=>calBossList(c).length), ids=(calBM.cids||[]).filter(id=>all.some(c=>c.id===id)), cs=ids.map(id=>all.find(c=>c.id===id));
   calBM.cids=ids; const multi=cs.length>1, L=calBossCommon(cs,calBM.day), ok=o=>!o.cl&&!o.sc.length, sels=(calBM.slots||(calBM.slot?[calBM.slot]:[])).map(k=>L.find(o=>o.slot===k&&ok(o))).filter(Boolean), sel=sels[0]||null; calBM.slots=sels.map(o=>o.slot); delete calBM.slot; /* b374: 보스 여러 개 선택 */
   const sub=sel?`${cs.map(c=>esc(c.name)).join(', ')}, ${sels.map(o=>`<span class="calbsb">${esc(o.b.name)} (${diffBadge(o.d)})</span>`).join(', ')}`:'보스 일정 캐릭터를 추가하세요.';
@@ -7817,7 +7894,7 @@ function calBossRender(){ let m=$('#calBossModal'); if(!calBM){ if(m) m.remove()
   m.querySelectorAll('[data-calbs]').forEach(b=>b.onclick=()=>{ if(b.disabled) return; const k=b.dataset.calbs, ss=calBM.slots; calBM.slots=ss.includes(k)?ss.filter(x=>x!==k):[...ss,k]; calBossRender(); });
   m.querySelectorAll('[data-calbreset]').forEach(b=>b.onclick=()=>{ calBM.slots=[]; calBossRender(); });
   m.querySelectorAll('[data-calbsave]').forEach(b=>b.onclick=()=>{ if(!sel) return; const h=+m.querySelector('.calbh').value, mi=+m.querySelector('.calbmi').value, day=calBM.day;
-    const bs=sels.map(o=>({slot:o.slot,boss:o.b.id,d:o.d,p:o.p})); calNPut(day,'b',{cids:cs.map(c=>c.id),ns:cs.map(c=>c.name),slot:sel.slot,boss:sel.b.id,d:sel.d,p:sel.p,...(bs.length>1?{bs}:{}),h,mi,at:Date.now()}); calBM={day,cids:ids}; calBossRender(); if(tab==='cal') renderCal(); }); }
+    const bs=sels.map(o=>({slot:o.slot,boss:o.b.id,d:o.d,p:o.p})); calNPut(day,'b',{cids:cs.map(c=>c.id),ns:cs.map(c=>c.name),slot:sel.slot,boss:sel.b.id,d:sel.d,p:sel.p,...(bs.length>1?{bs}:{}),h,mi,at:Date.now()}); calBM={day,cids:ids}; calBossRender(); if(tab==='cal') renderCal(); if(calSO) calSchedRender(); }); }
 function calYPop(R,Y,M){ const kd=kst(Date.now()), cy=kd.getUTCFullYear(), cm=kd.getUTCMonth()+1, ys=new Set([cy-1,cy,cy+1,Y]);
   R.forEach(r=>ys.add(+r.day.slice(0,4))); Object.keys(S.calNotes||{}).forEach(d=>ys.add(+d.slice(0,4)));
   const L=[...ys].filter(y=>y>2000&&y<3000).sort((a,b)=>a-b), y=calYP, lo=L[0], hi=L[L.length-1], pm=calPM||M;
@@ -7826,37 +7903,83 @@ function calYPop(R,Y,M){ const kd=kst(Date.now()), cy=kd.getUTCFullYear(), cm=kd
     <div class="calypm">${Array.from({length:12},(_,i)=>`<button type="button" class="neonBtn nb-violet nb-sm${y===Y&&i+1===pm?' on':''}${y===cy&&i+1===cm?' calypnow':''}" data-calym2="${i+1}">${i+1}월</button>`).join('')}</div>
     <div class="calypw">${weeksForPicker(y,pm).map(w=>`<button type="button" class="neonBtn nb-gold nb-sm${w.id===calWeek?' on':''}" data-calwk="${w.id}" aria-pressed="${w.id===calWeek}">${w.n}주차 <small>${wr(w)}</small></button>`).join('')}</div></div>`; }
 let calYPdoc=false;
+let calMO=null, calSO=null; /* b445: 월간 요약·파티보스 일정 관리 가운데 창 {y,m} */
+const MODAL_X='<button type="button" class="neonBtn nb-mute nb-sm modalx" data-mx aria-label="닫기">✕</button>';
+function calWeekParty(days){
+  const rows=[];
+  for(const id of days){ const bs=Object.entries((calNDay(id)||{}).b||{}).sort((a,b)=>((+a[1].h||0)*60+(+a[1].mi||0))-((+b[1].h||0)*60+(+b[1].mi||0))||(a[1].at||0)-(b[1].at||0));
+    for(const [k,s] of bs) rows.push({id,k,s}); }
+  const head='<section class="calwsec calwparty"><h3>파티 보스 일정</h3>';
+  if(!rows.length) return head+'<p class="muted cald-empty">이 주 파티 보스 일정이 없어요.</p></section>';
+  const one=x=>{ const b=findBoss(x.boss)||findBoss(x.slot); return `${b?bossIcon(b):''}<span class="calsn">${esc(b?b.name:String(x.boss||''))} ${diffBadge(x.d)} <i class="calsp">${+x.p||1}인</i></span>`; };
+  return head+`<div class="calsl">${rows.map(({id,k,s})=>{ const B=calSB(s), [,mm,dd]=id.split('-').map(Number);
+    return `<div class="calsi${B.length>1?' calsim':''}"><b class="calst">${+mm}/${+dd} ${calHM(s.h,s.mi)}</b>${B.length>1?`<span class="calsbs">${B.map(x=>`<span class="calsb">${one(x)}</span>`).join('')}</span>`:one(B[0])}<span class="calsc">${calSC(s).map(c=>`<span class="calscc">${avatar(c,'calsav')}<span>${esc(c.name)}</span></span>`).join('')}</span><button type="button" class="neonBtn nb-mute nb-sm calndel" data-calndel="b:${esc(k)}" data-calnday="${id}" aria-label="삭제" title="삭제">✕</button></div>`; }).join('')}</div></section>`;
+}
+function calWeekRecs(R,days){
+  const lo=days[0], hi=days[6], rs=R.filter(r=>r.day>=lo&&r.day<=hi&&(r.m||r.k)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:b.m-a.m);
+  const head='<section class="calwsec calwrecs"><h3>이 주 기록</h3>';
+  if(!rs.length) return head+'<p class="muted cald-empty">이 주 기록된 수익이나 아이템이 없어요.</p></section>';
+  return head+`<div class="cal-overview" aria-label="이 주 수익 요약">${calMonBrk(rs)}</div><div class="calml" id="calML">${calRowHd}${calRows(rs.filter(r=>r.k))}</div></section>`
+}
+function calMonthStats(R,y,m){
+  const weeks=weeksOfMonth(y,m), inW=(r,w)=>{ const d=weekDays(w.id); return r.day>=d[0]&&r.day<=d[6]; };
+  const rs=R.filter(r=>weeks.some(w=>inW(r,w))&&(r.m||r.k));
+  const byWeek=weeks.map(w=>{ const wr=rs.filter(r=>inW(r,w)); return {w, rs:wr, m:wr.reduce((a,r)=>a+r.m,0), ap:wr.some(r=>r.ap&&r.m)}; });
+  const cn=id=>{ const c=S.characters.find(x=>x.id===id); return c?c.name:((rs.find(r=>r.id===id)||{}).name||''); };
+  const cm={}; for(const r of rs){ const o=cm[r.id]||(cm[r.id]={id:r.id,name:cn(r.id),m:0}); o.m+=r.m; if(r.name) o.name=cn(r.id)||r.name; }
+  const bestC=Object.values(cm).sort((a,b)=>b.m-a.m||a.name.localeCompare(b.name,'ko'))[0]||null;
+  const im={}; for(const r of rs){ if(!r.k) continue; const o=im[r.k]||(im[r.k]={k:r.k,n:0,m:0}); o.n+=r.n; o.m+=r.m; }
+  const bestI=Object.values(im).sort((a,b)=>b.m-a.m||b.n-a.n)[0]||null;
+  return {weeks:byWeek, total:rs.reduce((a,r)=>a+r.m,0), ap:rs.some(r=>r.ap&&r.m), bestC, bestI, empty:!rs.length};
+}
+function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove(); return; }
+  if(!m){ m=document.createElement('div'); m.id='calMonthModal'; m.className='modal-bg show calmmod'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','월간 요약'); document.body.appendChild(m); }
+  const y=calMO.y, mo=calMO.m, R=calRecs(calLoad()), st=calMonthStats(R,y,mo);
+  const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
+  const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
+  const empty=st.empty?`<p class="muted cald-empty calms-empty">이 달 기록된 수익이나 아이템이 없어요.</p>`:'';
+  const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b>${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
+    <div class="calms-best"><div class="calms-bc"><span class="calms-lab">BEST 캐릭</span><b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b><span class="calms-am">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div>
+    <div class="calms-bi"><span class="calms-lab">BEST 아이템</span><b class="calms-nm">${st.bestI?`${itemIcon(st.bestI.k)}${esc(ITEMS[st.bestI.k].n)}`:''}${st.bestI?'':'—'}</b><span class="calms-am">${st.bestI?`${st.bestI.n}회 · ${calEok(st.bestI.m)} 메소`:'기록 없음'}</span></div></div>`;
+  m.innerHTML=`<div class="modal wide calmsmd">${MODAL_X}<h3>월간 요약</h3>
+    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
+    ${weeks}${empty}${sum}</div>`;
+  m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calMO=null; calMonthRender(); });
+  m.querySelectorAll('[data-calmomv]').forEach(b=>b.onclick=()=>{ let y=calMO.y, mo=calMO.m+(+b.dataset.calmomv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calMO={y,m:mo}; calMonthRender(); });
+}
+function calSchedCellBody(id){
+  const bs=Object.values((calNDay(id)||{}).b||{});
+  if(!bs.length) return '';
+  return `<span class="calscb">${bs.map(s=>{ const B=calSB(s), b=findBoss(B[0].boss)||findBoss(B[0].slot);
+    return `<span class="calscp">${b?bossIcon(b):''}<i>${calHM(s.h,s.mi)}</i></span>`; }).join('')}</span>`;
+}
+function calSchedRender(){ let m=$('#calSchedModal'); if(!calSO){ if(m) m.remove(); return; }
+  if(!m){ m=document.createElement('div'); m.id='calSchedModal'; m.className='modal-bg show calsmod'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','파티보스 일정 관리'); document.body.appendChild(m); }
+  const y=calSO.y, mo=calSO.m, today=dayId(Date.now()), first=new Date(Date.UTC(y,mo-1,1)), start=first.getUTCDay(), nd=new Date(Date.UTC(y,mo,0)).getUTCDate();
+  const cells=[];
+  for(let i=0;i<start;i++) cells.push('<span class="calscell pad" aria-hidden="true"></span>');
+  for(let d=1;d<=nd;d++){ const id=`${y}-${pad(mo)}-${pad(d)}`, past=id<today, has=!!Object.keys((calNDay(id)||{}).b||{}).length, body=calSchedCellBody(id);
+    const cls=`calscell${past?' past':''}${has?' has':''}${id===today?' today':''}${d===1||new Date(Date.UTC(y,mo-1,d)).getUTCDay()===0?' sun':''}${new Date(Date.UTC(y,mo-1,d)).getUTCDay()===6?' sat':''}`;
+    if(past) cells.push(`<div class="${cls}" data-calsday="${id}" aria-disabled="true"><span class="cald">${d}</span>${body}</div>`);
+    else cells.push(`<button type="button" class="neonBtn nb-violet ${cls}" data-calsday="${id}" aria-label="${id} 파티 보스 일정"><span class="cald">${d}</span>${body}</button>`); }
+  m.innerHTML=`<div class="modal wide calschmd">${MODAL_X}<h3>파티보스 일정 관리</h3>
+    <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calsmv="1" aria-label="다음 달">›</button></div>
+    <div class="calschwk">${['일','월','화','수','목','금','토'].map(w=>`<span class="${w==='일'?'sun':w==='토'?'sat':''}">${w}</span>`).join('')}</div>
+    <div class="calschgrid">${cells.join('')}</div>
+    <p class="muted calnote">이미 지난 날짜는 일정을 볼 수만 있고, 오늘과 이후 날짜를 누르면 파티 보스 일정을 추가할 수 있어요.</p></div>`;
+  m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calSO=null; calSchedRender(); });
+  m.querySelectorAll('[data-calsmv]').forEach(b=>b.onclick=()=>{ let y=calSO.y, mo=calSO.m+(+b.dataset.calsmv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calSO={y,m:mo}; calSchedRender(); });
+  m.querySelectorAll('[data-calsday]').forEach(b=>b.onclick=()=>{ calBM={day:b.dataset.calsday,cids:[]}; calBossRender(); });
+}
 function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId(Date.now());
   if(!calWeek){ const cur=weekInfo(Date.now()); if(calMon){ const [y,m]=calMon.split('-').map(Number); calWeek=(cur.y===y&&cur.m===m)?cur.id:(weeksOfMonth(y,m)[0]||cur).id; } else calWeek=cur.id; }
   if(!calDef){ calDef=1; calSel=null; }
-  const W=weekInfo(calWeek), days=weekDays(W.id), isW=calSel==='W:'+W.id, thisW=W.id===weekId(Date.now()), WDS=['일','월','화','수','목','금','토'];
+  const W=weekInfo(calWeek), days=weekDays(W.id);
   calMon=`${W.y}-${pad(W.m)}`;
-  const cells=[];
-  for(const id of days){ const x=calDay(R,id), ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]), wd=new Date(id+'T12:00:00+09:00').getUTCDay();
-    const [,mm,dd]=id.split('-').map(Number), same=mm===W.m, dlabel=same?String(dd):`${mm}/${dd}`;
-    const cnt=ks.reduce((n,[,v])=>n+v,0), label=`${id} · 합계 ${calEok(x.m)} 메소 · 아이템 ${cnt}개`, val=x.m>=1e12?(x.m/1e12).toFixed(2).replace(/\.?0+$/,'')+'조':calEok(x.m);
-    const note=(()=>{ const n=(S.calNotes||{})[id]||{}; return Object.keys(n.b||{}).length?' cbB':Object.keys(n.m||{}).length?' cbM':''; })();
-    cells.push(`<button type="button" class="neonBtn nb-violet calc${id===today?' today':''}${id===calSel?' sel':''}${x.m||ks.length?' has':''}${id<today?' past':''}${note}${wd===0?' sun':wd===6?' sat':''}${same?'':' other'}" data-calday="${id}" aria-label="${esc(label)}" aria-pressed="${id===calSel}" title="${esc(label)}"><span class="caldw"><span class="cald">${dlabel}</span><span class="calwd">${WDS[wd]}</span>${calBadge(id)}</span><span class="calm${x.m?'':' calm-empty'}">${x.m?(x.ap?CAL_AP:'')+val:'—'}</span><span class="cali">${cnt?`<span class="cal-item-count">아이템 <b>${cnt}</b><span>개</span></span><span class="cal-item-icons" aria-hidden="true">${ks.slice(0,2).map(([k,n])=>`<span title="${esc(ITEMS[k].n)} ×${n}">${itemIcon(k)}</span>`).join('')}${ks.length>2?`<small>+${ks.length-2}</small>`:''}</span>`:''}</span></button>`); }
-  let det='';
-  if(isW||(calSel&&days.includes(calSel))){ const x=calDay(R,isW?d=>d>=days[0]&&d<=days[6]:calSel), ks=Object.entries(x.it).sort((a,b)=>b[1]-a[1]);
-    if(isW) det=`<div class="caldet calmonth-clean" id="calDet"><header class="cald-head"><div><small>날짜별 수익과 획득 기록</small><h3>${W.y}년 ${W.m}월 ${W.n}주차 전체 기록</h3></div><button type="button" class="neonBtn nb-mute nb-sm cald-close" data-calclose aria-label="닫기">✕</button></header>
-      ${calWeekList(R,days)||'<p class="muted cald-empty">이 주 기록된 수익이나 아이템이 없어요.</p>'}
-      ${ks.length?`<details class="cald-chars"><summary>이 주 획득 아이템 <small>${ks.length}종</small></summary><div class="caldl">${ks.map(([k,n])=>`<div class="caldi">${itemIcon(k)}<span>${esc(ITEMS[k].n)}${x.ia[k]?' '+CAL_AP:''}</span><b>×${n}</b></div>`).join('')}</div></details>`:''}
-      ${x.by.length?`<details class="cald-chars"><summary>캐릭터별 주 합계 <small>${x.by.length}명</small></summary>${x.by.map(b=>`<div><span>${esc(b.name||'')}</span><b>${b.ap?CAL_AP:''}${calEok(b.m)} 메소</b><span class="caldci">${Object.entries(b.i).map(([k,n])=>`${itemIcon(k)}${n>1?`<b>×${n}</b>`:''}`).join('')}</span></div>`).join('')}</details>`:''}</div>`;
-    else det=calDayDetail(R,calSel); }
-  const wkR=R.filter(r=>r.day>=days[0]&&r.day<=days[6]);
-  v.innerHTML=`<div class="calwrap calweek"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="-1" aria-label="이전 주">‹</button><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button><button type="button" class="neonBtn nb-violet nb-sm calnav" data-calmv="1" aria-label="다음 주">›</button><button type="button" class="neonBtn nb-mute nb-sm calnav caltd${thisW?' on':''}" data-calmv="0">이번 주</button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
-    <button type="button" class="neonBtn nb-gold calsum${isW?' on':''}" data-calweek aria-pressed="${isW}" title="이 주 기록 전체 보기">주 전체 보기 <span>›</span></button></div>
-    <div class="cal-overview" aria-label="이 주 수익 요약">${calMonBrk(wkR)}</div>
-    <div class="calwk">${['목','금','토','일','월','화','수'].map((w,i)=>`<span class="${w==='일'?'sun':w==='토'?'sat':''}">${w}</span>`).join('')}</div>
-    <div class="calgrid">${cells.join('')}</div><div class="cal-legend"><span><i class="cal-today-dot"></i>오늘</span><span><i class="calbm">●</i>메모</span><span><i class="calbb">●</i>보스 일정</span><span>금액 단위: 메소</span></div>${det}<div class="muted calnote">≈ 정확한 날짜가 없어 목요일 리셋일·처치일 등으로 어림한 기록 · API 키를 지운 캐릭터 제외</div></div></div>`;
-  v.querySelectorAll('[data-calmv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.calmv;
-    if(!k){ calWeek=weekId(Date.now()); calSel=today; }
-    else { calWeek=weekInfo(weekInfo(calWeek).start+k*7*864e5).id; if(calSel&&calSel.startsWith('W:')) calSel='W:'+calWeek; else if(calSel&&!weekDays(calWeek).includes(calSel)) calSel=null; }
-    calYP=null; calPM=null; renderCal(); });
-  v.querySelectorAll('[data-calmd]').forEach(b=>b.onclick=()=>{ calMD=b.dataset.calmd; renderCal(); });
-  v.querySelectorAll('[data-calgo]').forEach(b=>b.onclick=()=>{ calSel=b.dataset.calgo; renderCal(); });
-  v.querySelectorAll('[data-calday]').forEach(b=>b.onclick=()=>{ calSel=calSel===b.dataset.calday?null:b.dataset.calday; renderCal(); });
+  v.innerHTML=`<div class="calwrap calweek calplain"><div class="card calcard"><div class="calhd"><div class="cal-navigation"><button type="button" class="neonBtn nb-violet calti calym" data-calym aria-haspopup="true" aria-expanded="${calYP!=null}" title="주차 선택"><span class="caltit">${W.y}년 ${W.m}월 ${W.n}주차</span><small class="calrng">${calRangeText(W.id)}</small></button></div>${calYP!=null?calYPop(R,W.y,W.m):''}
+    <div class="calacts"><button type="button" class="neonBtn nb-crimson calsched" data-calsched>파티보스 일정 관리</button><button type="button" class="neonBtn nb-gold calsum" data-calmonth>월간 요약</button></div></div>
+    <div class="calwbody">${calWeekParty(days)}${calWeekRecs(R,days)}</div>
+    <div class="muted calnote">≈ 정확한 날짜가 없어 목요일 리셋일·처치일 등으로 어림한 기록 · API 키를 지운 캐릭터 제외</div></div></div>`;
   { const t=v.querySelector('[data-calym]'), tg=()=>{ if(calYP==null){ calYP=W.y; calPM=W.m; } else { calYP=null; calPM=null; } renderCal(); }; t.onclick=tg; t.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } };
     v.querySelectorAll('[data-calyy]').forEach(b=>b.onclick=()=>{ calYP+= +b.dataset.calyy; renderCal(); });
     v.querySelectorAll('[data-calym2]').forEach(b=>b.onclick=()=>{ calPM=+b.dataset.calym2; renderCal(); });
@@ -7864,8 +7987,11 @@ function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId
     if(!calYPdoc){ calYPdoc=true; const off=()=>{ if(calYP!=null){ calYP=null; calPM=null; if(tab==='cal') renderCal(); } };
       document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&calYP!=null){ off(); } });
       document.addEventListener('mousedown',e=>{ if(calYP!=null&&!e.target.closest('#calYP,[data-calym]')) off(); },true); } }
-  v.querySelectorAll('[data-calweek]').forEach(b=>b.onclick=()=>{ calSel=isW?null:'W:'+W.id; renderCal(); });
-  v.querySelectorAll('[data-calclose]').forEach(b=>b.onclick=()=>{ calSel=null; renderCal(); }); calNoteBind(v); }
+  v.querySelectorAll('[data-calmonth]').forEach(b=>b.onclick=()=>{ calMO={y:W.y,m:W.m}; calMonthRender(); });
+  v.querySelectorAll('[data-calsched]').forEach(b=>b.onclick=()=>{ calSO={y:W.y,m:W.m}; calSchedRender(); });
+  v.querySelectorAll('[data-calndel]').forEach(b=>b.onclick=()=>{ const [k,n]=b.dataset.calndel.split(':'); calNDel(b.dataset.calnday,k,n); renderCal(); if(calSO) calSchedRender(); });
+  if(calMO) calMonthRender(); if(calSO) calSchedRender();
+}
 
 // b217: 모든 선언이 끝난 뒤 한 번 더 그림 (시작 렌더가 아직 없는 값 때문에 실패했어도 화면이 제대로 나오게)
 bootRender('end'); pageTop(); requestAnimationFrame(()=>pageTop()); // b223
@@ -11275,7 +11401,7 @@ async function renderEpic(){ const v=$('#view'); if(!v) return; let L=[]; ecSync
 async function ecOpen(id){ const m=(await ecList()).find(x=>x.id===id);let F=await ecFrames(id);if(m&&!F&&m.remote)F=await ecFetch(m).catch(()=>null);if(!m||!F)return;ecClose();
   const ov=document.createElement('div');ov.id='ecModal';ov.className='ecmodal';ov.innerHTML=`<div class="ecbox"><button class="ecx" type="button" aria-label="닫기">✕</button><div class="ecvideo"></div><div class="ecbar"><i></i></div><div class="ecmeta">${ecCard(m).replace(/^<button[^>]*>/,'').replace(/<div class="ecthumb">[\s\S]*?<\/div>/,'').replace(/<\/button>$/,'')}<span class="ectime"></span></div></div>`;document.body.appendChild(ov);const bar=ov.querySelector('.ecbar i'),tl=ov.querySelector('.ectime');
   if(F.video){const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.style.cssText='width:100%;aspect-ratio:'+m.w+'/'+m.h;v.src=URL.createObjectURL(F.video);ov.querySelector('.ecvideo').append(v);v.ontimeupdate=()=>{bar.style.width=(v.currentTime/v.duration*100||0)+'%';tl.textContent=v.currentTime.toFixed(1)+'s';};}
-  else{const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;ov.querySelector('.ecvideo').append(cv);const g=cv.getContext('2d'),imgs=await Promise.all(F.f.map(b=>createImageBitmap(b).catch(()=>null))),T0=F.ts[0],dur=F.ts[F.ts.length-1]-T0+100;let st=performance.now(),k=-1;const loop=now=>{if(!ov.isConnected){imgs.forEach(x=>x&&x.close&&x.close());return;}const e=(now-st)%dur;let j=0;while(j+1<F.ts.length&&F.ts[j+1]-T0<=e)j++;if(j!==k&&imgs[j]){k=j;g.drawImage(imgs[j],0,0,cv.width,cv.height);bar.style.width=(e/dur*100).toFixed(1)+'%';tl.textContent=((F.ts[j])/1000).toFixed(1)+'s';}ov._f=j;requestAnimationFrame(loop);};requestAnimationFrame(loop);}ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.ecx'))ecClose();}); }
+  else{const cv=document.createElement('canvas');cv.width=m.w;cv.height=m.h;ov.querySelector('.ecvideo').append(cv);const g=cv.getContext('2d'),imgs=await Promise.all(F.f.map(b=>createImageBitmap(b).catch(()=>null))),T0=F.ts[0],dur=F.ts[F.ts.length-1]-T0+100;let st=performance.now(),k=-1;const loop=now=>{if(!ov.isConnected){imgs.forEach(x=>x&&x.close&&x.close());return;}const e=(now-st)%dur;let j=0;while(j+1<F.ts.length&&F.ts[j+1]-T0<=e)j++;if(j!==k&&imgs[j]){k=j;g.drawImage(imgs[j],0,0,cv.width,cv.height);bar.style.width=(e/dur*100).toFixed(1)+'%';tl.textContent=((F.ts[j])/1000).toFixed(1)+'s';}ov._f=j;requestAnimationFrame(loop);};requestAnimationFrame(loop);}ov.addEventListener('click',e=>{if(e.target.closest('.ecx'))ecClose();}); }
 
 function ecClose(){ const m=document.getElementById('ecModal'); const v=m?.querySelector('video'); if(v){v.pause();URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load();} m?.remove(); }
 document.addEventListener('click',e=>{ const o=e.target.closest('[data-ecopen]'); if(o){ ecOpen(o.dataset.ecopen); return; } const p=e.target.closest('[data-ecpg]'); if(p){ EC.page=+p.dataset.ecpg; renderEpic(); } });

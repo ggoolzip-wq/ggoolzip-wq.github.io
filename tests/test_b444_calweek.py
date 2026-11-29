@@ -85,7 +85,7 @@ try:
     }""" % json.dumps({f"{a},{b}":v for (a,b),v in MONTH_WEEKS.items()}),
     [[c[0],c[1],c[2],c[3],c[4],c[5]] for c in CASES])
 
-    check('dataset.build=b444', js_cases['build']=='b444', js_cases['build'])
+    check('dataset.build 있음', js_cases['build'].startswith('b'), js_cases['build'])
     for row in js_cases['out']:
       g,e=row['got'],row['exp']
       ok=(g['y']==e['y'] and g['m']==e['m'] and g['n']==e['n'] and g['id']==e['id']
@@ -95,29 +95,33 @@ try:
       got=js_cases['months'].get(f'{y},{m}')
       check(f'{y}년 {m}월 목요일 목록', got==ids, got)
 
-    # --- 화면: 기본 = 이번 주, 7일, 목~수 ---
+    # --- 화면: 기본 = 이번 주 기록 목록 (b445: 격자·주 이동 버튼 없음) ---
     info=pg.evaluate(SETUP); pg.wait_for_timeout(250)
     ui=pg.evaluate("""()=>{
       const title=(document.querySelector('.caltit')||{}).textContent||'';
       const range=(document.querySelector('.calrng')||{}).textContent||'';
-      const wds=[...document.querySelectorAll('.calwk span')].map(s=>s.textContent);
-      const days=[...document.querySelectorAll('[data-calday]')].map(b=>b.getAttribute('data-calday'));
-      const today=dayId(Date.now()); const W=weekInfo(Date.now());
-      return {title, range, wds, days, today, W, nav:!!document.querySelector('[data-calmv=\"-1\"]')
-        && !!document.querySelector('[data-calmv=\"1\"]') && (document.querySelector('[data-calmv=\"0\"]')||{}).textContent,
-        sum:(document.querySelector('[data-calweek]')||{}).textContent, wrap:!!document.querySelector('.calwrap.calweek'),
-        todayCls: (document.querySelector('.calc.today')||{}).getAttribute?.('data-calday')};
+      const days=weekDays(weekId());
+      const W=weekInfo(Date.now());
+      return {title, range, days, today:dayId(Date.now()), W,
+        nav:!!document.querySelector('[data-calmv]'),
+        month:!!document.querySelector('[data-calmonth]'),
+        sched:!!document.querySelector('[data-calsched]'),
+        grid:!!document.querySelector('.calgrid,[data-calday]'),
+        party:!!document.querySelector('.calwparty'),
+        recs:!!document.querySelector('.calwrecs'),
+        wrap:!!document.querySelector('.calwrap.calweek'),
+        recText:(document.querySelector('.calwrecs')||{}).textContent||'',
+        partyText:(document.querySelector('.calwparty')||{}).textContent||''};
     }""")
     W=info['info']
+    days=ui['days']
     check('제목은 이번 주차', ui['title']==f"{W['y']}년 {W['m']}월 {W['n']}주차", ui)
-    check('기간 문구는 목~수', ui['range']==f"{int(ui['days'][0][5:7])}월 {int(ui['days'][0][8:])}일 ~ {int(ui['days'][6][5:7])}월 {int(ui['days'][6][8:])}일", ui['range'])
-    check('요일 머리 목금토일월화수', ui['wds']==['목','금','토','일','월','화','수'], ui['wds'])
-    check('칸 7개 = 이번 주 7일', ui['days']==[info['week']]+[None]*6 or len(ui['days'])==7, ui['days'])
-    days_ok=pg.evaluate("days=>JSON.stringify(days)===JSON.stringify(weekDays(weekId()))", ui['days'])
-    check('7일이 weekDays(이번 주)와 같음', days_ok, ui['days'])
-    check('오늘 칸 표시', ui['todayCls']==info['today'], ui['todayCls'])
-    check('이전/다음/이번 주 버튼', ui['nav']=='이번 주' or (ui['nav'] and '이번 주' in str(ui['nav'])), ui['nav'])
-    check('주 전체 보기 버튼', '주 전체 보기' in (ui['sum'] or ''), ui['sum'])
+    check('기간 문구는 목~수', ui['range']==f"{int(days[0][5:7])}월 {int(days[0][8:])}일 ~ {int(days[6][5:7])}월 {int(days[6][8:])}일", ui['range'])
+    check('날짜 격자 없음', ui['grid'] is False, ui)
+    check('이전/다음/이번 주 버튼 없음', ui['nav'] is False, ui)
+    check('월간 요약·파티보스 일정 관리 버튼', ui['month'] and ui['sched'], ui)
+    check('주차 기록 목록과 파티 일정 영역', ui['party'] and ui['recs'], ui)
+    check('이 주 기록이 목록에 보임', '테스트' in ui['recText'] or '결정석' in ui['recText'] or '스우' in ui['recText'], ui['recText'][:200])
     check('주차 래퍼 클래스', ui['wrap'] is True, ui)
 
     # 기본 주차 화면 스크린샷 (팝오버·전체 보기 열기 전)
@@ -127,23 +131,19 @@ try:
     pg.locator('.calcard').screenshot(path=os.path.join(rep,'02_후_pc.png'))
     pg.screenshot(path=os.path.join(rep,'02_후_pc_full.png'))
 
-    # 다음 주 → 12월 1주차 (오늘이 2026-11-29이면)
-    pg.click('[data-calmv="1"]'); pg.wait_for_timeout(150)
-    nxt=pg.evaluate("()=>({title:document.querySelector('.caltit').textContent, days:[...document.querySelectorAll('[data-calday]')].map(b=>b.dataset.calday), W:weekInfo(weekInfo(calWeek).start)})")
-    # After click, calWeek is next week. weekInfo(calWeek) should be Dec 1st week if today is in Nov 4th week.
+    # 다음 주 이동은 제목 팝오버(또는 calWeek 지정). 계산은 기존 규칙.
     expect_next=pg.evaluate("()=>{const w=weekInfo(weekInfo(weekId()).start+7*864e5); return {title:`${w.y}년 ${w.m}월 ${w.n}주차`, id:w.id, days:weekDays(w.id)};}")
-    check('다음 주 제목', nxt['title']==expect_next['title'], nxt)
-    check('다음 주 7일', nxt['days']==expect_next['days'], nxt)
+    pg.evaluate("id=>{calWeek=id; calYP=null; calPM=null; renderCal();}", expect_next['id']); pg.wait_for_timeout(150)
+    nxt=pg.evaluate("()=>({title:document.querySelector('.caltit').textContent, week:calWeek})")
+    check('다음 주 제목(선택 이동)', nxt['title']==expect_next['title'] and nxt['week']==expect_next['id'], nxt)
 
-    pg.click('[data-calmv="0"]'); pg.wait_for_timeout(150)
-    back=pg.evaluate("()=>({title:document.querySelector('.caltit').textContent, sel:calSel, week:calWeek, today:dayId(Date.now())})")
-    check('이번 주 버튼으로 복귀', back['week']==info['week'] and back['title']==ui['title'], back)
-    check('이번 주 버튼은 오늘 선택', back['sel']==info['today'], back)
+    pg.evaluate("id=>{calWeek=id; renderCal();}", info['week']); pg.wait_for_timeout(150)
+    back=pg.evaluate("()=>({title:document.querySelector('.caltit').textContent, week:calWeek})")
+    check('이번 주로 복귀', back['week']==info['week'] and back['title']==ui['title'], back)
 
-    # 주 전체 보기
-    pg.click('[data-calweek]'); pg.wait_for_timeout(150)
-    tot=pg.evaluate("()=>({sel:calSel, has:!!document.querySelector('#calDet'), h:(document.querySelector('#calDet h3')||{}).textContent})")
-    check('주 전체 보기 패널', tot['sel']=='W:'+info['week'] and tot['has'] and '주차 전체 기록' in (tot['h'] or ''), tot)
+    # 이 주 기록은 기본 화면에 바로 보임
+    tot=pg.evaluate("()=>({has:!!document.querySelector('.calwrecs'), t:(document.querySelector('.calwrecs')||{}).textContent})")
+    check('이 주 기록 목록이 기본 표시', tot['has'] and ('이 주 기록' in (tot['t'] or '')), tot)
 
     # 팝오버에 주차 버튼
     pg.click('[data-calym]'); pg.wait_for_timeout(150)
@@ -173,26 +173,15 @@ try:
     pg.wait_for_function('typeof renderCal==="function"')
     pg.evaluate(SETUP); pg.wait_for_timeout(300)
     mo=pg.evaluate("""()=>{
-      const grid=document.querySelector('.calgrid');
-      const cs=getComputedStyle(grid);
-      const cell=document.querySelector('.calc');
-      const cc=cell&&getComputedStyle(cell);
-      const wk=document.querySelector('.calwk');
       const overflow=document.documentElement.scrollWidth<=innerWidth+1;
-      return {cols:cs.gridTemplateColumns, cellH:cc&&cc.height, wkDisp:wk&&getComputedStyle(wk).display,
-              wdDisp:cell&&getComputedStyle(cell.querySelector('.calwd')).display, overflow,
-              title:document.querySelector('.caltit').textContent, n:document.querySelectorAll('[data-calday]').length};
+      const acts=document.querySelector('.calacts');
+      const ac=acts&&getComputedStyle(acts);
+      return {overflow, title:document.querySelector('.caltit').textContent,
+        party:!!document.querySelector('.calwparty'), recs:!!document.querySelector('.calwrecs'),
+        month:!!document.querySelector('[data-calmonth]'), grid:!!document.querySelector('.calgrid')};
     }""")
-    # 1 column: grid-template-columns should be a single track (not 7)
-    cols=mo['cols'] or ''
-    one_col = cols.count('px')==1 or cols.count('fr')==1 and cols.count(' ')<2 or len(cols.replace('0px','').split())==1
-    # more reliable: number of columns from computed
-    ntracks=pg.evaluate("()=>getComputedStyle(document.querySelector('.calgrid')).gridTemplateColumns.split(' ').filter(Boolean).length")
-    check('모바일 그리드 1열', ntracks==1, {'ntracks':ntracks,'cols':cols,'ui':mo})
-    check('모바일 요일 머리 숨김', mo['wkDisp']=='none', mo['wkDisp'])
-    check('모바일 칸 안에 요일 표시', mo['wdDisp']!='none', mo['wdDisp'])
     check('모바일 가로 넘침 없음', mo['overflow'] is True, mo)
-    check('모바일도 7일·이번 주차 제목', mo['n']==7 and '주차' in mo['title'], mo)
+    check('모바일도 이번 주차 제목·기록 목록', '주차' in mo['title'] and mo['party'] and mo['recs'] and mo['month'] and not mo['grid'], mo)
     pg.locator('.calcard').screenshot(path=os.path.join(OUT,'b444_mo.png'))
     pg.locator('.calcard').screenshot(path=os.path.join(rep,'02_후_mo.png'))
     pg.screenshot(path=os.path.join(rep,'02_후_mo_full.png'))

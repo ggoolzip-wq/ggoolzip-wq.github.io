@@ -106,3 +106,12 @@ except Exception:
 def cal_goto_week(pg, day, sel=None):
     """그 날짜가 든 목요일 시작 주차로 캘린더를 옮긴다. sel 이 있으면 그 날을 선택한 채로."""
     pg.evaluate("""([d,s])=>{calWeek=weekInfo(d).id; calYP=null; calPM=null; calDef=1; calSel=s||null; renderCal();}""", [day, sel])
+
+
+def cal_open_sched(pg, day=None):
+    """파티보스 일정 관리 달력을 열고, day(기본 오늘)가 오늘 이후면 그 칸을 누른다."""
+    pg.evaluate("""d=>{const id=d||dayId(Date.now()); calSO={y:+id.slice(0,4),m:+id.slice(5,7)}; calSchedRender();}""", day)
+    pg.wait_for_timeout(150)
+    loc=pg.locator(f'#calSchedModal button[data-calsday="{day}"]') if day else pg.locator('#calSchedModal button[data-calsday]').first
+    if day and loc.count():
+        loc.click(); pg.wait_for_timeout(150)
