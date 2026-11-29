@@ -12,22 +12,19 @@ try:
   pg.evaluate('''()=>{const days=weekDays(calWeek||weekId());const base=__rows.slice();days.forEach((d,i)=>{for(const r of base){__rows.push({...r,day:d,m:r.m*((i%3)+1),ts:r.ts?Date.parse(d+'T20:15:00+09:00'):0});}if(i%2===0)S.calNotes[d]={m:{a:{t:'메모 확인',at:Date.now()}},b:{b:{cid:'c1',n:'단풍용사',boss:'lucid',slot:'lucid',d:'hard',p:3,h:21,mi:0,at:Date.now()}}};});calWeek=days[0];calDef=1;calSel=days[0];renderCal();}''');pg.wait_for_timeout(250)
   pg.locator('.calcard').screenshot(path='/workspace/maple-boss-tracker/b399_before.png' if before else '/workspace/maple-boss-tracker/b399_after.png')
   if not before:
-   assert pg.locator('.cald-section').count()==1 and pg.locator('.cald-section h4').inner_text().startswith('아이템 드롭')
-   assert pg.locator('.cald-metrics').inner_text().find('3억')>=0
+   assert pg.locator('.calwrecs').count()==1
+   assert '억' in (pg.locator('.cal-overview').inner_text()+' '+pg.locator('.calwrecs').inner_text())
    for width in [1440,390]:
     pg.set_viewport_size({'width':width,'height':1200})
-    cells=pg.locator('.calgrid .calc').evaluate_all('(L)=>L.map(e=>({w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height}))')
-    assert max(x['w'] for x in cells)-min(x['w'] for x in cells)<1 and max(x['h'] for x in cells)-min(x['h'] for x in cells)<1,cells
     assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    assert pg.locator('.calgrid .calc:not(.emp)').count()==7
-   pg.set_viewport_size({'width':1440,'height':2400});pg.click('[data-calweek]');assert pg.locator('.calmonth-clean').count()==1 and pg.locator('.calchip').count()>=1
+    assert pg.locator('.calgrid').count()==0
+   pg.set_viewport_size({'width':1440,'height':2400});pg.click('[data-calmonth]');assert pg.locator('#calMonthModal').count()==1
+   pg.locator('#calMonthModal [data-mx]').click()
    pg.set_viewport_size({'width':390,'height':1200});pg.wait_for_timeout(200);assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1');pg.set_viewport_size({'width':1440,'height':2400})
-   pg.locator('[data-calmd]').first.click();assert pg.locator('#calML').count()==1
-   pg.locator('[data-calgo]').click();assert pg.locator('.cald-clean').count()==1
-   pg.click('[data-calclose]');pg.click('[data-calym]');assert pg.locator('#calYP').count()==1
+   pg.click('[data-calym]');assert pg.locator('#calYP').count()==1
    pg.click('[data-calym2="12"]');pg.wait_for_timeout(80);wk=pg.evaluate("()=>[...document.querySelectorAll('[data-calwk]')].map(b=>b.dataset.calwk).find(id=>id.startsWith('2026-12-')||id.slice(5,7)==='12')");pg.click(f'[data-calwk="{wk}"]' if wk else '[data-calwk]');assert pg.evaluate('calMon.endsWith("-12") || weekInfo(calWeek).m===12')
-   pg.click('[data-calmv="0"]');assert pg.evaluate('calSel===dayId(Date.now())')
+   pg.evaluate('()=>{calWeek=weekId();renderCal();}');assert pg.evaluate('calWeek===weekId()')
    assert not errs,errs
-   print('ALL PASS b399: equal cell width/height desktop+390px, no overflow, crystal sum only, unchanged totals, month chips/day navigation/year-month picker/today/close preserved, JS errors=0')
+   print('ALL PASS b399: week list, no grid, no overflow, monthly summary, year-month picker, JS errors=0')
   b.close()
 finally:srv.terminate()

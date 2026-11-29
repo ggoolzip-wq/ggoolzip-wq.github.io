@@ -40,7 +40,7 @@ try:
     wk=pg.evaluate("weekInfo('2023-05-02').id")
     pg.click(f'[data-calwk="{wk}"]'); pg.wait_for_timeout(100)
     check('주차 고르면 그 주로 이동 + 닫힘', wk in pg.evaluate('calWeek') and '주차' in pg.evaluate(TI) and pg.locator('#calYP').count()==0, (pg.evaluate(TI),wk))
-    check('그 주 칸에 메모 표시', pg.locator('[data-calday="2023-05-02"].cbM').count()==1)
+    check('그 주가 보임', pg.evaluate("calWeek===weekInfo('2023-05-02').id") and '2023' in pg.locator('.caltit').inner_text())
     pg.click('.calti'); pg.keyboard.press('Escape'); pg.wait_for_timeout(80); check('Esc 닫힘', pg.locator('#calYP').count()==0)
     pg.click('.calti'); pg.mouse.click(5,880); pg.wait_for_timeout(80); check('바깥 클릭 닫힘', pg.locator('#calYP').count()==0 and '주차' in pg.evaluate(TI))
     pg.click('.calti'); pg.click('.calti'); check('제목 다시 클릭 = 닫힘', pg.locator('#calYP').count()==0)

@@ -32,14 +32,16 @@ try:
     check('pending + other character → centered ask with portrait + text', pg.locator('#svAsk .pgav .avatar').count()==1 and '지금까지의 변경사항을 저장하시겠습니까?' in pg.inner_text('#svAsk') and pg.evaluate("S.activeId")=='c1')
     pg.mouse.click(5,5); pg.wait_for_timeout(200)
     check('backdrop → stays (no move, still pending)', pg.evaluate("[S.activeId,!!pend]")==['c1',True])
-    pg.click('#charList [data-id=c2]'); pg.wait_for_timeout(300); pg.click('#svAsk [data-k=no]'); pg.wait_for_timeout(300)
+    pg.click('#svAsk [data-k=no]'); pg.wait_for_timeout(300)
     check('아니오 → discarded, moved to target', pg.evaluate("[S.activeId,!!pend,S.characters[0].bosses.lucid.party]")==['c2',False,2], pg.evaluate("[S.activeId,!!pend,S.characters[0].bosses.lucid.party]"))
     pg.evaluate(MK); pg.click('[data-tab=loot]') if pg.locator('[data-tab=loot]').count() else pg.click('#tabs button:nth-child(3)'); pg.wait_for_timeout(300)
     pg.click('#svAsk [data-k=yes]'); pg.wait_for_timeout(500)
     check('예 on tab switch → saved then moved', pg.evaluate("[!!pend,S.characters[1].bosses.lucid.party,tab!=='boss']")==[False,2,True], pg.evaluate("[!!pend,S.characters[1].bosses.lucid.party,tab]"))
     # 수익 기록 창
     pg.evaluate("askRev(activeChar(),findBoss('lucid'),'lucid|x','pitched_box',null)"); pg.wait_for_timeout(200)
-    pg.mouse.click(5,5); pg.wait_for_timeout(200); check('rev modal: (b110) backdrop click = 취소 → closes', pg.locator('#revModal').count()==0)
+    pg.mouse.click(5,5); pg.wait_for_timeout(200); check('rev modal: (b445) backdrop click does not close', pg.locator('#revModal').count()==1)
+    if pg.locator('#revModal .modalx, #revModal [data-rv=cancel]').count():
+        pg.click('#revModal .modalx, #revModal [data-rv=cancel]'); pg.wait_for_timeout(200)
     pg.evaluate("askRev(activeChar(),findBoss('lucid'),'lucid|x','pitched_box',null)"); pg.wait_for_timeout(200)
     pg.click('[data-rv=ok]'); pg.wait_for_timeout(200)
     check("rev empty → '금액을 입력해주세요.' + red border", pg.inner_text('#rvErr')=='금액을 입력해주세요.' and 'inerr' in pg.get_attribute('#rvAmt','class'))

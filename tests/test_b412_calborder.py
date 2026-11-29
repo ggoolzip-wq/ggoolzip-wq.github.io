@@ -25,13 +25,13 @@ SETUP="""()=>{
   S.characters=[{id:'c0',name:'테스트',level:285,job:'',world:'스카니아',ocid:'',accId:'',image:'',bosses:{},weekly:{},monthly:{},auto:{}}];
   S.activeId='c0';
   S.calNotes={[past]:{b:{x:boss()}},[t]:{b:{x:boss()}},[fut]:{b:{x:boss()}},[memo]:{m:{a:{t:'메모',at:1}}}};
-  calWeek=weekId(); calSel=null; calDef=1; tab='cal'; save(); renderCal();
+  calWeek=weekId(); calSel=null; calDef=1; tab='cal'; calSO={y:+t.slice(0,4),m:+t.slice(5,7)}; save(); renderCal(); calSchedRender();
   return {past,today:t,future:fut,memo,weekDays:days};
 }"""
 MEAS="""(ids)=>{
   const one=el=>{const c=getComputedStyle(el);return {cls:el.className,border:c.borderTopColor,shadow:c.boxShadow,w:c.borderTopWidth};};
   const out={};
-  for(const [k,id] of Object.entries(ids)){const el=document.querySelector(`[data-calday="${id}"]`); out[k]=el?one(el):null;}
+  for(const [k,id] of Object.entries(ids)){const el=document.querySelector(`#calSchedModal [data-calsday="${id}"]`); out[k]=el?one(el):null;}
   return out;
 }"""
 RED={'dark':'rgb(255, 59, 107)','light':'rgb(224, 20, 76)'}
@@ -47,13 +47,13 @@ try:
       pg.evaluate(f"document.documentElement.dataset.theme='{th}'")
       ids=pg.evaluate(SETUP); pg.wait_for_timeout(300)
       m=pg.evaluate(MEAS, ids)
-      check(th+' 미래 파티 일정 칸에 cbB 클래스', 'cbB' in (m['future'] or {}).get('cls',''), m['future'])
+      check(th+' 미래 파티 일정 칸에 has 클래스', 'has' in (m['future'] or {}).get('cls',''), m['future'])
       check(th+' 미래 파티 일정 = 빨간 테두리', (m['future'] or {}).get('border')==RED[th], m['future'])
-      check(th+' 오늘 파티 일정 칸에 today cbB', 'today' in (m['today'] or {}).get('cls','') and 'cbB' in (m['today'] or {}).get('cls',''), m['today'])
-      check(th+' 오늘 파티 일정 = 빨간 테두리(날짜 숫자는 오늘 분홍 유지)', (m['today'] or {}).get('border')==RED[th], m['today'])
+      check(th+' 오늘 파티 일정 칸에 today has', 'today' in (m['today'] or {}).get('cls','') and 'has' in (m['today'] or {}).get('cls',''), m['today'])
+      check(th+' 오늘 파티 일정 = 빨간 테두리', (m['today'] or {}).get('border')==RED[th], m['today'])
       check(th+' 지난 파티 일정 = 빨간 테두리 없음', (m['past'] or {}).get('border') not in (RED[th], MEMO[th]) and 'past' in (m['past'] or {}).get('cls',''), m['past'])
-      check(th+' 미래 메모만 = 초록 테두리(기존 동작 유지)', (m['memo'] or {}).get('border')==MEMO[th], m['memo'])
-      pg.locator('.calgrid').screenshot(path=os.path.join(OUT,f'b412_{th}_grid.png'))
+      check(th+' 메모만 있는 날은 일정 강조 없음', 'has' not in (m['memo'] or {}).get('cls','') and (m['memo'] or {}).get('border') not in (RED[th], MEMO[th]), m['memo'])
+      pg.locator('#calSchedModal .calschmd').screenshot(path=os.path.join(OUT,f'b412_{th}_grid.png'))
       pg.close()
     check('페이지 오류 없음', not errs, errs)
     # 빌드 마커
