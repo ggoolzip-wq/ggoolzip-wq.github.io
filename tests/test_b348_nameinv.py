@@ -30,13 +30,20 @@ try:
     check('옮긴 창 메소도 같음',r['v']==337174797,r)
     check('ㅎ↔ㅇ 묶음: 올드유웨이컵 읽기 = 홀드유웨이컵 꼴',pg.evaluate("()=>arSylM('올드유웨이컵','홀드유웨이컵')===2&&arSylM('몰드유웨미컵','홀드유웨이컵')>0"))
     check('b351: 드 규칙은 3글자 이하만 — 짧은 드 이름은 여전히 OCR 투표로 안 정함',pg.evaluate("()=>{ S.characters.push({...S.characters[0],id:'cx',name:'드림'}); ARX.nHist=Array(8).fill('드림'); const r=arNameVote2().cid===''; S.characters.pop(); return r; }"))
-    # 연결 흉내 + 실화면 → 미인식이면 직접 알려주기 버튼
-    pg.evaluate("""async src=>{ const im=new Image(); im.src=src; await im.decode(); const c=document.createElement('canvas'); c.width=1920; c.height=1080; c.getContext('2d').drawImage(im,0,0); ARX.stream=c.captureStream(1); ARX.video=document.createElement('video'); ARX.testSrc=im; ARX.det.cid=''; ARX.unkName=0; arLivePaint(); }""",u('live_inv.jpg')); pg.wait_for_timeout(300)
-    check('미인식: 캐릭터 칸에 [이 캐릭터예요] 버튼',pg.locator('#arPanel .ar-cchar .ar-tbtn').count()==1)
-    pg.select_option('#arPanel .ar-cchar .ar-tsel','c1'); pg.locator('#arPanel .ar-cchar .ar-tbtn').click(); pg.wait_for_timeout(500)
-    st=pg.evaluate("()=>{ arLivePaint(); return {cid:ARX.det.cid,src:ARX.nameSrc,txt:document.querySelector('#arPanel .ar-cchar .ar-b').textContent}; }")
-    check('직접 설정 → 홀드유웨이컵, 버튼 사라짐',st['cid']=='c1' and st['src']=='직접' and '홀드유웨이컵' in st['txt'] and pg.locator('#arPanel .ar-cchar .ar-tbtn').count()==0,st)
-    pg.locator('#arPanel .ar-cchar').screenshot(path=os.path.join(OUT,'b348_teach.png'))
+    # b451: 같은 실화면은 외곽 OCR 로 홀드유웨이컵을 자동 확정. 직접 알려주기 버튼은 아직 미인식일 때만 유지.
+    auto=pg.evaluate("""async src=>{ const im=new Image(); im.src=src; await im.decode();
+      ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.nLock=null; ARX.nameOk=false; ARX.nHist=[]; ARX.nLead=[]; ARX.eHist=[]; ARX.nprev=null; ARX.nOcrPrev=null; ARX.nameBusy=false; ARX.nOcrT=0; ARX.nTry=0; ARX.testSrc=im; ARX.video=im; ARX.rew=null;
+      const t0=Date.now(); for(let i=0;i<40 && !ARX.det.cid && Date.now()-t0<12000;i++){ const p=arNameWatch(im); if(p&&p.then) await p; await new Promise(r=>setTimeout(r,300)); }
+      const c=S.characters.find(x=>x.id===ARX.det.cid); return {cid:ARX.det.cid,name:c?c.name:'',src:ARX.nameSrc,read:ARX.nameRead}; }""",u('live_inv.jpg'))
+    print('auto', auto)
+    check('실화면 자동 인식 = 홀드유웨이컵', auto.get('cid')=='c1' and auto.get('name')=='홀드유웨이컵', auto)
+    html=pg.evaluate("()=>{ ARX.det.cid=''; return arTeachHtml(true); }")
+    check('미인식이면 [이 캐릭터예요] 안내가 있음', '이 캐릭터예요' in html and 'ar-tbtn' in html, html[:200])
+    st=pg.evaluate("()=>arNameTeach('c1').then(()=>({cid:ARX.det.cid,src:ARX.nameSrc,html:arTeachHtml(true)}))")
+    print('teach', st)
+    check('직접 설정 → 홀드유웨이컵, 안내 버튼 사라짐', st['cid']=='c1' and st['src']=='직접' and not st['html'], st)
+    try: pg.locator('#arPanel .ar-cchar').screenshot(path=os.path.join(OUT,'b348_teach.png'))
+    except Exception: pass
     pg.evaluate("()=>{ ARX.stream=null; ARX.video=null; }"); b.close()
 finally:
   srv.terminate()
