@@ -60,6 +60,13 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
+- **b456 (t738u: 피씨 모든 해상도를 2560×1440 배치 비율로, zoom 없이 rem으로 선명하게, 2026-11-29 17:51:22 KST 배포)**: 원모님이 b455를 “롤백처럼” 보신 점을 바로잡음. b455는 zoom을 빼고 1760px 본문을 그대로 그려 1920에서 2560보다 커 보이고, 1280·창모드에서는 가로 스크롤이 생기며 2560 배치가 깨졌음. b453의 zoom은 래스터 축소로 글자가 흐렸음.
+  - 수정: `zoom`/`transform: scale` 없이 `html.is-pc { font-size: calc(100vw / 160) }` (2560에서 16px, 1920에서 12px, 1280에서 8px, 700에서 4.375px). 레이아웃 px는 rem(÷16)으로 변환. 1–2px 테두리·외곽선은 px 유지. 본문 셸 110rem(1760/2560=0.6875), 캐릭터 열 20rem, 오른쪽 열 25rem. 가로 최소폭·가로 스크롤 없음. `html.is-mobile { font-size: 16px }` 고정. JS 디자인 상수는 `pcPx`/`pcRem`. `dataset.build='b456'`.
+  - 시험: 신규 `tests/test_b456_pc1440_crisp.py` 통과(2560·1920·1440·1280·700 모두 zoom=1, transform=none, 가로 스크롤 0, 본문/뷰포트=0.6875, 3단 비율 일치, 루트 글자=100vw/160, pageerror 0). 390×844 모바일은 b455와 픽셀 차이 0. 기존 b334·b337·b338·b340·b368·b382·b400_auto·b400_calendar·b412·b445·b447·b451·b453·b455(비율 검사로 개정) 통과. Playwright Chromium에서 700 창모드 루트 4.375px 클램프 없음.
+  - 사진: `/workspace/reward_report_1114/pc_1440_crisp/01_1440배치_전해상도비교.png`·`02_선명도_확대비교.png`·`03_쉬운요약.png`.
+  - 작업 폴더 `/workspace/pc_layout_fix/repo`, 브랜치 `b456-pc-1440-crisp`.
+  - 배포: 일반 병합 `c008b2c` (`Merge b456 (b456-pc-1440-crisp)`), 기능 `9cd474a`. 17:51:22 KST 일반 push. Cloudflare·GitHub Pages 모두 성공. 두 사이트(`https://bossmaple.pages.dev/`, `https://ggoolzip-wq.github.io/`) HTML sha256 `ff825d86c5a8d3a1`(전체 `ff825d86c5a8d3a1c534de0031f4060fa1dab65438fa7d82947b1b9fa7aaeb46`) 일치, `data-build=b456`, zoom=1, transform=none. 피씨 1920 본문 1320·루트 12px·`is-pc`, 창모드 700 본문 481.25·루트 4.375px·`is-pc`·가로 스크롤 0, 모바일 390은 `is-mobile`. pageerror 0.
+
 - **b455 (t734u: 피씨 선명도 복구 + 창모드도 2560×1440 배치, 2026-11-29 17:29:10 KST 배포)**: 원모님이 b453의 `zoom` 축소 때문에 글자·테두리가 흐려진 점, 그리고 피씨에서 창을 768 이하로 줄이면 모바일 화면이 되던 점을 바로잡음.
   - 원인: b453은 2560 폭으로 그린 뒤 `zoom: calc(100vw / 2560px)`로 줄여, 1920에서는 0.75배·1280에서는 0.5배로 비정수 축소되며 글자가 뭉개졌음. 모바일 구분은 `@media (max-width:768px)`만 써서 피씨 창모드도 모바일 배치로 바뀌었음.
   - 수정: `zoom`/`transform: scale` 완전 제거. 글자·선·아이콘은 항상 1:1 네이티브 픽셀(15px). 피씨(`html.is-pc`, 모바일 UA·`pointer:coarse`가 아님)는 본문 셸 최대 1760. 화면이 1760 이상이면 가운데 1760 고정(1920은 양쪽 여백 80, 2560은 400 — 본문 내부는 2560과 픽셀 동일). 1280~1760은 캐릭터 열 320·오른쪽 열 400을 유지하고 가운데만 유동. 1280 미만 창모드는 최소 폭 1280 + 가로 스크롤. 진짜 휴대폰만 `html.is-mobile`(모바일 UA·iPadOS·coarse 포인터). 모바일 레이아웃은 그대로.
