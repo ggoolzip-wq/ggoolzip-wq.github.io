@@ -2071,7 +2071,7 @@ function fitCharList(){ // 2026-10-10: 스크롤 대신 페이지(8명) — 높�
   const el=$('#charList'); if(!el) return; const cs=[...el.querySelectorAll('.char[data-id]')], st=el.scrollTop;
   el.style.maxHeight=''; el.classList.remove('scroll');
   let n=CHAR_ROWS;
-  if(cs.length>CHAR_ROWS_MIN && !matchMedia('(max-width:820px)').matches){
+  if(cs.length>CHAR_ROWS_MIN && !matchMedia('(max-width:768px)').matches){
     const aside=el.closest('.side-sticky'), card=el.closest('.card');
     if(aside&&card){
       const A=aside.getBoundingClientRect(), relTop=el.getBoundingClientRect().top-A.top, padB=card.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
@@ -4206,7 +4206,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b450'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b451'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4542,7 +4542,7 @@ const FEED_FLOW_ROWS=5, FEED_MIN_ROWS=5, FEED_PAD=76, SUN_FLOW_H=320; // b257: F
 function feedFit(){
   const c=$('#feedCard'); if(!c) return; let old=feed.per;
   const sun=$('#sunCard');
-  if(matchMedia('(max-width:820px)').matches){ c.style.height=''; feed.per=FEED_MOBILE_ROWS; if(sun){ sun.style.height=''; sun.style.display=''; } }
+  if(matchMedia('(max-width:768px)').matches){ c.style.height=''; feed.per=FEED_MOBILE_ROWS; if(sun){ sun.style.height=''; sun.style.display=''; } }
   else{
     const aside=c.parentElement, main=aside.parentElement, ms=getComputedStyle(main), foot=$('.foot');
     const inner=c.getBoundingClientRect().top-aside.getBoundingClientRect().top;
