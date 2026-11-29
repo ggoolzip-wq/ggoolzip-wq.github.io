@@ -3451,3 +3451,316 @@ html[data-theme=light] button.neonBtn.calsum,
 [data-theme=light] button.calsum{
   border-color:#e0a800!important;
 }
+
+/* ===== b448: 양피지 위 글자 대비(WCAG AA) + 월간 마을 배너 + 나무 상단 바 ===== */
+
+/* 디지털 금액: 진한 갈색 금색 + 어두운 테두리 (양쪽 테마, 양피지 위) */
+html[data-theme] .tir-g .tl,
+html[data-theme] .tgoldv .tir:not(.tsm) .tir-g .tl,
+html[data-theme] .chart .tsv .tl,
+html[data-theme] .chart .tsv .tsk{
+  fill:url(#tirYL)!important;
+  stroke:#3a2714!important;
+  stroke-width:1.15px!important;
+}
+html[data-theme] .tir-g,
+html[data-theme] .tgoldv .tir:not(.tsm) .tir-g,
+html[data-theme] .chart .tsv{
+  filter:drop-shadow(0 1px 0 #3a2714)!important;
+}
+html[data-theme] .tir-k,
+html[data-theme] .tgoldv .tir-k,
+html[data-theme] .chart .tsv .tir-k{
+  color:#6b4800!important;
+  -webkit-text-fill-color:#6b4800!important;
+  text-shadow:none!important;
+}
+/* 로고는 나무 막대 위 — 밝은 금색 유지, 어두운 테두리만 */
+header .logo .tir-g .tl,
+header .logo-d .logo-g .tl{
+  fill:url(#tirY)!important;
+  stroke:#2a1408!important;
+  stroke-width:.9px!important;
+}
+header .logo .tir-g,
+header .logo-d .logo-g{ filter:drop-shadow(1px 1px 0 #2a1408)!important; }
+header .logo .tir-k,
+header .logo-d .tir-k{
+  color:#ffe9a0!important;
+  -webkit-text-fill-color:#ffe9a0!important;
+  text-shadow:1px 1px 0 #2a1408!important;
+}
+
+/* 난이도 글자: 밝은 네온 → 양피지에서 4.5:1 이상 */
+html[data-theme] .dlv-normal{ color:#1e6410!important; }
+html[data-theme] .dlv-hard{ color:#c4141b!important; }
+html[data-theme] .dlv-chaos{ color:#6a3bc4!important; }
+html[data-theme] .dlv-easy{ color:#0b63a8!important; }
+html[data-theme] .dlv-extreme{ color:#b8320a!important; }
+
+/* 게이지 보조 문구·진행률 */
+html[data-theme] .rpg-xy,
+html[data-theme] .rpg-num,
+html[data-theme] .rpg-num .rpg-t,
+html[data-theme] .rpg-num .rpg-ing,
+html[data-theme] .tsmn.rpg-t,
+html[data-theme] .tsmn.rpg-ing{
+  color:#5a3014!important;
+  -webkit-text-fill-color:#5a3014!important;
+  filter:none!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+
+/* 주간/월간 보스 토글, 수정/취소/저장, 월드·피드 탭 */
+html[data-theme] .seg button,
+html[data-theme] .seg button.on,
+html[data-theme] .seg button span{
+  color:#3a2714!important;
+  opacity:1!important;
+}
+html[data-theme] .seg button.on{
+  background:#efe0b4!important;
+  border-color:#8a5a28!important;
+}
+html[data-theme] .pbtn,
+html[data-theme] .pbtn.on,
+html[data-theme] .pbtn.prevall.on,
+html[data-theme] .pbtn.pcancel.on{
+  color:#3a2714!important;
+}
+html[data-theme] .pbtn.psave.on{ color:#8a3c08!important; }
+html[data-theme] .wtab,
+html[data-theme] .wtab.on,
+html[data-theme] .wnm,
+html[data-theme] .cnt,
+html[data-theme] .ftab,
+html[data-theme] .ftab.on,
+html[data-theme] .ftab.on.stab{
+  color:#0b4a8c!important;
+}
+
+/* 상단 바: 하늘이 비치지 않는 진한 나무 */
+html[data-theme] header,
+html[data-theme=dark] header,
+html[data-theme=light] header{
+  background:#5a3014 linear-gradient(180deg,#6e3d1a,#5a3014 45%,#3a1c0c)!important;
+  background-image:linear-gradient(180deg,#6e3d1a,#5a3014 45%,#3a1c0c)!important;
+  box-shadow:inset 0 1px 0 #8a5a28, 0 3px 0 #e8c55a!important;
+  color:#ffe9a0!important;
+  border-bottom:0!important;
+}
+
+/* 월간 요약: 마을이 보이는 상단 배너 + 하단 띠. 내용은 그 아래 양피지 */
+#calMonthModal .calms-scene{
+  height:110px!important;
+  background-position:center 80%!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  border-bottom:3px solid #5a3014;
+  box-shadow:none!important;
+}
+#calMonthModal .calms-fg{
+  margin-top:110px!important;
+  background:var(--px-paper,#f3e2b8)!important;
+  padding:12px 4px 4px!important;
+}
+#calMonthModal .calms-scene-foot{
+  position:relative!important;
+  left:auto; right:auto; top:auto!important;
+  height:64px!important;
+  margin:14px -22px -16px;
+  background-position:center 90%!important;
+  background-size:cover!important;
+  border-top:3px solid #5a3014;
+  border-bottom:0;
+  z-index:0;
+}
+@media (max-width:768px){
+  #calMonthModal .calms-scene{ height:80px!important; }
+  #calMonthModal .calms-fg{ margin-top:80px!important; }
+  #calMonthModal .calms-scene-foot{ height:48px!important; margin:10px -12px -14px; }
+}
+
+/* b448: 남은 네온 글자·버튼 대비 */
+html[data-theme] .dn,
+html[data-theme] .drop .dn{
+  color:#3a2714!important;
+  text-shadow:none!important;
+  -webkit-text-fill-color:#3a2714!important;
+}
+html[data-theme] .ptx,
+html[data-theme] .ptx-w,
+html[data-theme] .ptx-l{
+  color:#0b5a86!important;
+  text-shadow:none!important;
+}
+html[data-theme] .rpl,
+html[data-theme] .rplb,
+html[data-theme] .rpn,
+html[data-theme] .rp-cl,
+html[data-theme] .rp-cl span,
+html[data-theme] .tsmn.rplb,
+html[data-theme] .rp-line .tsmn,
+html[data-theme] .rp-line .rpn,
+html[data-theme] .rp-line .rpl{
+  color:#1e6410!important;
+  -webkit-text-fill-color:#1e6410!important;
+  text-shadow:none!important;
+  filter:none!important;
+}
+html[data-theme] .ecnt{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;
+}
+html[data-theme] .btn,
+html[data-theme] #importAccBtn,
+html[data-theme] .btn.sm,
+html[data-theme] .chars .btn{
+  background:#5a3014!important;
+  color:#ffe9a0!important;
+  -webkit-text-fill-color:#ffe9a0!important;
+  border:2px solid #3a1c0c!important;
+  text-shadow:none!important;
+}
+nav.tabs button, #tabs button{
+  background:#3a1c0c!important;
+  color:#ffe9a0!important;
+  -webkit-text-fill-color:#ffe9a0!important;
+  border:2px solid #c9a24a!important;
+  text-shadow:none!important;
+}
+nav.tabs button[data-tab=cal],
+#tabs button[data-tab=cal]{
+  background:#ffd23c!important;
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+  border-color:#ffd23c!important;
+}
+[data-theme=light] nav.tabs button[data-tab=cal],
+[data-theme=light] #tabs button[data-tab=cal]{
+  background:#e0a800!important;
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+  border-color:#e0a800!important;
+}
+nav.tabs button[data-tab=auto],
+#tabs button[data-tab=auto]{
+  background:#ff4d5e!important;
+  color:#3a0a10!important;
+  -webkit-text-fill-color:#3a0a10!important;
+  border-color:#ff4d5e!important;
+}
+[data-theme=light] nav.tabs button[data-tab=auto],
+[data-theme=light] #tabs button[data-tab=auto]{
+  background:#e0203a!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:#e0203a!important;
+}
+html[data-theme] .drop.erda .ecnt{ background:#1f6f80!important; color:#fff!important; }
+html[data-theme] .drop.memc .ecnt{ background:#6e5428!important; color:#fff!important; }
+html[data-theme] .drop.memc.mc-s .ecnt{ background:#59636f!important; color:#fff!important; }
+html[data-theme] .drop.memc.mc-g .ecnt{ background:#7a5a00!important; color:#fff!important; }
+html[data-theme] .drop.eter .ecnt{ background:#4a2fa0!important; color:#fff!important; }
+
+html[data-theme] .spk,
+html[data-theme] .rkn,
+html[data-theme] .rknm,
+html[data-theme] .rkno,
+html[data-theme] .rkname,
+html[data-theme] .md-gold{
+  color:#6b4800!important;
+  text-shadow:none!important;
+}
+html[data-theme] .md-silver,
+html[data-theme] .md-silver .spk,
+html[data-theme] .rkno.md-silver,
+html[data-theme] .rkname.md-silver,
+html[data-theme] .rknm.md-silver,
+html[data-theme] .rp-nm.md-silver{
+  color:#3d4a58!important;
+}
+html[data-theme] .md-bronze,
+html[data-theme] .md-bronze .spk,
+html[data-theme] .rkno.md-bronze,
+html[data-theme] .rkname.md-bronze,
+html[data-theme] .rknm.md-bronze,
+html[data-theme] .rp-nm.md-bronze{
+  color:#7a3c10!important;
+}
+html[data-theme] .bdn,
+html[data-theme] #bossKing .spk,
+html[data-theme] #bossLootKing .rg-old .bdn,
+html[data-theme] .drop .dn{
+  color:#3a2714!important;
+  text-shadow:none!important;
+}
+html[data-theme] .chart.lux .ctot span,
+html[data-theme] .chart.lux .ctot b,
+html[data-theme] .chart .ctot span,
+html[data-theme] .chart .ctot b{
+  color:#6b4800!important;
+}
+html[data-theme] .drop.erda .ecnt,
+html[data-theme] .drop.memc .ecnt,
+html[data-theme] .drop.memc.mc-s .ecnt,
+html[data-theme] .drop.memc.mc-g .ecnt,
+html[data-theme] .drop.eter .ecnt{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html[data-theme] .cpg,
+html[data-theme] .cpg.on{
+  color:#0b4a8c!important;
+}
+html[data-theme] .loot .lx,
+html[data-theme] .totloot .lx,
+html[data-theme] .lx{
+  color:#b00d4a!important;
+  -webkit-text-fill-color:#b00d4a!important;
+}
+html[data-theme] .sc,
+html[data-theme] .sc.sc-w,
+html[data-theme] .sc.sc-gold,
+html[data-theme] .sc.sc-silver,
+html[data-theme] .sc.sc-bronze{
+  color:#3a2714!important;
+  text-shadow:none!important;
+}
+html[data-theme] .rslab{
+  color:#1e6410!important;
+}
+html[data-theme] .ro,
+html[data-theme] .ro-r4,
+html[data-theme] .ro-c4{
+  color:#b00d4a!important;
+}
+html[data-theme] button.calsched,
+html[data-theme] .neonBtn.nb-crimson.calsched{
+  color:#8a1028!important;
+  -webkit-text-fill-color:#8a1028!important;
+  background:#fff6dc!important;
+}
+html[data-theme] button.calsum,
+html[data-theme] .neonBtn.nb-gold.calsum{
+  color:#3a2714!important;
+  -webkit-text-fill-color:#3a2714!important;
+  background:#ffe08a!important;
+}
+html[data-theme] .calap{ color:#6b4800!important; }
+/* b448: 탭 높이 30px 이하 (b340) */
+nav.tabs button, #tabs button{
+  padding:3px 14px!important;
+  height:30px!important;
+  box-sizing:border-box!important;
+  line-height:1.1!important;
+}
+@media (max-width:768px){
+  nav.tabs button, #tabs button{
+    height:auto!important;
+    min-height:36px!important;
+    padding:8px 10px!important;
+  }
+}

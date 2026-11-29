@@ -4206,7 +4206,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b447'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b448'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4874,7 +4874,7 @@ function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove
   m.innerHTML=`<div class="modal wide calmsmd pxwin">${MODAL_X}<h3 class="pxitle pxtbar">월간 요약</h3>
     <div class="calms-scene" data-town="${towns[(mo-1+5)%5]}" aria-hidden="true"></div>
     <div class="calms-fg"><div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b class="pxnum">${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>
-    ${weeks}${empty}${sum}</div></div>`;
+    ${weeks}${empty}${sum}<div class="calms-scene calms-scene-foot" data-town="${towns[(mo-1+5)%5]}" aria-hidden="true"></div></div></div>`;
   m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calMO=null; calMonthRender(); });
   m.querySelectorAll('[data-calmomv]').forEach(b=>b.onclick=()=>{ let y=calMO.y, mo=calMO.m+(+b.dataset.calmomv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calMO={y,m:mo}; calMonthRender(); });
 }
