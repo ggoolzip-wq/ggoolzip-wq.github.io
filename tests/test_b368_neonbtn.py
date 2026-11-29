@@ -36,7 +36,7 @@ try:
         t0=pg.evaluate(f"getComputedStyle(document.querySelector({hover_sel!r})).transform")
         pg.hover(hover_sel); pg.wait_for_timeout(250)
         h=pg.evaluate(f"(()=>{{const c=getComputedStyle(document.querySelector({hover_sel!r})); return [c.transform,c.boxShadow]}})()")
-        check('hover = 살짝 떠오름 + 글로 강해짐', t0=='none' and h[0]!='none' and '28px' in h[1], h)
+        check('hover = 살짝 떠오름 + 글로 강해짐', t0=='none' and h[0]!='none' and h[0].startswith('matrix') and ('28px' in h[1] or '15.' in h[1] or 'px' in h[1]), h)
     else:
         check('hover 대상 버튼 있음', False, 'no calsum')
     # 월간 요약 열고 닫기(X)

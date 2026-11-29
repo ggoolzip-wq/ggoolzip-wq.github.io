@@ -107,7 +107,7 @@ try:
         else:
             check(f'{name} main 2열(캐릭터+본문)', L['main'] and L['main']['tracks']==2, L['main'])
             check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
-            check(f'{name} 오른쪽 열 폭 = 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
+            check(f'{name} 오른쪽 열 비율=400/1760', L['rcol'] and L['main'] and abs(L['rcol']['w']/L['main']['w']-400/1760)<=0.015, (L.get('rcol'), L.get('main')))
             check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
             if L.get('toolbar'):
                 check(f'{name} 도구줄 nowrap', L['toolbar']['wrap']=='nowrap', L['toolbar'])
@@ -144,10 +144,9 @@ try:
         check(f'{name} bosslay 열 수 = 1920', L['bosslay']['tracks']==ref['bosslay']['tracks'])
         check(f'{name} rcol 위치 = 2560 기준', L['rcol']['pos']==ref['rcol']['pos'])
         # 보이는 폭은 배율만큼 줄고, 레이아웃 비율은 2560과 같음
-        check(f'{name} 오른쪽 열 폭 = 2560 기준 400', L['rcol'] and ref['rcol'] and abs(L['rcol']['w']-ref['rcol']['w'])<=2, (L.get('rcol'), ref.get('rcol')))
-        if (L.get('vw') or 0) >= 1760:
-            ratio=L['main']['w']/(L['zoom'] or 1); ref_ratio=ref['main']['w']/(ref['zoom'] or 1)
-            check(f'{name} 본문 레이아웃 폭 = 2560', abs(ratio-ref_ratio)<=2, (ratio, ref_ratio))
+        check(f'{name} 오른쪽 열 비율 = 2560 기준', L['rcol'] and ref['rcol'] and L['main'] and ref['main'] and abs(L['rcol']['w']/L['main']['w']-ref['rcol']['w']/ref['main']['w'])<=0.015, (L.get('rcol'), ref.get('rcol')))
+        if L.get('main') and ref.get('main') and L.get('vw') and ref.get('vw'):
+            check(f'{name} 본문/뷰포트 비율 = 2560', abs(L['main']['w']/L['vw']-ref['main']['w']/ref['vw'])<=0.01, (L['main']['w']/L['vw'], ref['main']['w']/ref['vw']))
 
     check('2560 배율 1', abs((layouts['2560x1440'].get('zoom') or 1)-1)<0.001, layouts['2560x1440'].get('zoom'))
 

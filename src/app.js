@@ -1,6 +1,10 @@
 'use strict';
 /* b455: 모바일 여부(피씨 창을 좁혀도 피씨 배치 유지). html.is-mobile / html.is-pc 는 body.html 첫 스크립트가 먼저 붙임. */
 function isMobile(){ return document.documentElement.classList.contains('is-mobile'); }
+/* b456: 피씨 루트 글자(html.is-pc font-size=100vw/160)에 맞춰 디자인 px를 실제 픽셀·rem으로 */
+function pcPx(n){ const fs=parseFloat(getComputedStyle(document.documentElement).fontSize)||16; return n*(fs/16); }
+function pcRem(n){ return (n/16)+'rem'; }
+
 
 /* b223: 새로고침(그리고 새로 들어옴·뒤로/앞으로 다시 불러옴)하면 페이지 맨 위에서 시작 — 바로(애니메이션 없음). 브라우저 스크롤 복원 끔(manual),
  * 시작·첫 그리기·load·첫 동기화 끝 때 다시 맨 위. 사용자가 먼저 스크롤·클릭·키를 누르면 그 뒤로는 안 건드림(TOP_PIN 끝). bfcache 복원(persisted)은 그대로 둠 */
@@ -847,7 +851,7 @@ function missChart(rows, kind){
   const tip=r=>(r.list.length?`${r.date} · 손해 ${meso(r.meso)}\n`+r.list.map(x=>`${x.name}: ${x.n}개 · ${meso(x.meso)}`).join('\n')+`\n합계: ${r.n}개 · ${meso(r.meso)}`+(r.approx?'\n(주간 기록으로 채운 근사값)':''):`${r.date}\n손해 없음`);
   const u=++chartUid, c=kind==='m'?'#ff6b6b':'#f2c94c', c2=kind==='m'?'#ff9a8a':'#ffe08a', pts=rows.map((r,i)=>`${X(i).toFixed(1)},${Y(r.meso).toFixed(1)}`).join(' ');
   const grid=[.25,.5,.75,1].map(f=>`<line class="cg" x1="${pl-20}" x2="${W-pr+20}" y1="${Y(max*f).toFixed(1)}" y2="${Y(max*f).toFixed(1)}" stroke="url(#mcgr${u})"/>`).join('')+rows.map((r,i)=>`<line class="ctick" x1="${X(i).toFixed(1)}" x2="${X(i).toFixed(1)}" y1="${Hh-pb}" y2="${Hh-pb+5}"/>`).join('');
-  return `<div class="chart scrollx misschart lux ${kind==='m'?'mm':'mw'}"><div class="ctot"><span>빠뜨린 보스메소 총 누적</span><b>${meso(rows.reduce((t,r)=>t+(+r.meso||0),0))}</b></div><svg viewBox="0 0 ${W} ${Hh}" style="width:${W}px;max-width:${W>640?'none':'100%'}" role="img" aria-label="빠뜨린 보스메소 그래프">
+  return `<div class="chart scrollx misschart lux ${kind==='m'?'mm':'mw'}"><div class="ctot"><span>빠뜨린 보스메소 총 누적</span><b>${meso(rows.reduce((t,r)=>t+(+r.meso||0),0))}</b></div><svg viewBox="0 0 ${W} ${Hh}" style="width:${pcRem(W)};max-width:${W>640?'none':'100%'}" role="img" aria-label="빠뜨린 보스메소 그래프">
     <defs><linearGradient id="mcg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>
     <linearGradient id="mcs${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
     <linearGradient id="mcgr${u}" gradientUnits="userSpaceOnUse" x1="${pl-20}" y1="0" x2="${W-pr+20}" y2="0"><stop offset="0" stop-color="${c2}" stop-opacity=".1"/><stop offset=".5" stop-color="${c2}" stop-opacity=".34"/><stop offset="1" stop-color="${c2}" stop-opacity=".1"/></linearGradient>
@@ -1814,7 +1818,7 @@ function renderGuild(){
   v.innerHTML=`<div class="grid"><div class="card gcard" id="guildCard"><h2><img class="gbless" src="${ITEM_ICONS.guildbless||''}" alt="" aria-hidden="true">길드 ${gbtns}<button class="btn sm" id="guildAdd">+ 길드 추가</button></h2>${gpick}${gl.length?gl.map(gblock).join(''):'<div class="muted">+ 길드 추가로 캐릭터가 가입한 길드를 고르세요.</div>'}</div>
     <div class="card" id="suroCard"><h2><img class="bicon suroico" src="${SURO_ICON}" alt="" aria-hidden="true"> 지하 수로 <span class="muted" style="font-weight:500">이번 주</span>${sbtns}<button class="btn sm" id="suroAdd">+ 캐릭터 추가</button></h2>${pick}
       ${mains.length?mains.map(row).join(''):'<div class="muted">+ 캐릭터 추가로 수로 점수를 볼 캐릭터를 고르세요.</div>'}
-      <div class="muted tiny" style="margin-top:8px">캐릭터 점수는 메이플 스케줄러의 '[길드] 지하 수로' 점수(이번 주 누적, 목요일 초기화)입니다. 길드 순위·점수는 넥슨 길드 랭킹(하루 1번, 09:30경 갱신) 기준입니다.</div></div></div>`;
+      <div class="muted tiny" style="margin-top:0.5rem">캐릭터 점수는 메이플 스케줄러의 '[길드] 지하 수로' 점수(이번 주 누적, 목요일 초기화)입니다. 길드 순위·점수는 넥슨 길드 랭킹(하루 1번, 09:30경 갱신) 기준입니다.</div></div></div>`;
   const gcd=$('#guildCard');
   if(gcd){ gcd.querySelector('#guildAdd').onclick=()=>{ guildPick=!guildPick; renderGuild(); if(guildPick) fillGuildCands(); };
     const gx=gcd.querySelector('#guildCancel'); if(gx) gx.onclick=()=>{ guildPick=false; renderGuild(); };
@@ -2080,7 +2084,7 @@ function fitCharList(){ // 2026-10-10: 스크롤 대신 페이지(8명) — 높�
       const A=aside.getBoundingClientRect(), relTop=el.getBoundingClientRect().top-A.top, padB=card.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom;
       const stick=(parseFloat(getComputedStyle(aside).top)||0), docTop=A.top+scrollY;
       const foot=$('.foot'), main=aside.parentElement, below=parseFloat(getComputedStyle(main).paddingBottom)+(foot?foot.offsetHeight:0);
-      const room=Math.min(innerHeight-stick-16, innerHeight-docTop-below)-relTop-padB-SIDE_FEED_MIN; // 목록이 쓸 수 있는 높이
+      const room=Math.min(innerHeight-stick-pcPx(16), innerHeight-docTop-below)-relTop-padB-pcPx(SIDE_FEED_MIN); // 목록이 쓸 수 있는 높이
       const top=el.getBoundingClientRect().top;
       while(n>CHAR_ROWS_MIN && cs[n-1] && cs[n-1].getBoundingClientRect().bottom-top>room) n--;
     }
@@ -2106,7 +2110,7 @@ function renderChars(){
   const el=$('#charList'), tabsEl=$('#worldTabs');
   const fixed=charSort!=='base'; // 미완료순 보기에서는 순서 바꾸기(드래그·▲▼) 잠금 — 기본순에서만
   el.classList.toggle('sorted',fixed);
-  if(!vchars().length){ if(tabsEl) tabsEl.innerHTML=''; if($('#charPager')) $('#charPager').hidden=true; el.innerHTML='<div class="muted" style="padding:8px 2px">아직 캐릭터가 없습니다.<br><b>+ 추가</b> 또는 아래 <b>넥슨 API</b>로 불러오세요.</div>'; fitCharList(); return; }
+  if(!vchars().length){ if(tabsEl) tabsEl.innerHTML=''; if($('#charPager')) $('#charPager').hidden=true; el.innerHTML='<div class="muted" style="padding:0.5rem 0.125rem">아직 캐릭터가 없습니다.<br><b>+ 추가</b> 또는 아래 <b>넥슨 API</b>로 불러오세요.</div>'; fitCharList(); return; }
   const groups=worldGroups(); const worlds=[...groups.keys()];
   // 다른 곳(수익 요약 등)에서 다른 월드 캐릭터를 고르면 그 월드 탭으로
   const act=activeChar();
@@ -2235,10 +2239,10 @@ function renderBoss(){
     : '<span class="muted">수동 캐릭터 (API 미연결)</span>';
   v.innerHTML=`<div class="bosslay"><div class="grid">
    <div class="card">
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${avatar(c,'lg')}
+    <div style="display:flex;gap:0.75rem;align-items:center;margin-bottom:0.625rem">${avatar(c,'lg')}
       <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(c.name)}${c.isMain?'<span class="mainbadge">★ 본캐</span>':''}</h2>
       <div class="muted">Lv.${esc(c.level||'?')} · ${esc(c.job||'')} · ${esc(worldOf(c))}${(()=>{ const ex=remainingWeekly(c); if(!ex.list.length&&!ex.mon.length) return ''; // 주간 12개 + 월간 다 잡으면 숨김
-        return ` <span class="expinc" title="${esc(`남은 예상 수익 — 이번 주 ${ex.done}/${S.settings.weeklyLimit} 처치, 남은 ${ex.left}칸을 아직 안 잡은 보스 중 1인당 결정석 가격 상위로 채울 때\n`+[...ex.list,...ex.mon].map(x=>`· ${x.monthly?'[월간] ':''}${bossTag(x)} ${meso(x.value)}`).join('\n'))}">${miniIcon('ipc')}예상 <b>${meso(ex.meso)}</b><small>(${[ex.list.length?`상위 ${ex.list.length}개`:'',ex.mon.length?`월간 ${ex.mon.length}개`:''].filter(Boolean).join(' + ')})</small>${(u=>u!==null&&u!==ex.meso?`<small class="exp-up">테섭 예정 → ${meso(u)}</small>`:'')(withUpcoming(()=>remainingWeekly(c).meso))}</span>`; })()}</div><div style="margin-top:4px;font-size:.85rem">${syncLine}</div>${bossNextNote(c)}</div></div>
+        return ` <span class="expinc" title="${esc(`남은 예상 수익 — 이번 주 ${ex.done}/${S.settings.weeklyLimit} 처치, 남은 ${ex.left}칸을 아직 안 잡은 보스 중 1인당 결정석 가격 상위로 채울 때\n`+[...ex.list,...ex.mon].map(x=>`· ${x.monthly?'[월간] ':''}${bossTag(x)} ${meso(x.value)}`).join('\n'))}">${miniIcon('ipc')}예상 <b>${meso(ex.meso)}</b><small>(${[ex.list.length?`상위 ${ex.list.length}개`:'',ex.mon.length?`월간 ${ex.mon.length}개`:''].filter(Boolean).join(' + ')})</small>${(u=>u!==null&&u!==ex.meso?`<small class="exp-up">테섭 예정 → ${meso(u)}</small>`:'')(withUpcoming(()=>remainingWeekly(c).meso))}</span>`; })()}</div><div style="margin-top:0.25rem;font-size:0.796875rem">${syncLine}</div>${bossNextNote(c)}</div></div>
     ${c.medal?.bad?`<div class="medalrow" role="alert" title="${esc(medalTip(c))}"><span class="mdico"><img src="${ITEM_ICONS.pcmedal||''}" alt="${MEDAL_BAD} 훈장" width="32" height="32"><span class="mdtri" aria-hidden="true">!</span></span><span class="mdtxt">${c.medal.empty?`보스 프리셋${c.medal.preset?" "+c.medal.preset:""}에 훈장이 없는 캐릭터 입니다.`:"프리미엄 PC방 훈장을 착용한 캐릭터 입니다."}</span></div>`:''}
     ${(m=>m?`<div class="mesorow"><span class="mesolast" title="${esc(`자동 기록 화면에서 읽은 값 (${m.name||''})${m.sto!=null?' · 인벤+창고 합계':''}`)}">최근 보유 메소 : ${fmtMesoFull((+m.inv||0)+(+m.sto||0))} (${mesoTime(m.at)})</span></div>`:'')(mesoOf(c))}
     <div class="stats s3">
@@ -2249,7 +2253,7 @@ function renderBoss(){
     </div>
    </div>
    <div class="card">
-    <div class="toolbar" style="margin-bottom:10px">
+    <div class="toolbar" style="margin-bottom:0.625rem">
       <div class="seg">${['weekly','monthly'].map(t=>`<button data-filter="${t}" class="${bossFilter===t?'on':''}">${TYPE_LABEL[t]} <span style="opacity:.8">${doneType(t)}/${cntType(t)}</span></button>`).join('')}</div>${weeklyOver(c)||Object.keys(c.bossNext||{}).length?`<span class="bover" role="note">*스케줄러에 등록된 보스가 12마리를 초과했거나, 보스 클리어 후 스케줄러를 수정하여<br>&nbsp;일부 보스가 미출력됩니다.</span>`:''}
       <span style="flex:1"></span>
       ${(!pend&&pendDoneAt&&Date.now()-pendDoneAt<3000)?'<span class="pdone" role="status">저장이 완료되었습니다.</span>':''}${(on=>`<button class="pbtn prevall on" id="revAllBtn" type="button">수익 기록 전체 수정</button><button class="pbtn pcancel${on?' on':''}" id="pendCancel" ${on?'':'disabled'}>취소</button><button class="pbtn psave${on?' on':''}" id="pendSave" ${on?'':'disabled'}>저장</button>`)(!!pend)}
@@ -2357,7 +2361,7 @@ function revPanel(a,cur){
   per.sort((x,y)=>pmeso(y)-pmeso(x)); const rk=new Map(); per.forEach((p,i)=>rk.set(p,pmeso(p)>0?(i&&pmeso(per[i-1])===pmeso(p)?rk.get(per[i-1]):i+1):0));
   return `<aside class="revpanel card" aria-label="이번 주 수익 총합">
     <h2>${miniIcon('meso')} 이번 주 수익 총합</h2>
-    <div class="muted" style="font-size:.75rem;margin-top:-6px">${fmtWeek(S.period.week)}</div>
+    <div class="muted" style="font-size:0.703125rem;margin-top:-0.375rem">${fmtWeek(S.period.week)}</div>
     ${(()=>{ const cry=a.total+wm.meso, sale=per.reduce((t,p)=>t+pItemSale(p.c),0), n=activeChars().reduce((t,c)=>t+Object.entries(c.drops||{}).reduce((x,[k,v])=>x+itemCnt(k,v,c.dropOut),0)+Object.entries(c.mdrops||{}).reduce((x,[k,v])=>x+(c.monthly?.[parseIK(k).slot]!==S.period.week?0:itemCnt(k,v,c.mdropOut)),0),0); // b121: 반지 상자 제외(아래 '반지 상자' 줄) — b226: 단 결과가 리4·컨4·연마석이면 셈(itemCnt) · b225: 이번 주에 잡은 검마 아이템(mdrops)도 셈 (판매 금액 pItemSale 과 같은 규칙)
       return `<div class="rp-total tirv tgoldv">${tirN(cry+sale,'eok','rp',' 메소')}</div>${weekGauge(per.map(p=>p.c))}
     <div class="muted rp-line rp-cry rc-g"><span class="rpl"><span class="rpg">${miniIcon('ipc')}${rpLbl('주보 결정석')/* b230: 개수 표시 없음 */}</span></span><b class="rpn">${tsm('+'+a.total.toLocaleString())}</b></div>${wm.n||wm.meso?`<div class="muted rp-line rp-cry rp-cm rc-g"><span class="rpl"><span class="rpg">${miniIcon('ipcm')}${rpLbl('검마 결정석')/* b232: 개수 표시 없음 */}</span></span><b class="rpn">${tsm('+'+wm.meso.toLocaleString())}</b></div>`:''}
@@ -2418,14 +2422,14 @@ function repaintPrices(){ document.querySelectorAll('.pricecard').forEach(el=>{ 
 function fitPriceCard(){ document.querySelectorAll('.pricecard').forEach(fitOnePrice); fitRingLine(); }
 /* b213: 반지 상자 줄이 카드 폭보다 길면(결과가 많을 때) 결과 글씨만 조금씩 줄임 — 줄바꿈·잘림 없음, 카드 크기 그대로 */
 function fitRing1(r){ const o=r.querySelector('.rpouts'); if(!o||!r.clientWidth) return; o.style.fontSize='';
-  for(let f=1; r.scrollWidth>r.clientWidth+.5 && f>.66; ){ f-=.03; o.style.fontSize=(.82*f).toFixed(3)+'rem'; } }
+  for(let f=1; r.scrollWidth>r.clientWidth+.5 && f>.66; ){ f-=.03; o.style.fontSize=(.82*15/16*f).toFixed(3)+'rem'; } }
 function fitRingLine(){ const ro=fitRingLine._ro||(fitRingLine._ro=typeof ResizeObserver==='function'?new ResizeObserver(es=>es.forEach(e=>fitRing1(e.target))):null);
   document.querySelectorAll('.rp-line.rp-ring').forEach(r=>{ fitRing1(r); ro?.observe(r); }); } // 폭이 바뀌면(스크롤바 등) 다시 맞춤
 try{ document.fonts?.ready?.then(()=>fitRingLine()); }catch(e){}
 function fitOnePrice(card){ if(!card||!card.querySelector('.pc-row')) return;
   // 폭이 허락하는 만큼 크게(최대 14px) → 안 들어가면 0.5px씩 줄임(최소 9px). 자르지 않음
   const over=()=>[...card.querySelectorAll('.pc-row')].some(r=>{ const n=r.querySelector('.pc-nm'); return n&&n.scrollWidth>n.clientWidth+0.5; });
-  let fs=14; card.style.setProperty('--pcfs',fs+'px'); while(over()&&fs>9){ fs-=0.5; card.style.setProperty('--pcfs',fs+'px'); } }
+  let fs=14; card.style.setProperty('--pcfs',pcRem(fs)); while(over()&&fs>9){ fs-=0.5; card.style.setProperty('--pcfs',pcRem(fs)); } }
 function priceCard(opt={}){ /* b203: opt.kind = 종류 고정, opt.land = 로그인 전 첫 화면(읽기 전용: 종류 버튼 1개만·누를 수 없음, '내가 잡는 보스만'·패치 후 탭 없음) */
   const kind=opt.kind||pcKind, land=!!opt.land, LA=land?` data-land="${kind}"`:'';
   const up=(officialInfo&&officialInfo.upcoming)||{}, PR=land?priceRows0:priceRows;
@@ -2648,7 +2652,7 @@ function thisWeekChart(T){ // b135: 주간 메소 그래프 = 이번 주만, 목
   const d0=Date.parse(cur.week+'T00:00:00+09:00')||ws, md=i=>{ const d=new Date(d0+i*864e5+KST_MS); return `${d.getUTCMonth()+1}/${d.getUTCDate()}`; };
   const xl=DN.map((n,i)=>`<text x="${X(i).toFixed(1)}" y="${Hh-pb+16}" text-anchor="middle"${i===today?' font-weight="700"':''}>${n} ${md(i)}</text>`).join('');
   const dots=cums.map((v,i)=>`<g class="lpt" data-tip="${esc(`${md(i)} (${DN[i]})${i===today?' 오늘':''}\n이날 ${meso(B[i])}${Mn[i]?`\n  └ 월간 보스 ${Mn[i]}개 ${meso(Mm[i])} 포함`:''}\n결정석 : ${meso(Cr[i])}\n아이템 판매 : ${meso(Sa[i])}\n이번 주 누적 ${meso(v)}`)}"><rect x="${(X(i)-bw/2).toFixed(1)}" y="${pt-10}" width="${bw.toFixed(1)}" height="${Hh-pb-pt+10}" fill="transparent"/><circle data-tipanchor="1" cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===today?4.5:3.2}" fill="#2f7fd8"/></g>`).join('');
-  return `<div class="muted" style="font-size:.75rem;margin:-4px 0 4px">이번 주만 · 목요일 0시(KST)에 0부터</div><div class="chart linechart" id="weekLine" data-total="${s}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="이번 주 메소 그래프">${grid}
+  return `<div class="muted" style="font-size:0.703125rem;margin:-0.25rem 0 0.25rem">이번 주만 · 목요일 0시(KST)에 0부터</div><div class="chart linechart" id="weekLine" data-total="${s}"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="이번 주 메소 그래프">${grid}
     <polyline fill="none" stroke="#2f7fd8" stroke-width="2.5" stroke-linejoin="round" points="${pts}"/>${dots}${xl}
     <text x="${W-pr}" y="14" text-anchor="end" fill="#2f7fd8" font-size="11">이번 주 ${meso(s)}</text></svg></div>`;
 }
@@ -2674,7 +2678,7 @@ function cumLineChart(rows0,T,o={}){ // b136: o.perWeek = 점 높이가 그 주 
   const bwid=Math.max(4,Math.min(9,bw*.17)), wbars=(r,i)=>[r.total,r.wcry,r.bm,r.sale].map((val,k)=>`<rect class="cbar wb wb${k}" pathLength="1" data-tip="${esc(`${fmtWeek(r.week)}${r.cur?' (이번 주)':''}\n${WB_LB[k]} ${meso(val)}`)}" x="${(X(i)+(k-2)*bwid*1.15+bwid*.075).toFixed(1)}" y="${Y(val).toFixed(1)}" width="${bwid.toFixed(1)}" height="${Math.max(0,Hh-pb-Y(val)).toFixed(1)}" rx="2"/>`).join('');
   const best=cums.indexOf(top);
   const dots=cums.map((v,i)=>`<g class="lpt${rows[i].cur?' cur':''}${i===best&&n>1?' best':''}" ${o.perWeek?'':`data-tip="${esc(tipOf(rows[i],v))}"`} style="--d:${(.15+i*.06).toFixed(2)}s">${o.perWeek?(()=>{ /* b212: 점 범위 = 그 주 칸 전체(양옆 3 띄움 → 옆 주와 안 겹침) · 그래프 맨 위(pt-10)부터 0선까지. 막대가 위라서 막대 말풍선 우선 */ const w=(bw-6)*0.7, x1=X(i)-w/2, y1=pt-10 /* b213: 좌우 = b212 칸의 70%, 점 가운데 */, h=Hh-pb-y1; return `<rect class="whit" data-tip="${esc(tipOf(rows[i],v))}" fill="transparent" x="${x1.toFixed(1)}" y="${y1}" width="${w.toFixed(1)}" height="${h}"/>`; })():''}${o.perWeek?'':`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${pt-10}" width="${bw.toFixed(1)}" height="${Hh-pb-pt+10}" fill="transparent"/>`}${o.perWeek?wbars(rows[i],i):`<rect class="cbar" x="${(X(i)-Math.min(16,bw*.2)).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(Math.min(32,bw*.4)).toFixed(1)}" height="${Math.max(0,Hh-pb-Y(v)).toFixed(1)}" rx="5" fill="url(#lcbar${u})"/>`}<circle data-tipanchor="1" ${o.perWeek?`class="wdot" data-tip="${esc(tipOf(rows[i],v))}"`:''} cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${rows[i].cur?5:4}"/></g>${n<=16&&v?`<g class="cval cvd${i===best&&n>1?' best':''}" pointer-events="none" style="--d:${(.3+i*.06).toFixed(2)}s"><title>${fmtEok(v)}</title>${tirSvg(fmtEok(v),X(i),Y(v)-13,13)}</g>`:''}`).join('');
-  return `<div class="chart scrollx linechart lux${o.perWeek?' wk':''}"><div class="ctot"><span>${o.perWeek?'총 누적':'누적'}</span><b>${meso(o.perWeek?allSum:Math.max(...cums,0))}</b></div>${o.perWeek&&P>1?`<div class="wkpg" role="group" aria-label="주간 메소 페이지"><button type="button" class="wkpb" data-wkpg="1"${pg>=P-1?' disabled':''} aria-label="이전 5주">◀ 이전</button><span class="wkpn">${P-pg} / ${P}</span><button type="button" class="wkpb" data-wkpg="-1"${pg<=0?' disabled':''} aria-label="다음 5주">다음 ▶</button></div>`:''}${o.perWeek?`<div class="wlegend"><span><i class="wb0"></i>이번주 총 수익</span><span><i class="wb1"></i>주간 결정석</span><span><i class="wb2"></i>검마</span><span><i class="wb3"></i>아이템 판매</span></div>`:''}<svg viewBox="0 0 ${W} ${Hh}" ${W>640?`style="width:${W}px;max-width:none"`:''} role="img" aria-label="주간 메소 그래프">
+  return `<div class="chart scrollx linechart lux${o.perWeek?' wk':''}"><div class="ctot"><span>${o.perWeek?'총 누적':'누적'}</span><b>${meso(o.perWeek?allSum:Math.max(...cums,0))}</b></div>${o.perWeek&&P>1?`<div class="wkpg" role="group" aria-label="주간 메소 페이지"><button type="button" class="wkpb" data-wkpg="1"${pg>=P-1?' disabled':''} aria-label="이전 5주">◀ 이전</button><span class="wkpn">${P-pg} / ${P}</span><button type="button" class="wkpb" data-wkpg="-1"${pg<=0?' disabled':''} aria-label="다음 5주">다음 ▶</button></div>`:''}${o.perWeek?`<div class="wlegend"><span><i class="wb0"></i>이번주 총 수익</span><span><i class="wb1"></i>주간 결정석</span><span><i class="wb2"></i>검마</span><span><i class="wb3"></i>아이템 판매</span></div>`:''}<svg viewBox="0 0 ${W} ${Hh}" ${W>640?`style="width:${pcRem(W)};max-width:none"`:''} role="img" aria-label="주간 메소 그래프">
       <defs><linearGradient id="lcg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c" stop-opacity=".38"/><stop offset=".55" stop-color="#ff9a3c" stop-opacity=".1"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></linearGradient>
       <linearGradient id="lcs${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a3d"/><stop offset=".6" stop-color="#ffb347"/><stop offset="1" stop-color="#ffd978"/></linearGradient>
       <linearGradient id="lcgr${u}" gradientUnits="userSpaceOnUse" x1="${pl}" y1="0" x2="${W-pr}" y2="0"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".28"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".14"/><stop offset="1" stop-color="#ffcf7a" stop-opacity=".03"/></linearGradient>
@@ -2699,7 +2703,7 @@ function weekChart(rows, opts={}){
   const line=opts.cum?`<polyline fill="none" stroke="#2f7fd8" stroke-width="2.5" points="${cums.map((v,i)=>`${(pl+i*bw+bw/2).toFixed(1)},${(Hh-pb-(Hh-pb-pt)*v/cmax).toFixed(1)}`).join(' ')}"/>
     ${cums.map((v,i)=>`<circle cx="${(pl+i*bw+bw/2).toFixed(1)}" cy="${(Hh-pb-(Hh-pb-pt)*v/cmax).toFixed(1)}" r="3" fill="#2f7fd8"><title>누적 ${meso(v)}</title></circle>`).join('')}
     <text x="${W-6}" y="14" text-anchor="end" fill="#2f7fd8" font-size="11">누적 ${meso(cmax)}</text>`:'';
-  return `<div class="chart scrollx"><svg viewBox="0 0 ${W} ${Hh}" ${W>640?`style="width:${W}px;max-width:none"`:''} role="img" aria-label="주간 수익 그래프">
+  return `<div class="chart scrollx"><svg viewBox="0 0 ${W} ${Hh}" ${W>640?`style="width:${pcRem(W)};max-width:none"`:''} role="img" aria-label="주간 수익 그래프">
       <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb066"/><stop offset="1" stop-color="#f28c28"/></linearGradient>
       <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd2a6"/><stop offset="1" stop-color="#f6b37a"/></linearGradient></defs>
       <line x1="0" x2="${W}" y1="${Hh-pb}" y2="${Hh-pb}" stroke="currentColor" opacity=".15"/>${bars}${line}</svg></div>`;
@@ -2827,7 +2831,7 @@ const missGroups = list => { const g=[]; list.forEach(x=>{ let e=g.find(y=>y.b==
 // → 그래도 안 되면 보스 묶음(이름+난이도) 단위로만 다음 줄(묶음 안은 절대 안 끊김). 아이템 이름은 항상 한 줄.
 function fitMiss(){ const t=document.querySelector('#missItems .misstbl'); if(!t) return;
   const one=l=>{ const k=l.children; return !k.length||k[k.length-1].offsetTop-k[0].offsetTop<2; };
-  t.querySelectorAll('.missbl').forEach(l=>{ l.classList.remove('noico','tight'); let fs=15; const set=()=>l.style.setProperty('--msfs',fs+'px'); set();
+  t.querySelectorAll('.missbl').forEach(l=>{ l.classList.remove('noico','tight'); let fs=15; const set=()=>l.style.setProperty('--msfs',pcRem(fs)); set();
     while(!one(l)&&fs>10.5){ fs-=.5; set(); }
     if(!one(l)){ l.classList.add('noico'); fs=15; set(); while(!one(l)&&fs>10){ fs-=.5; set(); }
       if(!one(l)){ l.classList.add('tight'); fs=13; set(); while(!one(l)&&fs>10){ fs-=.5; set(); } }  // b253: 구분점·간격 좁혀 한 번 더(1600px 생명 반지 상자 줄)
@@ -2919,7 +2923,7 @@ function salesHtml(T){ // b76: '아이템 판매 누적 수익' — 아이템·�
   const ico=best?`<span class="hbi">${lootIco(best)}</span>`:miniIcon('meso'), pl=p=>p>1?`${p}인 분배`:'1인';
   return `<div class="card" id="salesCard"><h2>${ico} 아이템 판매 누적 수익</h2>
     <div class="stats s3"><div class="stat"><div class="k">${miniIcon('meso')}<span class="kt">총 판매 수익</span></div><div class="v acc tirv tgoldv">${tot?tirN(tot,'eok','sales',' 메소'):tir('-')}</div><div class="muted" id="salesAvg">${tsm(avgTxt('주',doneAvgs(T).sales))}</div></div></div>
-    ${ks.length?`<div class="slist">${ks.map((k,ix)=>{ const o=S_[k], i=o.i||k.split('#')[0]; return `<div class="sl"${Math.floor(ix/SL_PER)+1!==SL_PAGE?' hidden':''} data-slp="${Math.floor(ix/SL_PER)+1}"><span class="loot"${isHong(i)?` title="${esc(lootName(i))}"`:''}>${lootLabel(i)} <span class="slp">${pl(o.p||1)}</span> <b class="lx">${xN(o.n)}</b></span><b class="slm tirv">${tirMeso(o.m,'sl:'+k)}</b></div>`; }).join('')}</div>${slPager(ks.length)}`:'<p class="muted" style="margin:8px 0 0">아직 기록한 판매 수익이 없어요 — 보스 드롭을 기록할 때 금액을 넣으면 여기에 모여요.</p>'}</div>`; }
+    ${ks.length?`<div class="slist">${ks.map((k,ix)=>{ const o=S_[k], i=o.i||k.split('#')[0]; return `<div class="sl"${Math.floor(ix/SL_PER)+1!==SL_PAGE?' hidden':''} data-slp="${Math.floor(ix/SL_PER)+1}"><span class="loot"${isHong(i)?` title="${esc(lootName(i))}"`:''}>${lootLabel(i)} <span class="slp">${pl(o.p||1)}</span> <b class="lx">${xN(o.n)}</b></span><b class="slm tirv">${tirMeso(o.m,'sl:'+k)}</b></div>`; }).join('')}</div>${slPager(ks.length)}`:'<p class="muted" style="margin:0.5rem 0 0">아직 기록한 판매 수익이 없어요 — 보스 드롭을 기록할 때 금액을 넣으면 여기에 모여요.</p>'}</div>`; }
 /* b229: '주별 득템 캐릭터 정리' — 한 쪽 = 한 주(목요일 초기화 주, 최신 주가 기본). 캐릭터별 그 주에 얻은 아이템 아이콘 xN.
  * 셈법 = 득템왕과 같은 lootOf(블빵패배 제외) + 꽝 제외 + 반지 상자는 결과(리4·컨4·생명의 연마석)만(b226 이번주 획득 아이템과 같음, 결과 미기록 상자는 안 셈).
  * 검마(월간 기록) 아이템 = 그 검마를 잡은 주(mweeks)로. 주간 기록(S.history)마다 perChar.items·outcomes 가 있어 지난 주도 그대로 나옴.
@@ -3013,7 +3017,7 @@ async function loadPick(force){
   wrap.classList.remove('hidden'); $('#fPickAcc').textContent=a.label;
   const cached=listCache[a.id];
   if(cached && !force && cached.key===a.key && Date.now()-cached.at<10*60e3){ renderPick(); return; }
-  const seq=++pickSeq; box.innerHTML='<div class="muted" style="padding:8px"><span class="spin"></span> 캐릭터 목록을 불러오는 중…</div>';
+  const seq=++pickSeq; box.innerHTML='<div class="muted" style="padding:0.5rem"><span class="spin"></span> 캐릭터 목록을 불러오는 중…</div>';
   try{ const all=await listAccount(a); assignFromList(a,all); save(); if(seq===pickSeq) renderPick(); }
   catch(e){ a.status={ok:false,msg:e.message,at:Date.now()}; save(); if(seq===pickSeq) box.innerHTML=`<div class="impmsg err">${errHtml(e,a)}<button class="btn sm plain" id="fPickRetry">다시 불러오기</button></div>`; }
 }
@@ -3025,7 +3029,7 @@ function renderPick(){
   const list=cached.all.filter(x=>!q||normName(x.character_name).includes(q)).sort((x,y)=>y.character_level-x.character_level||x.character_name.localeCompare(y.character_name));
   box.innerHTML=list.length?list.map(x=>{const dup=(x.ocid&&have.has(x.ocid))||haveName.has(x.character_name), on=lookup?.ocid&&lookup.ocid===x.ocid;
     return `<button type="button" class="pick-item ${on?'on':''}" data-pick="${esc(x.ocid)}" ${dup?'disabled':''}><b>${esc(x.character_name)}</b><span class="muted">Lv.${x.character_level} · ${esc(x.character_class)} · ${esc(x.world_name)}${dup?' · 추가됨':''}</span></button>`;}).join('')
-    :`<div class="muted" style="padding:8px">'${esc(typed)}'와(과) 일치하는 캐릭터가 이 계정에 없습니다 (전체 ${cached.all.length}명).</div>`;
+    :`<div class="muted" style="padding:0.5rem">'${esc(typed)}'와(과) 일치하는 캐릭터가 이 계정에 없습니다 (전체 ${cached.all.length}명).</div>`;
 }
 async function pickChar(ocid){
   const a=accById($('#fAcc').value), x=listCache[a?.id]?.all.find(y=>y.ocid===ocid); if(!x) return;
@@ -3141,7 +3145,7 @@ function svMainAttr(on){ // b71: 'Data based on NEXON Open API' — 등록 칸 �
 const API_GUIDE=[['①','링크 클릭 후 넥슨 로그인'],['②','이용약관 스크롤 끝까지 내린 후 약관 동의'],['③','어떤 게임으로 애플리케이션을 만드실 건가요?','메이플스토리'],
   ['④','아직 개발 단계인가요? 아니면 서비스 출시 단계인가요?','개발 단계'],['⑤','출시할 서비스명을 설정해주세요','메보기'],['⑥',"마이페이지 - 애플리케이션 목록 - 서비스명 '메보기' 클릭"],['⑦','첫번째 API key 옆 복사버튼 누른 후 API키 입력란에 Ctrl+V']];
 // 좁은 화면(휴대폰)에서 안내 줄이 넘치면 줄바꿈 대신 글자를 조금씩 줄임(12px → 최소 9px)
-function fitApiGuide(){ const ol=document.querySelector('#svMainSec .apiguide'); if(!ol) return; ol.style.fontSize=''; let f=12; while(ol.scrollWidth>ol.clientWidth+1&&f>9){ f-=.5; ol.style.fontSize=f+'px'; } }
+function fitApiGuide(){ const ol=document.querySelector('#svMainSec .apiguide'); if(!ol) return; ol.style.fontSize=''; let f=12; while(ol.scrollWidth>ol.clientWidth+1&&f>9){ f-=.5; ol.style.fontSize=pcRem(f); } }
 addEventListener('resize',()=>fitApiGuide());
 function apiGuideHtml(){ return `<ol class="apiguide" aria-label="API 키 발급 방법">${API_GUIDE.map(([n,t,a])=>`<li><span class="agn">${n}</span><span class="agt">${esc(t)}</span>${a?`<div class="aga">☞ ${esc(a)}</div>`:''}</li>`).join('')}</ol>`; }
 function svMainRender(){
@@ -3261,7 +3265,7 @@ function renderImportList(){
   if(!accChars.length){ $('#impList').innerHTML=''; return; }
   $('#impList').innerHTML=list.length?list.map(x=>{const dup=(x.ocid&&have.has(x.ocid))||haveName.has(x.character_name);return `<label class="imp-item ${dup?'dis':''}"><input type="checkbox" value="${esc(x.ocid)}" ${dup?'disabled':''}>
     <div class="grow" style="flex:1"><b>${esc(x.character_name)}</b> <span class="muted">Lv.${x.character_level} · ${esc(x.character_class)}</span></div><span class="muted">${esc(x.world_name)}${dup?' · 추가됨':''}</span></label>`}).join('')
-    :`<div class="muted" style="padding:12px">필터 조건에 맞는 캐릭터가 없습니다. <button class="btn sm plain" id="impClear">필터 초기화</button></div>`;
+    :`<div class="muted" style="padding:0.75rem">필터 조건에 맞는 캐릭터가 없습니다. <button class="btn sm plain" id="impClear">필터 초기화</button></div>`;
 }
 function doImport(){
   const ids=[...document.querySelectorAll('#impList input:checked')].map(i=>i.value);
@@ -3436,15 +3440,15 @@ function gdRender(){
 }
 function svLoginHtml(){ // 서버 모드 로그인 (☁ 메뉴): 이 PC 에 등록된 키로 / 새 키 입력 (키는 화면에 표시하지 않음). b67: 초대 비밀번호 없음 — 주 입구는 캐릭터 추가 창
   const ks=accounts().filter(a=>a.key).sort((x,y)=>(y.main?1:0)-(x.main?1:0));
-  return `<div class="svlogin"><div class="muted tiny" style="margin:0 0 6px"><b>대표 키</b>(본계정 넥슨 Open API 키)로 로그인하세요. 다른 기기에서도 대표 키만 넣으면 데이터와 등록한 <b>부계정 키</b>가 그대로 돌아와요. 대표 키 자체는 서버에 저장되지 않아요.</div>
+  return `<div class="svlogin"><div class="muted tiny" style="margin:0 0 0.375rem"><b>대표 키</b>(본계정 넥슨 Open API 키)로 로그인하세요. 다른 기기에서도 대표 키만 넣으면 데이터와 등록한 <b>부계정 키</b>가 그대로 돌아와요. 대표 키 자체는 서버에 저장되지 않아요.</div>
     ${ks.length?`<div class="toolbar">${ks.map(a=>`<button class="btn sm" data-svlogin="${a.id}">${esc(a.label)} 키를 대표 키로 로그인</button>`).join('')}</div>`:''}
-    <div class="row" style="display:flex;gap:6px;margin-top:6px"><input class="pin" id="svKey" type="password" autocomplete="off" placeholder="대표 키 (넥슨 API 키) 붙여넣기" style="flex:1;min-width:0;text-align:left"><button class="btn sm" id="svLoginBtn">대표 키로 로그인</button></div>
-    ${gd.svErr?`<div class="impmsg warn" style="margin-top:6px">${esc(gd.svErr)}</div>`:''}</div>`;
+    <div class="row" style="display:flex;gap:0.375rem;margin-top:0.375rem"><input class="pin" id="svKey" type="password" autocomplete="off" placeholder="대표 키 (넥슨 API 키) 붙여넣기" style="flex:1;min-width:0;text-align:left"><button class="btn sm" id="svLoginBtn">대표 키로 로그인</button></div>
+    ${gd.svErr?`<div class="impmsg warn" style="margin-top:0.375rem">${esc(gd.svErr)}</div>`:''}</div>`;
 }
 function svSubHtml(){ // 로그인 후: 대표 키 / 부계정 키 추가 (부계정 키는 대표 키로 암호화해 서버 보관)
   const m=svMain(), subs=accounts().filter(a=>a.key&&a!==m&&(!m||a.key!==m.key));
-  return `<div class="svsub" style="margin-top:8px"><div class="muted tiny">대표 키: <b>${m?esc(m.label):'이 기기에 없음'}</b> · 부계정 키 ${subs.length}개${subs.length?` (${subs.map(a=>esc(a.label)).join(', ')})`:''}${m?' — 대표 키로 암호화해 서버에 보관':' — 대표 키로 로그인해야 서버에 보관돼요'}</div>${localStorage.getItem(SV_KEYERR_KEY)?`<div class="impmsg warn" style="margin-top:4px">⚠ 키 보관 실패: ${esc(localStorage.getItem(SV_KEYERR_KEY))}</div>`:''}
-    <div class="row" style="display:flex;gap:6px;margin-top:4px"><input class="pin" id="svSubKey" type="password" autocomplete="off" placeholder="부계정 넥슨 API 키" style="flex:1;min-width:0;text-align:left"><button class="btn sm" id="svSubBtn">부계정 키 추가</button></div></div>`;
+  return `<div class="svsub" style="margin-top:0.5rem"><div class="muted tiny">대표 키: <b>${m?esc(m.label):'이 기기에 없음'}</b> · 부계정 키 ${subs.length}개${subs.length?` (${subs.map(a=>esc(a.label)).join(', ')})`:''}${m?' — 대표 키로 암호화해 서버에 보관':' — 대표 키로 로그인해야 서버에 보관돼요'}</div>${localStorage.getItem(SV_KEYERR_KEY)?`<div class="impmsg warn" style="margin-top:0.25rem">⚠ 키 보관 실패: ${esc(localStorage.getItem(SV_KEYERR_KEY))}</div>`:''}
+    <div class="row" style="display:flex;gap:0.375rem;margin-top:0.25rem"><input class="pin" id="svSubKey" type="password" autocomplete="off" placeholder="부계정 넥슨 API 키" style="flex:1;min-width:0;text-align:left"><button class="btn sm" id="svSubBtn">부계정 키 추가</button></div></div>`;
 }
 function gdStatusHtml(){
   const on=gdMeta.on&&gd.state!=='off';
@@ -3454,9 +3458,9 @@ function gdStatusHtml(){
     const logged=!!svTok()&&on;
     return `<div class="gdline"><b>${head}</b>${gd.msg?` <span class="muted">— ${esc(gd.msg)}</span>`:''}</div>
       ${logged?`<div class="muted" style="font-size:.8rem">마지막 저장: ${gdTime(gdMeta.lastSave)} · 마지막 불러오기: ${gdTime(gdMeta.lastLoad)}</div>
-      <div class="toolbar" style="margin-top:8px">${gd.state==='error'?'':'<button class="btn sm" id="gdSaveNow">지금 저장</button>'}<button class="btn sm ghost" id="gdLogout">로그아웃</button>
+      <div class="toolbar" style="margin-top:0.5rem">${gd.state==='error'?'':'<button class="btn sm" id="gdSaveNow">지금 저장</button>'}<button class="btn sm ghost" id="gdLogout">로그아웃</button>
       ${gd.state==='conflict'?'<button class="btn sm" id="gBtn2" onclick="gdReask()">선택하기</button>':''}</div>
-      ${svIsAdmin()?'<div class="toolbar" style="margin-top:8px"><button class="btn sm" id="svAdminBtn">👑 관리자 — 가입 승인</button></div>':''}
+      ${svIsAdmin()?'<div class="toolbar" style="margin-top:0.5rem"><button class="btn sm" id="svAdminBtn">👑 관리자 — 가입 승인</button></div>':''}
       ${svSubHtml()}
       `
       :svLoginHtml()}`;
@@ -3465,7 +3469,7 @@ function gdStatusHtml(){
     reconnect:'다시 연결 필요',conflict:'어느 데이터를 쓸지 선택이 필요합니다',error:'오류'}[gd.state];
   return `<div class="gdline"><b>${head}</b>${gd.msg?` <span class="muted">— ${esc(gd.msg)}</span>`:''}</div>
     <div class="muted" style="font-size:.8rem">마지막 저장: ${gdTime(gdMeta.lastSave)} · 마지막 불러오기: ${gdTime(gdMeta.lastLoad)}</div>
-    <div class="toolbar" style="margin-top:8px">${['reconnect','error'].includes(gd.state)?'<button class="btn sm" id="gdLogin">다시 연결</button>':''}${on
+    <div class="toolbar" style="margin-top:0.5rem">${['reconnect','error'].includes(gd.state)?'<button class="btn sm" id="gdLogin">다시 연결</button>':''}${on
       ? `${['reconnect','error'].includes(gd.state)?'':'<button class="btn sm" id="gdSaveNow">지금 저장</button>'}<button class="btn sm ghost" id="gdLogout">로그아웃</button>`
       : `<button class="btn sm" id="gdLogin">구글 로그인</button>`}
       ${gd.state==='conflict'?'<button class="btn sm" id="gBtn2" onclick="gdReask()">선택하기</button>':''}</div>`;
@@ -4210,7 +4214,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b455'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b456'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4556,24 +4560,25 @@ function feedFit(){
     const view=$('#view'), viewBot=view?Math.max(0,...[...view.children].map(e=>e.getBoundingClientRect().bottom))+scrollY:0; // 그리드가 #view 를 늘리므로 내용 끝 기준
     // 본문이 더 길면 본문 끝까지 써도 페이지 길이가 안 늘어남 / 짧으면 화면 끝(아래 안내문 포함)까지
     const hStatic=Math.max(innerHeight-topDoc-below, viewBot-topDoc);
-    const hStick=innerHeight-stick-inner-16;                                                        // 따라 내려올 때도 화면 안
+    const hStick=innerHeight-stick-inner-pcPx(16);                                                        // 따라 내려올 때도 화면 안
     const h=Math.floor(Math.min(hStatic,hStick))-1;
-    const minH=FEED_ROW*2+FEED_PAD, want=FEED_ROW*FEED_MIN_ROWS+FEED_PAD, SUN_MIN=140, gap=12; // b257: 소식(공지) 칸 = 썬데이 최소 높이가 남는 한 5줄
+    const FEED_ROWp=pcPx(FEED_ROW), FEED_PADp=pcPx(FEED_PAD), SUN_FLOW_Hp=pcPx(SUN_FLOW_H);
+    const minH=FEED_ROWp*2+FEED_PADp, want=FEED_ROWp*FEED_MIN_ROWS+FEED_PADp, SUN_MIN=pcPx(140), gap=pcPx(12); // b257: 소식(공지) 칸 = 썬데이 최소 높이가 남는 한 5줄
     // 남은 높이를 소식 1/3 : 썬데이 2/3 로 나눔. 썬데이 칸이 너무 작아지면(SUN_MIN 미만) 썬데이를 숨기고 소식이 전부 사용
     // b61: 화면이 낮아(또는 캐릭터 카드가 길어) 소식 최소 + 썬데이 최소가 안 들어가면 → 사이드바를 따라오지 않게(.side-flow, position:static)
     // 하고 두 카드를 기본 높이로 → 페이지가 길어지고 스크롤로 전부 닿음 (예전: 썬데이를 숨기고 sticky 라 아래가 잘림)
     const flow=h-gap<minH+(sun?SUN_MIN:0); aside.classList.toggle('side-flow',flow);
     let fh=Math.max(minH,Math.round((h-gap)/3),Math.min(want,h-gap-SUN_MIN)), sh=h-gap-fh;
-    if(flow){ fh=FEED_ROW*FEED_FLOW_ROWS+FEED_PAD; sh=SUN_FLOW_H; }
-    if(sun){ if(sh>=SUN_MIN){ sun.style.display=''; sun.style.height=sh+'px'; sun.classList.toggle('tight',sh<230); } else { sun.style.display='none'; fh=h; } }
+    if(flow){ fh=FEED_ROWp*FEED_FLOW_ROWS+FEED_PADp; sh=SUN_FLOW_Hp; }
+    if(sun){ if(sh>=SUN_MIN){ sun.style.display=''; sun.style.height=sh+'px'; sun.classList.toggle('tight',sh<pcPx(230)); } else { sun.style.display='none'; fh=h; } }
     c.style.height=Math.max(minH,fh)+'px';
     const fb=c.querySelector('.fbody'); const avail=fb?fb.clientHeight:0;
-    feed.per=Math.min(20,Math.max(2,Math.floor(avail/FEED_ROW)));
+    feed.per=Math.min(20,Math.max(2,Math.floor(avail/FEED_ROWp)));
     if(feed.per!==old){ const first=(feed.page-1)*old; feed.page=Math.floor(first/feed.per)+1; old=feed.per; renderFeed(); }
     // 최소 높이에서 내용(머리글·2줄·쪽 번호)이 넘치면 넘친 만큼 소식 카드를 키우고 썬데이 카드에서 뺌 (모자라면 썬데이 숨김)
     const fb2=c.querySelector('.fbody'), over=Math.max(c.scrollHeight-c.clientHeight, fb2?fb2.scrollHeight-fb2.clientHeight:0);
     if(over>0){ const nh=c.offsetHeight+over; c.style.height=nh+'px';
-      if(!flow&&sun&&sun.style.display!=='none'){ const s2=h-gap-nh; if(s2>=SUN_MIN){ sun.style.height=s2+'px'; sun.classList.toggle('tight',s2<230); } else { sun.style.display='none'; c.style.height=Math.max(nh,h)+'px'; } } }
+      if(!flow&&sun&&sun.style.display!=='none'){ const s2=h-gap-nh; if(s2>=SUN_MIN){ sun.style.height=s2+'px'; sun.classList.toggle('tight',s2<pcPx(230)); } else { sun.style.display='none'; c.style.height=Math.max(nh,h)+'px'; } } }
   }
   if(feed.per!==old){ const first=(feed.page-1)*old; feed.page=Math.floor(first/feed.per)+1; renderFeed(); }
 }

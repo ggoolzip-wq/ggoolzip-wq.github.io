@@ -109,29 +109,21 @@ try:
         L=pg.evaluate(LAYOUT)
         layouts[name]=L
         check(f'{name} pageerror 0', not local_errs, local_errs)
-        check(f'{name} build b455', str(L.get('build','')).startswith('b455'), L.get('build'))
+        check(f'{name} build b45x+', str(L.get('build','')).startswith('b45'), L.get('build'))
         check(f'{name} html.is-pc', 'is-pc' in (L.get('cls') or '') and 'is-mobile' not in (L.get('cls') or ''), L.get('cls'))
         check(f'{name} zoom=1', abs((L.get('zoom') or 0)-1)<0.002, (L.get('zoom'), L.get('zoomRaw')))
-        check(f'{name} 글자 15px', L.get('htmlFs')=='15px', L.get('htmlFs'))
+        check(f'{name} 루트 font-size=100vw/160', abs(float(str(L.get('htmlFs') or '0').replace('px',''))-w/160)<0.05, (L.get('htmlFs'), w/160))
         check(f'{name} main 2열', L['main'] and L['main']['tracks']==2, L['main'])
         check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
         check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
         check(f'{name} 문서 기준 가로 넘침 0', L['overflow']==0, L['overflow'])
         check(f'{name} 글자·버튼 겹침 0', L['overlap']==0, L['overlap'])
-        if w>=1760:
-            check(f'{name} 본문 1760', L['main'] and abs(L['main']['w']-1760)<=2, L.get('main'))
-            check(f'{name} 머리 1760', L['hwrap'] and abs(L['hwrap']['w']-1760)<=2, L.get('hwrap'))
-            check(f'{name} 오른쪽 열 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
-            check(f'{name} 여백={(w-1760)//2}', L['main'] and abs(L['main']['x']-(w-1760)//2)<=2, L['main'])
-            check(f'{name} 가로스크롤 없음', L['sw']<=w+1, (L['sw'], w))
-        elif w>=1280:
-            check(f'{name} 본문=화면(유동)', L['main'] and abs(L['main']['w']-w)<=2, L.get('main'))
-            check(f'{name} 가로스크롤 없음', L['sw']<=w+1, (L['sw'], w))
-            check(f'{name} 오른쪽 열 400', L['rcol'] and abs(L['rcol']['w']-400)<=2, L.get('rcol'))
-            check(f'{name} 캐릭터 열 320', '320px' in (L['main'].get('cols') or ''), L['main'])
-        else:
-            check(f'{name} 창모드 최소폭 1280', L['sw']>=1278, L['sw'])
-            check(f'{name} 본문 1280', L['main'] and abs(L['main']['w']-1280)<=2, L.get('main'))
+        check(f'{name} 본문/뷰포트=1760/2560', L['main'] and abs(L['main']['w']/w-1760/2560)<=0.01, L.get('main'))
+        if L.get('hwrap') and L['hwrap'].get('w'):
+            check(f'{name} 머리/뷰포트=1760/2560', abs(L['hwrap']['w']/w-1760/2560)<=0.01, L.get('hwrap'))
+        if L.get('rcol') and L.get('main') and L['main'].get('w'):
+            check(f'{name} 오른쪽 열 비율=400/1760', abs(L['rcol']['w']/L['main']['w']-400/1760)<=0.015, L.get('rcol'))
+        check(f'{name} 가로스크롤 없음', L['sw']<=w+1, (L['sw'], w))
         if L.get('stats3'):
             check(f'{name} 통계 3열', L['stats3']['tracks']==3, L['stats3'])
         pg.evaluate(SETUP); pg.wait_for_timeout(150)
@@ -151,14 +143,11 @@ try:
     for name,w,h in PC_VIEWS:
         L=layouts[name]
         check(f'{name} 열 구조 = 2560', L['main']['tracks']==ref['main']['tracks'] and L['bosslay']['tracks']==ref['bosslay']['tracks'])
-        if w>=1760:
-            check(f'{name} 본문·오른쪽 열 폭 = 2560', abs(L['main']['w']-ref['main']['w'])<=2 and abs(L['rcol']['w']-ref['rcol']['w'])<=2, (L['main'], L['rcol'], ref['main'], ref['rcol']))
-        else:
-            # 유동 폭이어도 캐릭터:본문:오른쪽 열 비율은 2560과 같음
-            def ratio(L):
-                m=L['main']['w'] or 1; return (round(L['rcol']['w']/m,4),)
-            check(f'{name} 오른쪽 열 폭 = 2560(400)', abs(L['rcol']['w']-ref['rcol']['w'])<=2, (L['rcol']['w'], ref['rcol']['w']))
-        check(f'{name} 글자 크기 = 2560', L['htmlFs']==ref['htmlFs'] and L['logoFs']==ref['logoFs'], (L['htmlFs'], L['logoFs'], ref['htmlFs'], ref['logoFs']))
+        check(f'{name} 본문·오른쪽 열 비율 = 2560', abs(L['main']['w']/w-ref['main']['w']/ref['vw'])<=0.01 and abs(L['rcol']['w']/L['main']['w']-ref['rcol']['w']/ref['main']['w'])<=0.015, (L['main'], L['rcol'], ref['main'], ref['rcol']))
+        # 글자 크기는 뷰포트 폭에 비례(100vw/160). 절대 px 동일은 아님.
+        sf=w/ref['vw']
+        logo=float(str(L.get('logoFs') or '0').replace('px','')); rlogo=float(str(ref.get('logoFs') or '0').replace('px',''))
+        check(f'{name} 글자 비율 = 2560', abs(logo-rlogo*sf)<=0.4, (L['htmlFs'], L['logoFs'], ref['htmlFs'], ref['logoFs'], sf))
 
     # 모바일 기기
     pg, local_errs=newpage(390,844, mobile=True)
