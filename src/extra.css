@@ -2910,9 +2910,9 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
   html.is-pc .toolbar .seg,html.is-pc .toolbar .pbtn,html.is-pc .toolbar .seg button{white-space:nowrap;flex-shrink:0}
 
 
-/* b457: >=1920은 b456과 동일(100vw/160, 2560 배치 비율). 창모드(<1920)는 양쪽 빈 여백을
- * 줄여 본문(110rem)에 폭을 몰고, 루트 글자에 11px 하한을 둔다. 하한에 걸리면 본문 110rem을
- * 유지하고 가로 스크롤(overflow-x:auto)로 왼쪽 끝부터 오른쪽 끝까지 이동. zoom/transform 금지. */
+/* b458: 루트 글자 하한 15px (clamp(15px, 100vw/160, 16px)). 2560 이상은 16px·본문 1760.
+ * 2400 미만(1920 전체화면·모든 창모드)은 15px·본문 1650. 창이 1650보다 좁으면
+ * 가로 스크롤(overflow-x:auto)로 왼쪽 끝부터 오른쪽 끝까지 이동. zoom/transform 금지. */
 html.is-pc:not(:has(body.arpipw)){overflow-x:auto}
 html.is-pc body:not(.arpipw){min-width:110rem;overflow-x:visible}
 html.is-pc:not(:has(body.arpipw)) .hwrap,

@@ -10,7 +10,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:0.9375rem}
-html.is-pc:not(:has(body.arpipw)){font-size:clamp(11px,max(calc(100vw / 160),min(12px,calc((100vw - 24px) / 110))),16px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.is-pc:not(:has(body.arpipw)){font-size:clamp(15px,calc(100vw / 160),16px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.is-mobile,html.is-pc:has(body.arpipw){font-size:16px}
 
 button,input,select{font:inherit;color:inherit}

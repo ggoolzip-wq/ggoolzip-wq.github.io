@@ -136,7 +136,7 @@ try:
         pg, local_errs=newpage(w,h, mobile=False)
         L=pg.evaluate(LAYOUT)
         layouts[name]=L
-        expect_fs=max(11, min(16, max(w/160.0, min(12.0, (w-24)/110.0))))
+        expect_fs=max(15, min(16, w/160.0))
         html_fs=float(str(L.get('htmlFs') or '0').replace('px',''))
         check(f'{name} pageerror 0', not local_errs, local_errs)
         check(f'{name} build b45x+', str(L.get('build','')).startswith('b45'), L.get('build'))
@@ -151,21 +151,21 @@ try:
         check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
         check(f'{name} 문서 기준 가로 넘침 0', L['overflow']==0, L['overflow'])
         check(f'{name} 글자·버튼 겹침 0', L['overlap']==0, L['overlap'])
-        expect_fs=max(11, min(16, max(w/160.0, min(12.0, (w-24)/110.0))))
+        expect_fs=max(15, min(16, w/160.0))
         html_fs=float(str(L.get('htmlFs') or '0').replace('px',''))
         # 위에서 이미 루트 font-size를 expect_fs로 검사하지만, 창모드 하한 정책을 분명히 둔다.
-        if w>=1920:
+        if w>=2400:
             check(f'{name} 가로스크롤 0', L['sw']<=L['cw']+1 and L['sw']<=w+1, (L['sw'], L['cw'], w))
             if L.get('main') and L['main']['w']:
                 ratio=L['main']['w']/w
                 check(f'{name} 본문/뷰포트={RATIO}±1%', abs(ratio-RATIO)<=0.01, (ratio, L['main']['w'], w))
             if L.get('hwrap') and L['hwrap']['w']:
                 check(f'{name} 머리/뷰포트={RATIO}±1%', abs(L['hwrap']['w']/w-RATIO)<=0.01, (L['hwrap']['w'], w))
-        elif w>=1234:
+        elif w>=1650:
             check(f'{name} 가로스크롤 0', L['sw']<=L['cw']+1 and L['sw']<=w+1, (L['sw'], L['cw'], w))
             check(f'{name} 본문=110rem', L['main'] and abs(L['main']['w']-110*html_fs)<=2, (L.get('main'), html_fs))
         else:
-            check(f'{name} 루트 >=11px', html_fs>=11-0.05, L.get('htmlFs'))
+            check(f'{name} 루트 >=15px', html_fs>=15-0.05, L.get('htmlFs'))
             check(f'{name} 본문 110rem·가로 스크롤', L['main'] and abs(L['main']['w']-110*html_fs)<=2 and L['sw']>w+10, (L.get('main'), L['sw'], w, html_fs))
         if L.get('left') and L.get('main') and L['main']['w']:
             check(f'{name} 왼쪽열/본문=320/1760±1.5%', abs(L['left']['w']/L['main']['w']-320/1760)<=0.015, (L['left']['w'], L['main']['w']))
@@ -199,7 +199,7 @@ try:
             if loc.count():
                 loc.first.click(); pg.wait_for_timeout(200)
                 Lt=pg.evaluate(LAYOUT)
-                if w>=1234:
+                if w>=1650:
                     check(f'{name} {tab_name} 가로스크롤 0', Lt['sw']<=w+1, (tab_name, Lt['sw'], w))
                 else:
                     check(f'{name} {tab_name} 가로 스크롤 유지', Lt['sw']>w+10, (tab_name, Lt['sw'], w))
@@ -210,7 +210,7 @@ try:
     for name,w,h in PC_VIEWS:
         L=layouts[name]
         check(f'{name} 열 구조 = 2560', L['main']['tracks']==ref['main']['tracks'] and L['bosslay']['tracks']==ref['bosslay']['tracks'])
-        if w>=1920 and ref['main']['w'] and L['main']['w']:
+        if w>=2400 and ref['main']['w'] and L['main']['w']:
             check(f'{name} 본문비율 = 2560', abs(L['main']['w']/w - ref['main']['w']/ref['vw'])<=0.01,
                   (L['main']['w']/w, ref['main']['w']/ref['vw']))
         if ref['rcol'] and L['rcol'] and ref['main']['w'] and L['main']['w']:
@@ -222,7 +222,7 @@ try:
         # 16:9 화면은 한 화면에 보이는 보스 행 수가 같아야 함. 세로가 더 긴 창은 16:9 크롭 기준.
         # b457: 1920 이상은 글씨 배율이 2560과 같아 한 화면 행 수가 같다.
         # 창모드(<1920)는 글씨를 키우므로 행이 더 크고, 한 화면에 보이는 줄 수는 줄어드는 것이 정상.
-        if w>=1920:
+        if w>=2560:
             if abs(h/w - 1440/2560)<0.02 and ref['bossVis'] and L['bossVis']:
                 check(f'{name} 보스 행 수 ≈ 2560', abs(L['bossVis']-ref['bossVis'])<=2, (L['bossVis'], ref['bossVis'], L['bossH'], ref['bossH']))
         if ref['bossH'] and L['bossH'] and ref['bossH'][2] and L['htmlFs'] and ref['htmlFs']:

@@ -112,7 +112,7 @@ try:
         check(f'{name} build b45x+', str(L.get('build','')).startswith('b45'), L.get('build'))
         check(f'{name} html.is-pc', 'is-pc' in (L.get('cls') or '') and 'is-mobile' not in (L.get('cls') or ''), L.get('cls'))
         check(f'{name} zoom=1', abs((L.get('zoom') or 0)-1)<0.002, (L.get('zoom'), L.get('zoomRaw')))
-        check(f'{name} 루트 font-size 공식', abs(float(str(L.get('htmlFs') or '0').replace('px',''))-max(11,min(16,max(w/160.0,min(12.0,(w-24)/110.0)))))<0.05, (L.get('htmlFs'), w))
+        check(f'{name} 루트 font-size 공식', abs(float(str(L.get('htmlFs') or '0').replace('px',''))-max(15,min(16,w/160.0)))<0.05, (L.get('htmlFs'), w))
         check(f'{name} main 2열', L['main'] and L['main']['tracks']==2, L['main'])
         check(f'{name} bosslay 2열', L['bosslay'] and L['bosslay']['tracks']==2, L['bosslay'])
         check(f'{name} 오른쪽 열 sticky', L['rcol'] and L['rcol']['pos']=='sticky', L['rcol'])
@@ -120,12 +120,13 @@ try:
         check(f'{name} 글자·버튼 겹침 0', L['overlap']==0, L['overlap'])
         if L.get('rcol') and L.get('main') and L['main'].get('w'):
             check(f'{name} 오른쪽 열 비율=400/1760', abs(L['rcol']['w']/L['main']['w']-400/1760)<=0.015, L.get('rcol'))
-        if w>=1920:
+        if w>=2400:
             check(f'{name} 본문/뷰포트=1760/2560', L['main'] and abs(L['main']['w']/w-1760/2560)<=0.01, L.get('main'))
             if L.get('hwrap') and L['hwrap'].get('w'):
                 check(f'{name} 머리/뷰포트=1760/2560', abs(L['hwrap']['w']/w-1760/2560)<=0.01, L.get('hwrap'))
             check(f'{name} 가로스크롤 없음', L['sw']<=w+1, (L['sw'], w))
-        elif w>=1234:
+        elif w>=1650:
+            check(f'{name} 본문=1650', L['main'] and abs(L['main']['w']-1650)<=2, L.get('main'))
             check(f'{name} 가로스크롤 없음', L['sw']<=w+1, (L['sw'], w))
         else:
             check(f'{name} 창모드 가로 스크롤', L['sw']>w+10, (L['sw'], w))
@@ -149,7 +150,7 @@ try:
         L=layouts[name]
         check(f'{name} 열 구조 = 2560', L['main']['tracks']==ref['main']['tracks'] and L['bosslay']['tracks']==ref['bosslay']['tracks'])
         check(f'{name} 오른쪽 열/본문 비율 = 2560', abs(L['rcol']['w']/L['main']['w']-ref['rcol']['w']/ref['main']['w'])<=0.015, (L['main'], L['rcol'], ref['main'], ref['rcol']))
-        if w>=1920:
+        if w>=2400:
             check(f'{name} 본문/뷰포트 비율 = 2560', abs(L['main']['w']/w-ref['main']['w']/ref['vw'])<=0.01, (L['main'], ref['main']))
 
     # 모바일 기기
