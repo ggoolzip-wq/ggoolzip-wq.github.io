@@ -3394,9 +3394,10 @@ const SV_TOKEN_KEY='mapleBossTracker.svToken', SV_DEVICE_KEY='mapleBossTracker.s
 try{ if((localStorage.getItem(SV_SUBSIG_KEY)||'').startsWith('[')) localStorage.removeItem(SV_SUBSIG_KEY); }catch(e){} // b95: 예전 서명(키 원본 포함) 지움
 // (b67: svDev — 초대 비밀번호 기기 표 — 더 이상 쓰지 않음. 예전 기기의 mapleBossTracker.svDevice 값은 남아 있어도 무시)
 const svTok=()=>{ try{ return localStorage.getItem(SV_TOKEN_KEY)||''; }catch(e){ return ''; } };
-const SV_PEND_KEY='mapleBossTracker.svPending', SV_ADMIN_KEY='mapleBossTracker.svAdmin'; // b68: 승인 대기 중인 본계정 키 요청(이 기기) · 관리자 여부
+const SV_PEND_KEY='mapleBossTracker.svPending', SV_ADMIN_KEY='mapleBossTracker.svAdmin', SV_CHAL_KEY='mapleBossTracker.svChalOwner'; // b68: 승인 대기 중인 본계정 키 요청(이 기기) · 관리자 여부 · b461 챌섭 시세 소유자
 const svPend=()=>{ try{ return JSON.parse(localStorage.getItem(SV_PEND_KEY)||'null'); }catch(e){ return null; } };
 const svIsAdmin=()=>SV_ON&&!!svTok()&&localStorage.getItem(SV_ADMIN_KEY)==='1';
+const svIsChalOwner=()=>SV_ON&&!!svTok()&&(localStorage.getItem(SV_CHAL_KEY)==='1'||localStorage.getItem(SV_ADMIN_KEY)==='1');
 const SV_RELOGIN='로그인이 만료되었어요 — 캐릭터 추가(+ 추가)에서 본계정 API 키로 다시 로그인해 주세요 (데이터는 서버와 이 PC에 그대로 있어요)';
 const SV_VAULT_KEY='mapleBossTracker.svVault', SV_KEYERR_KEY='mapleBossTracker.svKeyErr'; // b62: 이 기기 로그인 때 금고 상태(open|none|locked) · 마지막 키 보관 오류
 const SV_NEED_LOGIN='로그인이 필요해요 — 캐릭터 추가(+ 추가)에서 본계정 API 키를 등록하면 이어서 동기화돼요 (바꾼 내용은 이 PC에 그대로 있어요)';
@@ -3454,6 +3455,9 @@ function gdRender(){
     let ad=$('#svAdminHdr'); const adm=svIn&&svIsAdmin();
     if(adm&&!ad){ ad=document.createElement('button'); ad.id='svAdminHdr'; ad.className='hbtn admhdr'; ad.textContent='👑 관리자'; ad.title='관리자 — 가입 승인'; ad.onclick=e=>{ e.stopPropagation(); openAdmin(); }; b.parentNode.insertBefore(ad,b); }
     if(ad) ad.hidden=!adm;
+    let cs=$('#svChalHdr'); const own=svIn&&svIsChalOwner();
+    if(own&&!cs){ cs=document.createElement('button'); cs.id='svChalHdr'; cs.type='button'; cs.className='neonBtn nb-gold nb-sm chalhdr'; cs.textContent='챌섭 시세'; cs.title='나만 보이는 챌섭 시세 기록'; cs.onclick=e=>{ e.stopPropagation(); openChalSise(); }; b.parentNode.insertBefore(cs, ad&&ad.parentNode===b.parentNode?ad:b); }
+    if(cs) cs.hidden=!own;
     let w=$('#svWarn'); const bad=svIn&&['error','reconnect'].includes(gd.state);
     if(bad&&!w){ w=document.createElement('button'); w.id='svWarn'; w.className='hbtn svwarn'; b.parentNode.insertBefore(w,b); }
     if(w){ w.hidden=!bad; if(bad){ w.textContent='⚠ 저장 안 됨'; w.title=(gd.msg||'서버에 저장하지 못했습니다')+' — 눌러서 다시 저장'; } }
@@ -3886,7 +3890,7 @@ async function svLogin(key,accId,opt={}){
       if(!$('#importModal').classList.contains('show')&&!opt.quiet) openImport();
       if(!opt.quiet) toast(b.newUser?'가입을 요청했어요 — 관리자 승인 후 사용할 수 있어요':'아직 승인 대기 중이에요'); return;
     }
-    localStorage.removeItem(SV_PEND_KEY); localStorage.setItem(SV_ADMIN_KEY,b.admin?'1':'0');
+    localStorage.removeItem(SV_PEND_KEY); localStorage.setItem(SV_ADMIN_KEY,b.admin?'1':'0'); localStorage.setItem(SV_CHAL_KEY,(b.chalOwner||b.admin)?'1':'0');
     localStorage.setItem(SV_TOKEN_KEY,b.token);
     // 이 PC 데이터 주인 확인: 다른 사용자 → 비우고 서버 데이터만 / 같은 사용자 → 그대로 맞춤 / 이 기기 첫 로그인 → 물어봄
     const prev=localStorage.getItem(SV_USER_KEY);
@@ -3925,7 +3929,7 @@ function svWipeAll(o={}){
   gdMeta={}; try{ feedSeen=new Set(); }catch(e){}
   S=normState(null); lastBody=bodyOf(); lastSig=contentSig(S); applyTheme();
   if(o.broadcast) try{ localStorage.setItem('mapleBossTracker.svLogout',String(Date.now())); localStorage.removeItem('mapleBossTracker.svLogout'); }catch(e){} // 다른 탭에 알림 (로그아웃·세션 끊김만 — 시작할 때 지우는 건 알리지 않음: 탭끼리 새로고침 반복 방지)
-  try{ $('#adminModal')?.classList.remove('show'); gdMenu(false); }catch(e){}
+  try{ $('#adminModal')?.classList.remove('show'); $('#chalModal')?.classList.remove('show'); gdMenu(false); }catch(e){}
   try{ render(); renderFeed(); }catch(e){}
 }
 // 다른 탭에서 로그아웃(또는 세션 만료로 초기화)하면 이 탭도 새로고침 → 시작할 때 세션이 없으니 빈 상태
@@ -4168,7 +4172,7 @@ document.addEventListener('click',e=>{
     case 'gdClose': $('#driveModal').classList.remove('show'); break;
   }
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ringModal').classList.contains('show')) closeRing(); if(celebrate.running) endCelebrate(); if($('#importModal').classList.contains('show')&&!$('#charModal').classList.contains('show')) closeImport(); $('#adminModal')?.classList.remove('show'); gdMenu(false); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ringModal').classList.contains('show')) closeRing(); if(celebrate.running) endCelebrate(); if($('#importModal').classList.contains('show')&&!$('#charModal').classList.contains('show')) closeImport(); $('#adminModal')?.classList.remove('show'); if($('#chalModal')?.classList.contains('show')) closeChalSise(); gdMenu(false); } });
 document.addEventListener('keydown',e=>{ const wt=e.target.closest?.('[data-wtab]'); if(wt&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); if(wt.dataset.wtab!==worldTab) setWorldTab(wt.dataset.wtab); } });
 document.addEventListener('contextmenu',e=>{ const dc=e.target.closest('[data-drop]'); if(!dc) return; e.preventDefault(); if(tipTouchAt&&Date.now()-tipTouchAt<1500) return; /* 터치 길게 누르기 = 툴팁 보기 (취소는 − 버튼) */ changeDrop(dc.dataset.drop,-1); });
 /* 드롭 칩 툴팁 (마우스 올림 + 터치): [data-tip] — 터치는 누르는 순간 표시(클릭 동작은 그대로), 3초 뒤·다른 곳 터치 시 닫힘 */
@@ -4236,7 +4240,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b460'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b461'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4283,11 +4287,161 @@ setInterval(()=>{ if(checkResets()) render(); else renderResetInfo(); if(!docume
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(!SV_ON&&(gd.timer||gdLocalDirty())) gdPush({quick:true}); return; } if(checkResets()) render(); tabTick(); gdPull(); }); // (예전: 15분 지났으면 자동 동기화 — 2026-10-10 제거)
 window.addEventListener('pagehide',()=>{ if(!SV_ON&&(gd.timer||gdLocalDirty())) gdPush({quick:true}); });
 
+
+/* b461: 소유자 전용 챌섭 시세 기록 — 서버(/api/chal-sise)가 관리자 세션만 허용. 목록·아이콘은 빌드 때 넣음. */
+const CHAL_SISE_CAT=/*__CHAL_SISE__*/{};
+const chalRingNote=()=>((CHAL_SISE_CAT&&CHAL_SISE_CAT.ringNote)||'렙당2+12% 에디');
+let chalState={date:'',vals:{},groups:[],memo:'',updatedKst:'',dirty:false};
+function chalCopy(v){ return JSON.parse(JSON.stringify(v||[])); }
+function chalDefault(){
+  const c=CHAL_SISE_CAT||{};
+  return {date:c.date||'', vals:{...(c.vals||{})}, groups:chalCopy(c.groups||[]), memo:c.memo||'', updatedKst:'', dirty:false};
+}
+function chalIcon(path){ const ic=(CHAL_SISE_CAT&&CHAL_SISE_CAT.icons)||{}; return path?ic[path]||'':''; }
+function chalNewId(prefix){ return (prefix||'f')+'_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4); }
+function chalCollectVals(){
+  const o={};
+  $('#chalList')?.querySelectorAll('[data-chal-val]')?.forEach(el=>{ o[el.getAttribute('data-chal-val')]=el.value; });
+  return o;
+}
+function chalCollectGroups(){
+  const groups=[];
+  $('#chalList')?.querySelectorAll('.chalgrp')?.forEach(sec=>{
+    const g=sec.querySelector('.chalgname')?.value?.trim()||sec.dataset.g||'';
+    const items=[];
+    sec.querySelectorAll('.chalcard').forEach(card=>{
+      const n=card.querySelector('.chalname')?.value?.trim()||'';
+      const i=card.dataset.icon||'';
+      const f=[];
+      card.querySelectorAll('.chalrow').forEach(row=>{
+        const id=row.querySelector('[data-chal-val]')?.getAttribute('data-chal-val');
+        if(!id||id.endsWith('_r')) return;
+        const l=row.querySelector('.challabel')?.value?.trim()||'';
+        if(!l) return;
+        const rec={id,l};
+        if(row.dataset.r==='1') rec.r=true;
+        f.push(rec);
+      });
+      if(n&&f.length) items.push({n,i,f});
+    });
+    if(g&&items.length) groups.push({g,items});
+  });
+  return groups;
+}
+function chalMarkDirty(){ chalState.dirty=true; const n=$('#chalNote'); if(n){ n.textContent='저장되지 않은 변경 있음'; n.className='chalnote'; } }
+function chalPaint(st){
+  const date=$('#chalDate'), memo=$('#chalMemo'), at=$('#chalSavedAt'), list=$('#chalList');
+  if(date) date.value=st.date||'';
+  if(memo) memo.value=st.memo||'';
+  if(at) at.textContent=st.updatedKst?('마지막 저장: '+st.updatedKst+' (한국 시간). 숫자는 억 단위예요. 이 화면은 본인만 볼 수 있어요.'):'아직 서버 저장 기록이 없으면 처음 값이 보여요. 숫자는 억 단위예요.';
+  if(!list) return;
+  const R=chalRingNote();
+  list.innerHTML=(st.groups||[]).map((g,gi)=>`<section class="chalgrp" data-gi="${gi}" data-g="${esc(g.g)}">
+    <h4><input class="chalgname in" value="${esc(g.g)}" aria-label="분류 이름"><button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-item">항목 추가</button></h4>
+    <div class="chalgrid">${(g.items||[]).map((it,ii)=>{
+      const img=chalIcon(it.i);
+      const rows=(it.f||[]).flatMap(f=>{
+        const v=st.vals?.[f.id]??'';
+        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(f.l)}"><span class="chalunit">억</span><button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button></div>`;
+        if(!f.r) return [main];
+        const rv=st.vals?.[f.id+'_r']??'';
+        return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
+      }).join('');
+      return `<div class="chalcard" data-ii="${ii}" data-icon="${esc(it.i||'')}">
+        <div class="chalhead">${img?`<img src="${img}" alt="" width="34" height="34">`:''}<input class="chalname in" value="${esc(it.n)}" aria-label="항목 이름"><button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-item">삭제</button></div>
+        ${rows}
+        <div class="chalacts"><button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-field">칸 추가</button></div>
+      </div>`;
+    }).join('')}</div>
+  </section>`).join('')+`<div class="chalacts" style="margin-top:0.75rem"><button type="button" class="neonBtn nb-violet nb-sm" data-chal="add-group">분류 추가</button></div>`;
+  const n=$('#chalNote'); if(n&&!st.dirty){ n.textContent=st.updatedKst?'불러옴':''; n.className='chalnote'; }
+}
+function closeChalSise(){ $('#chalModal')?.classList.remove('show'); }
+async function openChalSise(){
+  if(!svIsChalOwner()) return;
+  const el=$('#chalModal'); if(!el) return;
+  el.classList.add('show');
+  const n=$('#chalNote'); if(n){ n.textContent='불러오는 중…'; n.className='chalnote'; }
+  chalPaint(chalState.groups?.length?chalState:chalDefault());
+  try{
+    const r=await svFetch('/api/chal-sise');
+    chalState={date:r.date||'', vals:r.vals||{}, groups:chalCopy(r.groups||[]), memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false};
+    chalPaint(chalState);
+  }catch(e){
+    if(n){ n.textContent=e.message||'불러오지 못했어요'; n.className='chalnote err'; }
+    if((e.code==='not_found'||/404/.test(String(e.status||e.message||'')))){ toast('시세 기록은 본인만 볼 수 있어요'); closeChalSise(); }
+  }
+}
+async function saveChalSise(){
+  if(!svIsChalOwner()) return;
+  const n=$('#chalNote'); if(n){ n.textContent='저장 중…'; n.className='chalnote'; }
+  const date=$('#chalDate')?.value||'';
+  const memo=$('#chalMemo')?.value||'';
+  const vals=chalCollectVals();
+  const groups=chalCollectGroups();
+  try{
+    const r=await svFetch('/api/chal-sise',{method:'PUT',body:{date,memo,vals,groups,ringNote:chalRingNote()}});
+    chalState={date:r.date||date, vals:r.vals||vals, groups:chalCopy(r.groups||groups), memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false};
+    chalPaint(chalState);
+    if(n){ n.textContent='저장했어요 · '+ (r.updatedKst||''); n.className='chalnote ok'; }
+    toast('챌섭 시세를 저장했어요');
+  }catch(e){
+    if(n){ n.textContent=e.message||'저장하지 못했어요'; n.className='chalnote err'; }
+    toast('시세를 저장하지 못했어요: '+(e.message||''));
+  }
+}
+function chalSyncFromDom(){
+  chalState.date=$('#chalDate')?.value||'';
+  chalState.memo=$('#chalMemo')?.value||'';
+  chalState.vals=chalCollectVals();
+  chalState.groups=chalCollectGroups();
+  chalState.dirty=true;
+}
+function chalOnListClick(e){
+  const btn=e.target.closest('[data-chal]'); if(!btn) return;
+  const act=btn.getAttribute('data-chal');
+  chalSyncFromDom();
+  if(act==='add-group'){
+    chalState.groups.push({g:'새 분류', items:[{n:'새 항목', i:'', f:[{id:chalNewId('n'), l:'가격'}]}]});
+  }else if(act==='add-item'){
+    const sec=btn.closest('.chalgrp'); const gi=+sec?.dataset.gi; if(Number.isInteger(gi)&&chalState.groups[gi]) chalState.groups[gi].items.push({n:'새 항목', i:'', f:[{id:chalNewId('n'), l:'가격'}]});
+  }else if(act==='del-item'){
+    const card=btn.closest('.chalcard'), sec=btn.closest('.chalgrp');
+    const gi=+sec?.dataset.gi, ii=+card?.dataset.ii;
+    if(Number.isInteger(gi)&&Number.isInteger(ii)) chalState.groups[gi].items.splice(ii,1);
+  }else if(act==='add-field'){
+    const card=btn.closest('.chalcard'), sec=btn.closest('.chalgrp');
+    const gi=+sec?.dataset.gi, ii=+card?.dataset.ii;
+    if(Number.isInteger(gi)&&Number.isInteger(ii)&&chalState.groups[gi]?.items[ii]) chalState.groups[gi].items[ii].f.push({id:chalNewId('f'), l:'새 칸'});
+  }else if(act==='del-field'){
+    const row=btn.closest('.chalrow'), card=btn.closest('.chalcard'), sec=btn.closest('.chalgrp');
+    const id=row?.querySelector('[data-chal-val]')?.getAttribute('data-chal-val');
+    const gi=+sec?.dataset.gi, ii=+card?.dataset.ii;
+    if(id&&Number.isInteger(gi)&&Number.isInteger(ii)){
+      const it=chalState.groups[gi].items[ii];
+      it.f=it.f.filter(f=>f.id!==id);
+      delete chalState.vals[id]; delete chalState.vals[id+'_r'];
+      if(!it.f.length) chalState.groups[gi].items.splice(ii,1);
+    }
+  }
+  chalPaint(chalState); chalMarkDirty();
+}
+function wireChalSise(){
+  const el=$('#chalModal'); if(!el||el.dataset.wired) return;
+  el.dataset.wired='1';
+  $('#chalClose')?.addEventListener('click', closeChalSise);
+  $('#chalSave')?.addEventListener('click', ()=>{ saveChalSise(); });
+  el.addEventListener('click', ev=>{ if(ev.target===el) closeChalSise(); });
+  $('#chalList')?.addEventListener('click', chalOnListClick);
+  el.addEventListener('input', ev=>{ if(ev.target.closest('#chalModal')) chalMarkDirty(); });
+}
+document.addEventListener('DOMContentLoaded', wireChalSise);
+if(document.readyState!=='loading') try{ wireChalSise(); }catch(e){}
 /* b68: 가입 승인 — 관리자(서버가 사용자 id 로 확인)만 목록·승인/거절/차단. 처음 연 기기에서도 관리자 버튼이 보이게 /api/me 로 확인 */
 /* b229: 캐릭터 동기화가 끝날 때마다(🔄 버튼·키 등록·들어올 때·F5·뒤로/앞으로 모두, 예외 없이 끝난 동기화) 서버에 시각 1줄 → 관리자 창 '최근 갱신'.
  * (b225 는 🔄 클릭 때만이었음. 서버 쪽은 그대로: POST /api/sync-click = users.sync_click, 10초 안 중복은 0줄) 예시 화면·로컬 = 세션 없음 → 안 보냄 */
 function svSyncDone(){ if(!SV_ON||!svTok()||!gdMeta.on) return; svFetch('/api/sync-click',{method:'POST',body:{}}).catch(()=>{}); }
-async function svAdminCheck(){ if(!SV_ON||!svTok()||!gdMeta.on) return; try{ const r=await svFetch('/api/me'); localStorage.setItem(SV_ADMIN_KEY,r.admin?'1':'0'); gdRender(); if(!itemPriceLoad._at||Date.now()-itemPriceLoad._at>60e3) itemPriceLoad(); if(r.admin) admPriceLoad(); /* b220: 관리자 시세·mai 는 공용 시세 60초 제한과 따로 (시작 때 늘 건너뛰던 버그) */ const m=$('#gMenu'); if(m&&!m.hidden) gdMenu(true); }catch(e){} }
+async function svAdminCheck(){ if(!SV_ON||!svTok()||!gdMeta.on) return; try{ const r=await svFetch('/api/me'); localStorage.setItem(SV_ADMIN_KEY,r.admin?'1':'0'); localStorage.setItem(SV_CHAL_KEY,(r.chalOwner||r.admin)?'1':'0'); gdRender(); if(!itemPriceLoad._at||Date.now()-itemPriceLoad._at>60e3) itemPriceLoad(); if(r.admin) admPriceLoad(); /* b220: 관리자 시세·mai 는 공용 시세 60초 제한과 따로 (시작 때 늘 건너뛰던 버그) */ const m=$('#gMenu'); if(m&&!m.hidden) gdMenu(true); }catch(e){} }
 let admUsers=null, admErr='';
 /* b102: 관리자 창 즉시 — 지난 목록(이 탭 sessionStorage)으로 바로 그리고 뒤에서 새로 받음. 사용자 목록+최저가 = 요청 1번(/api/admin/users?prices=1) */
 const ADM_CACHE_KEY='mapleBossTracker.admUsers';

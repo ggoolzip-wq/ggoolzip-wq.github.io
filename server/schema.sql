@@ -95,3 +95,13 @@ CREATE INDEX IF NOT EXISTS epic_user ON epic_clips(user_id, t0);
 -- b393 weekly retention
 CREATE INDEX IF NOT EXISTS epic_week ON epic_clips(t0);
 CREATE INDEX IF NOT EXISTS epic_r2key ON epic_clips(r2key);
+
+
+-- b461: 소유자(관리자) 전용 챌섭 시세. k='current' 한 줄. 원본 키·계정 해시 없음.
+-- 봇 조회: cd server && WRANGLER_CACHE_DIR=/tmp/wrcache npx wrangler d1 execute ggoolzip-sync --remote --json --command "SELECT updated_kst, data FROM chal_sise WHERE k='current'"
+CREATE TABLE IF NOT EXISTS chal_sise (
+  k           TEXT PRIMARY KEY,
+  updated_at  INTEGER NOT NULL,
+  updated_kst TEXT NOT NULL,
+  data        TEXT NOT NULL
+);

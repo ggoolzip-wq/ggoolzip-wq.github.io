@@ -13,6 +13,7 @@
  *   관리자(secret ADMIN_USER = users.id): GET /api/admin/users → {users:[{id,status,name,world,level,chars,...}]},
  *   GET /api/admin/view?user=<id> (b435) → 그 사용자 기록 읽기 전용(GET 외 405, 키·해시·메모 제외).
  *   POST /api/admin/decide {user, action: approve|reject|kick (block|unblock 은 예전 호환)}. b78: kick = 그 사용자의 등록 키·데이터·세션 전부 삭제(넥슨 계정이 완전히 풀려 나중에 새로 가입 가능). 관리자가 아니면 403 not_admin.
+ * b461: 챌섭 시세 기록(소유자=관리자만). GET/PUT /api/chal-sise — 로그인 세션의 users.id 가 ADMIN_USER 일 때만. 아니면 404. 로그인/GET /api/me 에 chalOwner 플래그.
  * 초대 비밀번호(친구 전용, b67 에서 폐지): 로그인 전에 기기마다 한 번 POST /api/invite {pass} → 기기 표(device ticket, 365일).
  *   서버는 비밀번호 해시만 secret SITE_PASS_HASH 로 보관 (= sha256('ggoolzip-invite:' + 앞뒤 공백 뺀 비밀번호), 대소문자 구분).
  *   SITE_PASS_HASH 가 없으면 로그인 전부 거부(fail closed). 비밀번호를 바꾸면 기존 기기 표로는 새 로그인이 안 됨(이미 로그인한 세션은 유지).
@@ -152,6 +153,8 @@ async function ensureSchema(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS seen (user_id TEXT PRIMARY KEY, ids TEXT NOT NULL, updated_at INTEGER NOT NULL)'),
     // b68: 가입 승인. 행이 없는 사용자 = 승인됨(b68 이전부터 있던 사용자). status = pending | ok | rejected | blocked
     env.DB.prepare('CREATE TABLE IF NOT EXISTS approval (user_id TEXT PRIMARY KEY, status TEXT NOT NULL, name TEXT, world TEXT, level INTEGER, requested_at INTEGER NOT NULL, decided_at INTEGER)'),
+    // b461: 소유자 전용 챌섭 시세 (한 줄, 봇이 wrangler d1 으로 바로 읽음)
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS chal_sise (k TEXT PRIMARY KEY, updated_at INTEGER NOT NULL, updated_kst TEXT NOT NULL, data TEXT NOT NULL)'),
   ]);
   // b91: acct_role.created_at = 그 넥슨 계정(API 키)이 이 데이터에 처음 등록된 시각. 없으면 추가하고 accounts.created_at 으로 채움 (모르면 NULL → 관리자 창 '-')
   try { await env.DB.prepare('ALTER TABLE acct_role ADD COLUMN created_at INTEGER').run(); } catch (e) {}
@@ -619,6 +622,88 @@ async function feedRead(env) {
   try { await feedSchema(env); const S = await feedState(env); return { items: S.items || { saryo: [], patch: [] }, sunday: S.sunday || null, chk: S.chk || {}, prices: S.prices || null }; } catch (e) { return null; }
 }
 
+
+/* ---------- b461: 소유자 전용 챌섭 시세 ---------- */
+const CHAL_SISE_SEED = {"date":"2026.11.","ringNote":"렙당2+12% 에디","unit":"억","vals":{"a1":"127","a2":"350","a2_r":"330","a2s22":"","a2s18":"","a3":"50","a4":"150","a5":"350","a5_r":"290","a5s22":"","a5s18":"","a6":"70","a7":"183","a8":"350","a8_r":"330","a8s22":"","a8s18":"","a9":"185","a10":"162","a11":"350","a11_r":"340","a11s22":"","a11s18":"","a12":"180","a13":"350","a13_r":"350","a13s22":"","a13s18":"","a14":"80","a15":"178","a16":"360","a16_r":"340","a16s22":"","a16s18":"","a17":"111","b1":"570","b2":"480","b2s22":"","b2s18":"","b3":"60","b13":"370","b14":"800","b14s22":"","b14s18":"","b15":"150","b4":"270","b5":"520","b5s22":"","b5s18":"","b6":"60","b7":"200","b8":"480","b8s22":"","b8s18":"","b9":"60","b10":"250","b11":"600","b11s22":"","b11s18":"","b12":"140","b16":"222","b17":"650","b17s22":"","b17s18":"","b18":"145","b19":"185","b20":"550","b20s22":"","b20s18":"","c1":"300","c2":"950","c3":"1500","c4":"200","c5":"1000","c5r":"830","c6":"78","c7":"250","c7_r":"","c8":"54.4","c9":"115.5","c10":"318.1","c11":"107","c12":"250","c12_r":"","c13":"80","c14":"170.1","c15":"467.7","c16":"100","c17":"250","c17_r":"","c18":"54","c19":"114.4","c20":"314.8","c21":"25","d1":"63","d2":"50","d3":"40","d4":"48","d5":"40","d6":"40","d7":"40","e1":"180","e2":"150","e3":"85","e4":"185.2"},"groups":[{"g":"① 칠흑 장신구","items":[{"n":"루컨마","i":"icons/lcm.png","f":[{"id":"a1","l":"33% 전승"},{"id":"a2","l":"18%↑ 에디","r":true},{"id":"a2s22","l":"22성"},{"id":"a2s18","l":"18성"},{"id":"a3","l":"160급 추옵 전승"}]},{"n":"마깃안","i":"icons/eye.png","f":[{"id":"a4","l":"33% 전승"},{"id":"a5","l":"18%↑ 에디","r":true},{"id":"a5s22","l":"22성"},{"id":"a5s18","l":"18성"},{"id":"a6","l":"160급 추옵 전승"}]},{"n":"몽벨","i":"icons/belt.png","f":[{"id":"a7","l":"33% 전승"},{"id":"a8","l":"18%↑ 에디","r":true},{"id":"a8s22","l":"22성"},{"id":"a8s18","l":"18성"},{"id":"a9","l":"190급 추옵 전승"}]},{"n":"거공","i":"icons/terror.png","f":[{"id":"a10","l":"33% 전승"},{"id":"a11","l":"18%↑ 에디","r":true},{"id":"a11s22","l":"22성"},{"id":"a11s18","l":"18성"}]},{"n":"고근","i":"icons/sos.png","f":[{"id":"a12","l":"33% 전승"},{"id":"a13","l":"18%↑ 에디","r":true},{"id":"a13s22","l":"22성"},{"id":"a13s18","l":"18성"},{"id":"a14","l":"160급 추옵 전승"}]},{"n":"커포","i":"icons/cfe.png","f":[{"id":"a15","l":"33% 전승"},{"id":"a16","l":"18%↑ 에디","r":true},{"id":"a16s22","l":"22성"},{"id":"a16s18","l":"18성"},{"id":"a17","l":"190급 추옵 전승"}]}]},{"g":"② 에테르넬 7종","items":[{"n":"모자","i":"eicons/Knight_Helm.png","f":[{"id":"b1","l":"4초+힘10% 전승"},{"id":"b2","l":"1초+힘12↑ 에디"},{"id":"b2s22","l":"22성"},{"id":"b2s18","l":"18성"},{"id":"b3","l":"206급 추옵 전승"}]},{"n":"장갑","i":"eicons/Gloves.png","f":[{"id":"b13","l":"크크힘 전승"},{"id":"b14","l":"크힘13↑ 에디"},{"id":"b14s22","l":"22성"},{"id":"b14s18","l":"18성"},{"id":"b15","l":"206급 추옵 전승"}]},{"n":"상의","i":"eicons/Knight_Armor.png","f":[{"id":"b4","l":"36% 전승"},{"id":"b5","l":"20%↑ 에디"},{"id":"b5s22","l":"22성"},{"id":"b5s18","l":"18성"},{"id":"b6","l":"206급 추옵 전승"}]},{"n":"하의","i":"eicons/Knight_Pants.png","f":[{"id":"b7","l":"36% 전승"},{"id":"b8","l":"20%↑ 에디"},{"id":"b8s22","l":"22성"},{"id":"b8s18","l":"18성"},{"id":"b9","l":"206급 추옵 전승"}]},{"n":"신발","i":"eicons/Shoes.png","f":[{"id":"b10","l":"36% 전승"},{"id":"b11","l":"20%↑ 에디"},{"id":"b11s22","l":"22성"},{"id":"b11s18","l":"18성"},{"id":"b12","l":"206급 추옵 전승"}]},{"n":"망토","i":"eicons/Cape.png","f":[{"id":"b16","l":"36% 전승"},{"id":"b17","l":"20%↑ 에디"},{"id":"b17s22","l":"22성"},{"id":"b17s18","l":"18성"},{"id":"b18","l":"206급 추옵 전승"}]},{"n":"견장","i":"eicons/Shoulder.png","f":[{"id":"b19","l":"36% 전승"},{"id":"b20","l":"20%↑ 에디"},{"id":"b20s22","l":"22성"},{"id":"b20s18","l":"18성"}]}]},{"g":"③ 보조 · 미트라 · 장신구","items":[{"n":"아델 보조","i":"aicons/Noble_Bladebinder.png","f":[{"id":"c1","l":"공21 보30 / 공21"}]},{"n":"미트라","i":"aicons/Mitras_Rage_Warrior.png","f":[{"id":"c2","l":"33% 전승"},{"id":"c3","l":"30% 에디"}]},{"n":"마도서","i":"aicons/Cursed_Red_Spellbook.png","f":[{"id":"c4","l":"173급 추옵"}]},{"n":"언컨","i":"aicons/Total_Control.png","f":[{"id":"c5","l":"완제"},{"id":"c5r","l":"완작 (렙당2 + 12% 에디)"}]},{"n":"마이링","i":"aicons/Meister_Ring.png","f":[{"id":"c6","l":"33% 전승"},{"id":"c7","l":"18%↑ 에디","r":true},{"id":"c8","l":"22성"},{"id":"c9","l":"23성"},{"id":"c10","l":"24성"}]},{"n":"가엔링","i":"aicons/Guardian_Angel_Ring.png","f":[{"id":"c11","l":"33% 전승"},{"id":"c12","l":"18%↑ 에디","r":true},{"id":"c13","l":"22성"},{"id":"c14","l":"23성"},{"id":"c15","l":"24성"}]},{"n":"데브펜","i":"aicons/Daybreak_Pendant.png","f":[{"id":"c16","l":"33% 전승"},{"id":"c17","l":"18%↑ 에디","r":true},{"id":"c18","l":"22성"},{"id":"c19","l":"23성"},{"id":"c20","l":"24성"},{"id":"c21","l":"150급 추옵 전승"}]}]},{"g":"④ 챌섭 드메셋팅","items":[{"n":"쌍드 데브펜","i":"aicons/Daybreak_Pendant.png","f":[{"id":"d1","l":"가격"}]},{"n":"쌍드 커포링","i":"aicons/cfe.png","f":[{"id":"d2","l":"가격"}]},{"n":"드메 파풀마 / 블빈마","i":"aicons/pap_bb.png","f":[{"id":"d3","l":"가격"}]},{"n":"드메 루컨마","i":"icons/lcm.png","f":[{"id":"d4","l":"가격"}]},{"n":"드메 가엔링","i":"aicons/Guardian_Angel_Ring.png","f":[{"id":"d5","l":"가격"}]},{"n":"드메 마이링","i":"aicons/Meister_Ring.png","f":[{"id":"d6","l":"가격"}]},{"n":"드메 실블링","i":"aicons/Silver_Blossom_Ring.png","f":[{"id":"d7","l":"가격"}]}]},{"g":"⑤ 첫날 할 일 추가 비용","items":[{"n":"창세의 뱃지","i":"","f":[{"id":"e1","l":"상한"}]},{"n":"마라벨","i":"aicons/Master_Abandon.png","f":[{"id":"e2","l":"가격"}]},{"n":"부티크 액션 칭호","i":"aicons/Boutique_Action_Title.png","f":[{"id":"e3","l":"가격"}]},{"n":"펫 (자석펫 + D라벨)","i":"aicons/Pring_LunaDream.png","f":[{"id":"e4","l":"합산"}]}]}],"memo":""};
+
+const CHAL_MAX = 80 * 1024;
+function kstStamp(ms) {
+  const d = new Date(ms + 9 * 3600e3);
+  const p = n => String(n).padStart(2, '0');
+  return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+}
+function requireChalOwner(env, me) {
+  if (!adminId(env) || me.userId !== adminId(env)) throw new HttpError(404, 'not_found', '없는 주소입니다');
+}
+function isChalOwner(env, userId) { return !!adminId(env) && userId === adminId(env); }
+function cleanChalField(f) {
+  if (!f || typeof f !== 'object') return null;
+  const id = String(f.id || '').slice(0, 40), l = String(f.l || '').slice(0, 80);
+  if (!/^[A-Za-z0-9_]{1,40}$/.test(id) || !l) return null;
+  const out = { id, l };
+  if (f.r) out.r = true;
+  return out;
+}
+function cleanChalGroups(groups) {
+  if (!Array.isArray(groups)) return null;
+  const out = [];
+  let nItems = 0;
+  for (const g of groups.slice(0, 20)) {
+    if (!g || typeof g !== 'object') continue;
+    const title = String(g.g || '').slice(0, 60);
+    if (!title || !Array.isArray(g.items)) continue;
+    const items = [];
+    for (const it of g.items.slice(0, 40)) {
+      if (nItems >= 80) break;
+      if (!it || typeof it !== 'object') continue;
+      const n = String(it.n || '').slice(0, 40);
+      const i = String(it.i || '').slice(0, 80);
+      if (!n || !Array.isArray(it.f)) continue;
+      const f = it.f.map(cleanChalField).filter(Boolean).slice(0, 20);
+      if (!f.length) continue;
+      items.push({ n, i, f });
+      nItems++;
+    }
+    if (items.length) out.push({ g: title, items });
+  }
+  return out.length ? out : null;
+}
+function cleanChalVals(vals) {
+  if (!vals || typeof vals !== 'object' || Array.isArray(vals)) return {};
+  const out = {};
+  let n = 0;
+  for (const [k, v] of Object.entries(vals)) {
+    if (n >= 400) break;
+    if (!/^[A-Za-z0-9_]{1,40}$/.test(k)) continue;
+    out[k] = String(v ?? '').slice(0, 40);
+    n++;
+  }
+  return out;
+}
+async function chalSiseEnsure(env) {
+  let r = await env.DB.prepare("SELECT updated_at, updated_kst, data FROM chal_sise WHERE k='current'").first();
+  if (r) return r;
+  const now = Date.now(), kst = kstStamp(now);
+  const data = JSON.stringify(CHAL_SISE_SEED);
+  await env.DB.prepare("INSERT OR IGNORE INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?)").bind(now, kst, data).run();
+  return await env.DB.prepare("SELECT updated_at, updated_kst, data FROM chal_sise WHERE k='current'").first();
+}
+function chalSiseOut(r) {
+  let d = {};
+  try { d = r && r.data ? JSON.parse(r.data) : {}; } catch (e) { d = {}; }
+  return {
+    date: String(d.date || CHAL_SISE_SEED.date || ''),
+    vals: d.vals && typeof d.vals === 'object' ? d.vals : (CHAL_SISE_SEED.vals || {}),
+    groups: Array.isArray(d.groups) ? d.groups : (CHAL_SISE_SEED.groups || []),
+    memo: String(d.memo || ''),
+    ringNote: String(d.ringNote || CHAL_SISE_SEED.ringNote || ''),
+    unit: String(d.unit || '억'),
+    updatedAt: r?.updated_at || 0,
+    updatedKst: r?.updated_kst || '',
+    chalOwner: true,
+  };
+}
+
 /* ---------- 라우트 ---------- */
 async function route(req, env) {
   const url = new URL(req.url), p = url.pathname.replace(/\/+$/, ''), M = req.method;
@@ -694,7 +779,7 @@ async function route(req, env) {
     const v = newUser ? null : await vaultOpenAny(env, b.key, hashes, userId);
     if (v) await writeRegistry(env, userId, hashes, v);           // 금고를 연 키 = 대표 계정 → 역할·등록부 최신화
     else if (v === null && !roles.length) await env.DB.batch(hashes.map(h => env.DB.prepare("INSERT OR IGNORE INTO acct_role (acct_hash,user_id,role,created_at) VALUES (?,?,'main',?)").bind(h, userId, Date.now())));
-    return json(200, { status: 'ok', admin: userId === adminId(env), token, user: userId.slice(0, 8), accounts: hashes, newUser, rev: row ? row.rev : 0, updatedAt: row ? row.updated_at : 0,
+    return json(200, { status: 'ok', admin: userId === adminId(env), chalOwner: isChalOwner(env, userId), token, user: userId.slice(0, 8), accounts: hashes, newUser, rev: row ? row.rev : 0, updatedAt: row ? row.updated_at : 0,
       vault: v === null ? 'none' : v === false ? 'locked' : 'open', subKeys: v ? (v.subs || []) : [], mainBk: v ? (v.mainBk || '') : '', mainBkLabel: v ? (v.mainBkLabel || '') : '' });
   }
 
@@ -808,7 +893,28 @@ async function route(req, env) {
   if (p === '/api/me' && M === 'GET') {
     const row = await env.DB.prepare('SELECT rev, updated_at, saved_at, size FROM state WHERE user_id=?').bind(me.userId).first();
     const ns = await env.DB.prepare('SELECT COUNT(*) AS n FROM sessions WHERE user_id=?').bind(me.userId).first();
-    return json(200, { status: 'ok', admin: me.userId === adminId(env), user: me.userId.slice(0, 8), accounts: await acctList(env, me.userId), sessions: ns?.n || 0, rev: row?.rev || 0, updatedAt: row?.updated_at || 0, savedAt: row?.saved_at || 0, size: row?.size || 0 });
+    return json(200, { status: 'ok', admin: me.userId === adminId(env), chalOwner: isChalOwner(env, me.userId), user: me.userId.slice(0, 8), accounts: await acctList(env, me.userId), sessions: ns?.n || 0, rev: row?.rev || 0, updatedAt: row?.updated_at || 0, savedAt: row?.saved_at || 0, size: row?.size || 0 });
+  }
+  // b461: 소유자(관리자)만 챌섭 시세 조회·저장. 다른 로그인 사용자는 404(기능 존재도 숨김). 미로그인은 auth()가 401.
+  if (p === '/api/chal-sise' && (M === 'GET' || M === 'PUT')) {
+    requireChalOwner(env, me);
+    if (M === 'GET') return json(200, chalSiseOut(await chalSiseEnsure(env)));
+    const b = await readBody(req, CHAL_MAX);
+    const groups = cleanChalGroups(b.groups);
+    if (!groups) throw new HttpError(400, 'bad_chal', '시세 형식이 올바르지 않습니다');
+    const now = Date.now(), kst = kstStamp(now);
+    const data = {
+      date: String(b.date || '').slice(0, 40),
+      vals: cleanChalVals(b.vals),
+      groups,
+      memo: String(b.memo || '').slice(0, 2000),
+      ringNote: String(b.ringNote || CHAL_SISE_SEED.ringNote || '').slice(0, 80),
+      unit: '억',
+    };
+    const text = JSON.stringify(data);
+    if (text.length > CHAL_MAX) throw new HttpError(413, 'too_large', '시세 데이터가 너무 큽니다');
+    await env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(now, kst, text).run();
+    return json(200, chalSiseOut({ updated_at: now, updated_kst: kst, data: text }));
   }
   if (p === '/api/state/meta' && M === 'GET') return json(200, stateOut(await env.DB.prepare('SELECT rev, updated_at, saved_at FROM state WHERE user_id=?').bind(me.userId).first(), false));
   if (p === '/api/state' && M === 'GET') return json(200, stateOut(await stateRow(env, me.userId)));
