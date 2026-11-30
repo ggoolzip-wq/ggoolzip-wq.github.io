@@ -14,6 +14,7 @@
  *   GET /api/admin/view?user=<id> (b435) → 그 사용자 기록 읽기 전용(GET 외 405, 키·해시·메모 제외).
  *   POST /api/admin/decide {user, action: approve|reject|kick (block|unblock 은 예전 호환)}. b78: kick = 그 사용자의 등록 키·데이터·세션 전부 삭제(넥슨 계정이 완전히 풀려 나중에 새로 가입 가능). 관리자가 아니면 403 not_admin.
  * b461: 챌섭 시세 기록(소유자=관리자만). GET/PUT /api/chal-sise — 로그인 세션의 users.id 가 ADMIN_USER 일 때만. 아니면 404. 로그인/GET /api/me 에 chalOwner 플래그.
+ * b462: PUT /api/chal-sise 저장 성공 후 CHAL_SISE_WEBHOOK_SECRET 이 있고 skipNotify 가 아니면 ctx.waitUntil 로 시세 이미지 자동 제작 웹훅 발송. 응답에 notified. 웹훅 오류는 저장 성공 응답에 영향 없음.
  * 초대 비밀번호(친구 전용, b67 에서 폐지): 로그인 전에 기기마다 한 번 POST /api/invite {pass} → 기기 표(device ticket, 365일).
  *   서버는 비밀번호 해시만 secret SITE_PASS_HASH 로 보관 (= sha256('ggoolzip-invite:' + 앞뒤 공백 뺀 비밀번호), 대소문자 구분).
  *   SITE_PASS_HASH 가 없으면 로그인 전부 거부(fail closed). 비밀번호를 바꾸면 기존 기기 표로는 새 로그인이 안 됨(이미 로그인한 세션은 유지).
@@ -704,8 +705,33 @@ function chalSiseOut(r) {
   };
 }
 
+
+async function chalSiseHmacHex(secret, message) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function chalSiseNotify(env, nowKst, date) {
+  try {
+    const secret = String(env.CHAL_SISE_WEBHOOK_SECRET || '').trim();
+    if (!secret) return;
+    const url = String(env.CHAL_SISE_WEBHOOK_URL || 'https://api2.cursor.sh/automations/webhook/bc3ffe03-c811-5fa6-be5c-b4df7816bee7').trim();
+    const body = JSON.stringify({ event: 'chal_sise_saved', updated_kst: nowKst, date: date || '' });
+    const ts = Math.floor(Date.now() / 1000);
+    const v1 = await chalSiseHmacHex(secret, ts + '.' + body);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Chal-Sise-Signature': 't=' + ts + ',v1=' + v1 },
+      body,
+    });
+    if (!res.ok) console.log('chal webhook', res.status, await res.text().catch(() => ''));
+  } catch (e) {
+    console.log('chal webhook', String(e && e.stack || e));
+  }
+}
+
 /* ---------- 라우트 ---------- */
-async function route(req, env) {
+async function route(req, env, ctx) {
   const url = new URL(req.url), p = url.pathname.replace(/\/+$/, ''), M = req.method;
   if (p === '/api/health') return json(200, { ok: true, v: 'b104' });
   if (p === '/api/feed' && M === 'GET') return new Response(JSON.stringify({ at: Date.now(), ...(await feedRead(env)) }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=5' } }); // b170
@@ -914,7 +940,14 @@ async function route(req, env) {
     const text = JSON.stringify(data);
     if (text.length > CHAL_MAX) throw new HttpError(413, 'too_large', '시세 데이터가 너무 큽니다');
     await env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(now, kst, text).run();
-    return json(200, chalSiseOut({ updated_at: now, updated_kst: kst, data: text }));
+    // b462: 저장 성공 뒤에만 웹훅. 시크릿 없거나 skipNotify:true 이면 발송하지 않음. 웹훅 실패는 저장 응답에 영향 없음.
+    let notified = false;
+    const secret = String(env.CHAL_SISE_WEBHOOK_SECRET || '').trim();
+    if (secret && b.skipNotify !== true && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(chalSiseNotify(env, kst, data.date));
+      notified = true;
+    }
+    return json(200, { ...chalSiseOut({ updated_at: now, updated_kst: kst, data: text }), notified });
   }
   if (p === '/api/state/meta' && M === 'GET') return json(200, stateOut(await env.DB.prepare('SELECT rev, updated_at, saved_at FROM state WHERE user_id=?').bind(me.userId).first(), false));
   if (p === '/api/state' && M === 'GET') return json(200, stateOut(await stateRow(env, me.userId)));
@@ -1106,12 +1139,12 @@ export async function epicWeekPurge(env, now = Date.now()) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const cors = corsHeaders(env, req);
     if (req.method === 'OPTIONS') return new Response(null, { status: cors['Access-Control-Allow-Origin'] ? 204 : 403, headers: cors });
     if (req.headers.get('Origin') && !cors['Access-Control-Allow-Origin']) return json(403, { error: 'origin', message: '허용되지 않은 사이트' }, cors);
     try {
-      const res = await route(req, env);
+      const res = await route(req, env, ctx);
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
       return res;
     } catch (e) {

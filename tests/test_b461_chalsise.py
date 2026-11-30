@@ -39,7 +39,7 @@ MOCK=r"""(owner)=>{
       const method=(opt.method||'GET').toUpperCase();
       if(method==='PUT'){
         const body=JSON.parse(opt.body||'{}');
-        window.__chalStore={date:body.date||'',vals:body.vals||{},groups:body.groups||[],memo:body.memo||'',ringNote:body.ringNote||'',unit:'억',updatedAt:Date.now(),updatedKst:'2026-11-30 21:50:00',chalOwner:true};
+        window.__chalStore={date:body.date||'',vals:body.vals||{},groups:body.groups||[],memo:body.memo||'',ringNote:body.ringNote||'',unit:'억',updatedAt:Date.now(),updatedKst:'2026-11-30 21:50:00',chalOwner:true,notified:true};
         return new Response(JSON.stringify(window.__chalStore),{status:200,headers:{'Content-Type':'application/json'}});
       }
       const seed=CHAL_SISE_CAT;
@@ -69,14 +69,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b461'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b461", page.evaluate("() => document.documentElement.dataset.build") == "b461")
+        check("guest build b462", page.evaluate("() => document.documentElement.dataset.build") == "b462")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -113,14 +113,14 @@ try:
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b461'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
         # keep the stored value across reload (mock store is reset unless we re-set — simulate server persist)
         page.evaluate("""()=>{
           const seed=CHAL_SISE_CAT;
-          window.__chalStore={date:seed.date,vals:{...seed.vals,a1:'128'},groups:seed.groups,memo:'',unit:'억',updatedAt:2,updatedKst:'2026-11-30 21:50:00',chalOwner:true};
+          window.__chalStore={date:seed.date,vals:{...seed.vals,a1:'128'},groups:seed.groups,memo:'',unit:'억',updatedAt:2,updatedKst:'2026-11-30 21:50:00',chalOwner:true,notified:true};
         }""")
         page.click('#svChalHdr')
         page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
@@ -149,7 +149,7 @@ try:
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b461'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})

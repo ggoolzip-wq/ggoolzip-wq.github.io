@@ -60,6 +60,12 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
+- **b462 (챌섭 시세 저장 시 자동 이미지 제작 알림, 2026-11-30)**: 소유자가 `PUT /api/chal-sise`로 시세를 저장하면, 서버(`ggoolzip-sync`)가 D1 저장 성공 뒤에 `ctx.waitUntil`로 웹훅을 보냄. 시크릿 `CHAL_SISE_WEBHOOK_SECRET`이 있고 본문에 `skipNotify: true`가 아닐 때만 발송. 서명은 `X-Chal-Sise-Signature: t=<unix>,v1=<HMAC-SHA256 hex>`(본문 앞 `t.` 붙임, Stripe 스타일). 웹훅 오류는 저장 성공 응답에 영향 없음. 응답 JSON에 `notified`. 프론트는 저장 성공 시 `저장했어요 · 시세 이미지 자동 제작 알림을 보냈어요 - <한국 시간>` / `저장했어요 - <한국 시간>`. 라이브 인식기·에픽빔·보스 수익 기록·비소유자 숨김은 변경 없음. `dataset.build='b462'`.
+  - 시험: `tests/test_b462_webhook.py`(로컬 목 웹훅: 소유자 저장 시 헤더 HMAC 검증 통과, 미로그인 401·다른 계정 404는 웹훅 없음, `skipNotify: true`는 `notified: false`·웹훅 없음) 통과. 기존 `tests/test_b461_chalsise.py`·`tests/test_b461_chalapi.py`도 통과(시험값 127 복구).
+  - 사진: `/workspace/chall_price_report/자동연동_요약.png`.
+  - 기존 시세 이미지 스크립트(가장 최근): `/workspace/maple_item_1129/gen_top.py`(챌섭 1순위 `challenger_top_v2`), 스크린샷 `/workspace/maple_item_1129/shot_all.py`. 같은 계열 이전 복사본: `/workspace/maple_item_1128/`, `/workspace/maple_item_1127/`, `/workspace/maple_item_templates/`, `/workspace/item_cost_1123/`.
+  - 작업 폴더 `/workspace/chal_sise_owner`. Worker Version de2f8ff6-793d-47c7-8fef-70350d902ff8 (2026-11-30 22:10 KST). 사이트 해시는 푸시 후 보강.
+
 - **b461 (t767u: 챌섭 시세 기록을 메보기 안에 본인만 보이게, 2026-11-30)**: 앱 안 입력판은 저장이 막혀 있어서, 메보기 헤더에 소유자만 보이는 `챌섭 시세` 버튼(`.neonBtn nb-gold`)과 기록 창을 추가함. 서버(`ggoolzip-sync`)가 로그인 세션의 `users.id`가 `ADMIN_USER`(원모님 계정)인지 확인해 `/api/me`·로그인 응답에 `chalOwner`를 내려주고, `GET`/`PUT /api/chal-sise`도 같은 검사로 소유자가 아니면 404, 미로그인은 401. 프론트 숨김만으로 끝내지 않음. 기존 입력판(캔버스)의 분류 5개·항목 31개·시세(억)를 D1 `chal_sise`(k=`current`)에 시드. 저장 시각은 한국 시간. 항목·칸·분류 추가/삭제·메모·날짜 수정 가능. PC 3열, 모바일(≤768px) 1열. 라이브 인식기·에픽빔·보스 수익 기록 코드는 변경 없음. `dataset.build='b461'`.
   - 시험: `tests/test_b461_chalsise.py`(비로그인·다른 계정 버튼 없음, 다른 계정 조회 404, 소유자 31항목·시드값·저장 후 재조회 유지·시험값 복구, 피씨 1440·모바일 390 넘침 0, pageerror 0) 통과. `tests/test_b461_chalapi.py`(로컬 Worker: 미로그인 401, 위조 토큰 401, 다른 계정 404, 소유자 시드 로드·저장·재조회·127 복구) 통과.
   - 봇이 최신 시세를 읽는 방법: `cd server && env -u CLOUDFLARE_API_TOKEN_NEW WRANGLER_CACHE_DIR=/tmp/wrcache npx wrangler d1 execute ggoolzip-sync --remote --json --command "SELECT updated_kst, data FROM chal_sise WHERE k='current'"` (`data`는 date·vals·groups·memo JSON).

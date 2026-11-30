@@ -4240,7 +4240,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b461'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b462'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4383,8 +4383,8 @@ async function saveChalSise(){
     const r=await svFetch('/api/chal-sise',{method:'PUT',body:{date,memo,vals,groups,ringNote:chalRingNote()}});
     chalState={date:r.date||date, vals:r.vals||vals, groups:chalCopy(r.groups||groups), memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false};
     chalPaint(chalState);
-    if(n){ n.textContent='저장했어요 · '+ (r.updatedKst||''); n.className='chalnote ok'; }
-    toast('챌섭 시세를 저장했어요');
+    if(n){ n.textContent=r.notified?('저장했어요 · 시세 이미지 자동 제작 알림을 보냈어요 - '+(r.updatedKst||'')):('저장했어요 - '+(r.updatedKst||'')); n.className='chalnote ok'; }
+    toast(r.notified?'챌섭 시세를 저장했고 시세 이미지 자동 제작 알림을 보냈어요':'챌섭 시세를 저장했어요');
   }catch(e){
     if(n){ n.textContent=e.message||'저장하지 못했어요'; n.className='chalnote err'; }
     toast('시세를 저장하지 못했어요: '+(e.message||''));
