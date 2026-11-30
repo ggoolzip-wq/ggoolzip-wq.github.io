@@ -11,7 +11,7 @@ def check(n,c,d=''):
     if not c: fails.append(n)
 
 def expect_fs(w):
-    return max(11.0, min(16.0, max(w/160.0, min(12.0, (w-24)/110.0))))
+    return max(15.0, min(16.0, w/160.0))
 
 from playwright.sync_api import sync_playwright
 
@@ -120,7 +120,7 @@ try:
         fs=float(str(L.get('htmlFs') or '0').replace('px',''))
         exp=expect_fs(w)
         check(f'{name} pageerror 0', not local_errs, local_errs)
-        check(f'{name} build b457', str(L.get('build','')).startswith('b457'), L.get('build'))
+        check(f'{name} build b45x+', str(L.get('build','')).startswith('b45'), L.get('build'))
         check(f'{name} html.is-pc', 'is-pc' in (L.get('cls') or '') and 'is-mobile' not in (L.get('cls') or ''), L.get('cls'))
         check(f'{name} zoom===1', abs((L.get('zoom') or 0)-1)<0.002, (L.get('zoom'), L.get('zoomRaw')))
         check(f'{name} transform none', L.get('htmlTf') in (None,'none') and L.get('bodyTf') in (None,'none'), (L.get('htmlTf'), L.get('bodyTf')))
@@ -132,17 +132,17 @@ try:
         check(f'{name} 3단 우열 비율', L.get('rcol') and L['main'] and abs(L['rcol']['w']/L['main']['w']-400/1760)<=0.015, (L.get('rcol'), L.get('main')))
         check(f'{name} 본문=110rem', L['main'] and abs(L['main']['w']-110*fs)<=2.5, (L['main']['w'] if L.get('main') else None, 110*fs, fs))
         check(f'{name} 글자·버튼 겹침 0', L['overlap']==0, L['overlap'])
-        if w>=1920:
+        if w>=2400:
             check(f'{name} 본문/뷰포트=0.6875', abs(L['main']['w']/w-RATIO)<=0.01, (L['main']['w'], w))
             check(f'{name} 가로스크롤 0', L['sw']<=w+1, (L['sw'], w))
             want_margin=(w-110*fs)/2
             check(f'{name} 여백', abs(L['main']['x']-want_margin)<=2, (L['main']['x'], want_margin))
-        elif w>=1234:
-            check(f'{name} 루트 >=11.3px', fs>=11.3, fs)
+        elif w>=1650:
+            check(f'{name} 루트 >=15px', fs>=15-0.05, fs)
             check(f'{name} 가로스크롤 0', L['sw']<=w+1, (L['sw'], w))
             check(f'{name} 본문 왼쪽 잘림 없음', L['main']['x']>=-1, L['main']['x'])
         else:
-            check(f'{name} 루트 >=11px', fs>=11-0.05, fs)
+            check(f'{name} 루트 >=15px', fs>=15-0.05, fs)
             check(f'{name} 가로 스크롤 있음', L['sw']>w+10, (L['sw'], w, L['main']['w'] if L.get('main') else None))
             # 왼쪽 잘림 없이 왼쪽 끝부터 스크롤, 오른쪽 끝까지 접근
             at0=pg.evaluate("""()=>{
@@ -185,7 +185,8 @@ try:
     for name,w,h in [('2560x1440',2560,1440),('1920x1080',1920,1080)]:
         L=layouts[name]
         check(f'{name} 열 구조 = 2560', L['main']['tracks']==ref['main']['tracks'] and L['bosslay']['tracks']==ref['bosslay']['tracks'])
-        check(f'{name} 본문 비율 = 2560', abs(L['main']['w']/w - ref['main']['w']/ref['vw'])<=0.01)
+        if w>=2400:
+            check(f'{name} 본문 비율 = 2560', abs(L['main']['w']/w - ref['main']['w']/ref['vw'])<=0.01)
 
     # 모바일
     pg, local_errs=newpage(390,844, mobile=True)

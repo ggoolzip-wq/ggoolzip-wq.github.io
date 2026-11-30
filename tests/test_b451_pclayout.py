@@ -145,10 +145,11 @@ try:
         check(f'{name} rcol 위치 = 2560 기준', L['rcol']['pos']==ref['rcol']['pos'])
         # 보이는 폭은 배율만큼 줄고, 레이아웃 비율은 2560과 같음
         check(f'{name} 오른쪽 열 비율 = 2560 기준', L['rcol'] and ref['rcol'] and L['main'] and ref['main'] and abs(L['rcol']['w']/L['main']['w']-ref['rcol']['w']/ref['main']['w'])<=0.015, (L.get('rcol'), ref.get('rcol')))
-        # 1920 이상만 2560과 같은 본문/뷰포트 비율(0.6875). 창모드는 여백을 줄여 글씨를 키움.
+        # 2400 이상만 본문/뷰포트=0.6875(2560 기준). 그보다 좁으면 글씨 하한 15로 본문 1650이라 비율이 달라진다.
         vw=L.get('vw') or 0
-        if vw>=1920 and L.get('main') and ref.get('main') and ref.get('vw'):
-            check(f'{name} 본문/뷰포트 비율 = 2560', abs(L['main']['w']/L['vw']-ref['main']['w']/ref['vw'])<=0.01, (L['main']['w']/L['vw'], ref['main']['w']/ref['vw']))
+        ref2560=layouts['2560x1440']
+        if vw>=2400 and L.get('main') and ref2560.get('main') and ref2560.get('vw'):
+            check(f'{name} 본문/뷰포트 비율 = 2560', abs(L['main']['w']/L['vw']-ref2560['main']['w']/ref2560['vw'])<=0.01, (L['main']['w']/L['vw'], ref2560['main']['w']/ref2560['vw']))
 
     check('2560 배율 1', abs((layouts['2560x1440'].get('zoom') or 1)-1)<0.001, layouts['2560x1440'].get('zoom'))
 
