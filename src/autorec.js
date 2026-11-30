@@ -686,7 +686,89 @@ async function arBoxBurst(k,RM){ const t0=Date.now(), wait=ARX.burstWait||(ms=>n
     const b=sc>=thr?{k,sc}:(sc>=thr-AR_BOX_NEAR_PEN?{k,sc,cont:true}:null); if(!b){ if(++miss>=2) return null; continue; } miss=0; ARX.boxLast=[k,+sc.toFixed(3)]; if(arBoxGate(b,now,RM)) return b; }
   return null; }
 const AR_BOX_SHARED_MS=150, AR_BOX_CONF_N=2, AR_BOX_CONF_GAP=150, AR_BOX_CONF_GAPMAX=400, AR_BOX_WEAK_MS=700, AR_BOX_CONF_WIN=1000, AR_REW_FLAP_MS=15000;
-function arRewMap(now){ const M=ARX.mapSt; if(!M) return null; return M.kind.includes('r')?M:null; }
+/* b460: 맵 이름 전체가 깨져 보스를 못 골라도, (1) 미니맵 난이도 태그가 보이고 전투 잠금이 꺼져 있거나 (2) 남은 시간 5분 이하 + 체력바 없음이 명확하면 상자 탐색을 연다.
+   마을·대기(난이도 태그 없음·대기 맵)·전투 전용(kind b)·체력바·5분 초과 타이머가 켜진 동안은 열지 않음(세렌 발 오탐·부하 0).
+   타이머가 UI에 가려져 잠깐 안 읽혀도 그 이유만으로 탐색을 닫지 않음. 맵 이름이 맞으면 그 보스 상자만, 보스를 못 고른 채 태그/5분 이하만 있으면 상자 그림으로 보스를 확정하고 감지 난이도를 붙인다. */
+function arTimerOver5(now){
+  /* 명확히 5:02 초과로 읽힌 전투 타이머. 가려져 못 읽은 프레임은 여기 안 들어옴(정상 상자 탐색을 닫지 않음). */
+  now=now||Date.now();
+  try{ if(typeof arTimerFight==='function'&&arTimerFight(now)) return true; }catch(e){}
+  const last=ARX.tmLast; return !!(last&&last.sec>302&&now-(last.t||0)<4000);
+}
+function arTimerRewOn(now){
+  /* 명확히 5:02 이하(보상 맵 제한시간). 기존 코드·회귀 영상에서 보상 맵 타이머가 5분을 넘는 보스 예외는 없음(세렌·윌·듄켈 등 전투만 16~18분). */
+  now=now||Date.now();
+  if(ARX.tmRew&&now-ARX.tmRew<=8000) return true;
+  const last=ARX.tmLast; return !!(last&&last.sec<=302&&now-(last.t||0)<4000);
+}
+function arHpBarLive(now,M){
+  now=now||Date.now(); M=M||ARX.mapSt;
+  try{ if(typeof arFightOn==='function'&&arFightOn(M,now)) return true; }catch(e){}
+  const F=ARX.fight; if(F&&F.n>=2&&now-(F.t||0)<(typeof AR_FIGHT_HOLD==='number'?AR_FIGHT_HOLD:25000)) return true;
+  const Q=ARX.fq; return !!(Q&&Q.hp&&now-Q.hp<4000);
+}
+function arBoxCombatLock(now,M){
+  now=now||Date.now(); M=M||ARX.mapSt;
+  if(M&&M.kind==='b') return true; /* 전투 전용 맵: 상자 탐색 잠금(세렌 발 오탐·전투 렉 차단). 처치 후 맵이 바뀌면 kind 가 바뀜 */
+  if(arHpBarLive(now,M)) return true;
+  if(arTimerOver5(now)) return true; /* 명확히 5분 초과 타이머만 전투로 잠금 */
+  return false;
+}
+function arTagDiffLive(text){
+  const t=text||ARX.mapText||'';
+  try{ const d=typeof arTagDiff==='function'?arTagDiff(t,null):''; if(d) return d; }catch(e){}
+  return '';
+}
+function arNameLooksNonReward(text){
+  const raw=String(text||ARX.mapText||'');
+  let n=arNorm(raw.replace(/<[^<>]*>?\s*$/,''));
+  try{ for(const [dw] of AR_DIFFW){ if(n.endsWith(dw)&&n.length>dw.length+2){ n=n.slice(0,-dw.length); break; } } }catch(e){}
+  n=n.replace(/[0-9]+$/,'');
+  if(n.length<2) return false; /* 이름 조각이 거의 없고 태그만 있으면 탐색 허용 */
+  let bestR=0, bestN=0;
+  for(const [w0,id,k] of AR_BMAP){
+    const w=arNorm(w0); if(w.length<2) continue;
+    let s=0;
+    try{ s=Math.max(arSimJ(n,w), (w.length>=5&&n.length>w.length)?arSimJ(n.slice(-w.length),w):0); }catch(e){}
+    if(k&&k.includes('r')&&k!=='w'){ if(s>bestR) bestR=s; }
+    else if(s>bestN) bestN=s;
+  }
+  if(bestN>=.55&&bestN>=bestR+.08) return true;
+  if(bestN>=.7&&bestN>=bestR) return true;
+  return false;
+}
+function arLiveMapDiff(boss){
+  const b=boss?findBoss(boss):null;
+  const ok=d=>d&&(!b||b.diffs.includes(d))?d:'';
+  if(ARX.mapDet&&ARX.mapDet.boss===boss&&ok(ARX.mapDet.diff)) return ARX.mapDet.diff;
+  if(ARX.mapSt&&ARX.mapSt.boss===boss&&ok(ARX.mapSt.diff)) return ARX.mapSt.diff;
+  const tag=ok(arTagDiffLive(ARX.mapText||'')); if(tag) return tag;
+  if(ARX.tagSeek&&ok(ARX.tagSeek.diff)&&(!ARX.tagSeek.t||Date.now()-ARX.tagSeek.t<30000)) return ARX.tagSeek.diff;
+  if(ARX.runDiff&&ok(ARX.runDiff.diff)&&(ARX.runDiff.boss===boss||!ARX.runDiff.boss||(ARX.mapSt&&ARX.mapSt.tagOnly))) return ARX.runDiff.diff;
+  if(ARX.mapSt&&ARX.mapSt.tagOnly&&ok(ARX.mapSt.diff)) return ARX.mapSt.diff;
+  return '';
+}
+function arRewMap(now){
+  now=now||Date.now();
+  const M=ARX.mapSt;
+  if(arBoxCombatLock(now,M)){ ARX.tagSeek=null; return null; }
+  if(M){
+    const W=(typeof arKindWaitish==='function')?arKindWaitish(M,now):M;
+    if(W&&W.kind==='w'){ ARX.tagSeek=null; return null; } /* 마을·대기: 탐색 안 함 */
+    if(M.kind&&M.kind.includes('r')){ ARX.tagSeek=null; return M; } /* 맵 이름 확정 → 그 보스 상자만 */
+    if(M.kind==='b'){ ARX.tagSeek=null; return null; }
+  }
+  const raw=ARX.mapText||'';
+  const d=arTagDiffLive(raw)||(M&&M.diff)||'';
+  /* b460: 5분 이하 + 체력바 없음이 명확하면, 맵 이름이 깨져도 상자 탐색을 적극적으로 연다. 타이머를 못 읽은 프레임만으로는 닫거나 열지 않음. */
+  if(arTimerRewOn(now)&&!arHpBarLive(now,M)&&!arNameLooksNonReward(raw)){
+    ARX.tagSeek={diff:d||undefined,t:now,via:'timer'};
+    return {boss:(M&&M.boss)||'',diff:d,kind:'r',src:'남은 시간',tagOnly:!(M&&M.boss),name:(M&&M.name)||''};
+  }
+  if(!d||arNameLooksNonReward(raw)){ ARX.tagSeek=null; return null; }
+  ARX.tagSeek={diff:d,t:now};
+  return {boss:'',diff:d,kind:'r',src:'난이도 태그',tagOnly:true,name:''};
+}
 function arRewStrict(M,now){ const F=ARX.rewOff; return !M||M.kind!=='r'||!!(F&&F.boss===M.boss&&now-F.t<AR_REW_FLAP_MS); }
 function arBoxGate(best,now,M){ ARX.gateN=(ARX.gateN||0)+1; if(!arRewStrict(M,now)) return true; if(arShared(M)&&arFightOn(M,now)){ ARX.boxCand=null; ARX.fightBlk=(ARX.fightBlk||0)+1; if(!ARX.fight.blkLog){ ARX.fight.blkLog=1; try{ arLog(`상자 후보(${best.k} ${(+best.sc).toFixed(2)}${best.via?' '+best.via:''}) — 보스 체력바(전투) 중이라 보상 진입 안 함`); }catch(e){} } return false; } /* b433 */
   const strong=(!best.via||best.via==='메시지')&&!best.cont; let C=ARX.boxCand;
@@ -776,7 +858,7 @@ async function arBoxStep(src,force){ if(!arBoxNeed()) return; if(arBoxOk()&&!(AR
   if(!force&&!arBoxGate(best,now,RM)){ const C=ARX.boxCand; if(!(C&&C.st&&C.k===best.k&&!best.via)) return; const b2=await arBoxBurst(best.k,RM); if(!b2) return; best=b2; } /* b439 ④ */
   arBoxHit(best,now,src); if(best.via) ARX.box.via=best.via; } finally{ ARX.boxBusy=false; } }
 function arBoxHit(best,now,src){
-  const boss=AR_BOX[best.k].boss||best.k, b=findBoss(boss), m=ARX.mapDet&&ARX.mapDet.boss===boss&&ARX.mapDet.diff?ARX.mapDet.diff:(ARX.mapSt&&ARX.mapSt.boss===boss&&ARX.mapSt.diff||''); /* b427 (t561u): 마지막 맵 읽기(mapDet)에 난이도가 없으면(꼬리 오독) 같은 보스로 확정된 맵 상태(mapSt)의 난이도 — 예전엔 상자 순간 '난이도는 캐릭터 설정'으로 비웠다가 arBossState가 곧 mapSt로 채움(w02·w03·w05·w06·w08) */
+  const boss=AR_BOX[best.k].boss||best.k, b=findBoss(boss), m=arLiveMapDiff(boss); /* b427: 같은 보스 맵 읽기 난이도. b460: 맵 이름이 깨져 보스를 못 골라도 미니맵 난이도 태그(또는 탐색 때 고정한 값)를 상자에 붙임 */
   ARX.box={boss,key:best.k,t:now,score:best.sc}; if(!ARX.rew){ let h=null; try{ h=arMapHash(src); }catch(e){} ARX.rew={hash:h,t:now,n:0,boss}; } /* t580: 보상 맵+상자 → 배너·공중 감시 켬 (맵 이름 칸 그림이 바뀔 때까지 유지) */ ARX.det.boss=boss; ARX.det.diff=m; ARX.det.diffSrc=m?'맵 이름':'캐릭터 설정'; ARX.det.src='보상 상자'; ARX.detT=now; arClrFinish(boss,m||ARX.det.diff,now); arLockTry(src,boss,now);
   arLog(`보상 상자 감지: ${b?.name||boss} (${best.sc.toFixed(2)}${best.via?' '+best.via:''}) → 현재 보스로 정하고 아이템 기록 시작${m?' · 난이도 '+({easy:'이지',normal:'노멀',hard:'하드',chaos:'카오스',extreme:'익스트림'}[m]||m)+' (맵 이름)':' · 난이도는 캐릭터 설정'}`); }
 function arPendFlush(){ const P=ARX.recPend; if(!P||!P.length||!ARX.det.cid||!S.characters.some(c=>c.id===ARX.det.cid)) return; ARX.recPend=[]; for(const x of P){ if(x.boss!==ARX.det.boss) continue; arLog(`보류 득템 → ${S.characters.find(c=>c.id===ARX.det.cid).name}`); arRecord(x.item,x.score,x.via+' 보류',x.n); } }
@@ -1518,7 +1600,7 @@ function arPipRec(){ const P=ARX.pip; if(!P||!P.win||!P.win.document) return; co
 /* b342: PIP 열려 있으면 득템 시 모달 대신 PIP 아래 칸에서 수익 기록 (반지·칠흑 상자는 고르는 창이 필요해서 원래대로) — 여러 개면 줄 세워 하나씩 */
 function arSaleTake(c,b,key,ik){ return recAuto(()=>arSaleTake0(c,b,key,ik)); } // b360: 자동 기록 = 바로 확정
 function arSaleTake0(c,b,key,ik){ if(!ARX.pip||!ARX.pip.win) return false; const m=dropMap(c,b.type); if((+m[key]||0)>=1) return false;
-  if(isRing(ik)||ik==='chaosbox'){ pendStart(); (ARX.saleQ=ARX.saleQ||[]).push({cid:c.id,bid:b.id,key,ik,pick:ik==='chaosbox'?'cb':'ring',u:key+'@'+Date.now()}); arPipSale(); return true; } // b344: 무엇이 나왔는지 PIP 에서 고른 뒤 기록
+  if(isRing(ik)||ik==='chaosbox'){ pendStart(); (ARX.saleQ=ARX.saleQ||[]).push({cid:c.id,bid:b.id,key,ik,pick:ik==='chaosbox'?'cb':'ring',u:key+'@'+Date.now(),diff:liveRecDiff(b)||undefined}); arPipSale(); return true; } // b344: 무엇이 나왔는지 PIP 에서 고른 뒤 기록 — b460: 연 순간 감지 난이도 고정
   pendStart(); m[key]=1; const pty=curParty(c,b.id); if(pty>1) modeMap(c,b.type)[key]='s'; save(); render(); // 2인 이상 = 자동 분배
   (ARX.saleQ=ARX.saleQ||[]).push({cid:c.id,bid:b.id,key,ik,u:key+'@'+Date.now()}); arPipSale(); return true; }
 function arSaleCtx(q){ const c=S.characters.find(x=>x.id===q.cid), b=c&&findBoss(q.bid); if(!c||!b||(!q.pick&&!((+dropMap(c,b.type)[q.key]||0)>=1))) return null; const pty=curParty(c,b.id), md=modeMap(c,b.type)[q.key]||'', div=pty>1&&md!=='w'&&md!=='n'?pty:1; return {c,b,div}; }
@@ -1535,11 +1617,11 @@ function arPipSale(){ const P=ARX.pip; if(!P||!P.win||!P.win.document) return; c
   if(el._u===Q[0].u){ const h=el.querySelector('.ar-psh'); if(h) arSetH(h,`<span>${Q[0].pick==='cb'?'어떤 장신구를 획득하셨나요?':Q[0].pick?'상자에서 무엇이 나왔나요?':'수익 기록'}</span>${Q.length>1?`<b>대기 ${Q.length}개</b>`:''}`); return; } // 같은 아이템이면 다시 그리지 않음 (입력 중 포커스 유지)
   el._u=Q[0].u; el._fs=revFeeGet(); el.innerHTML=Q[0].pick?arPipPickH(Q[0],arSaleCtx(Q[0])):arPipSaleH(Q[0],arSaleCtx(Q[0])); arSalePrev(el); }
 /* b344: 반지 상자 = 페이지 반지 창과 같은 고르기(리4·컨4·생명의 연마석(생명 반지만)·꽝), 칠흑 상자 = CHAOS_PICK 아이콘 목록 */
-function arPipPickH(q,x){ const n=ARX.saleQ.length, hd=`<div class="ar-psh"><span>${q.pick==='cb'?'어떤 장신구를 획득하셨나요?':'상자에서 무엇이 나왔나요?'}</span>${n>1?`<b>대기 ${n}개</b>`:''}</div><div class="ar-psi"><span class="rvico">${itemIcon(q.ik)}</span><b class="ar-psn">${esc(ITEMS[q.ik]?.n||q.ik)}</b><span class="muted ar-psb">${esc(x.b.name)}${curParty(x.c,x.b.id)>1?` · ${curParty(x.c,x.b.id)}인 분배`:''}</span></div>`;
+function arPipPickH(q,x){ const n=ARX.saleQ.length, d=q.diff||x.c.bosses[x.b.id]?.diff||'', hd=`<div class="ar-psh"><span>${q.pick==='cb'?'어떤 장신구를 획득하셨나요?':'상자에서 무엇이 나왔나요?'}</span>${n>1?`<b>대기 ${n}개</b>`:''}</div><div class="ar-psi"><span class="rvico">${itemIcon(q.ik)}</span><b class="ar-psn">${esc(ITEMS[q.ik]?.n||q.ik)}</b><span class="muted ar-psb">${esc(x.b.name)}${d?` ${dlvHtml(d)}`:''}${curParty(x.c,x.b.id)>1?` · ${curParty(x.c,x.b.id)}인 분배`:''}</span></div>`;
   const opts=q.pick==='cb'?CHAOS_PICK.map(k=>[k,itemIcon(k),ITEMS[k].n]):[['r4',outIcon('r4'),'리스트레인트 링 4레벨'],['c4',outIcon('c4'),'컨티뉴어스 링 4레벨']].concat(q.ik==='r_life'?[['gl',outIcon('gl'),'생명의 연마석']]:[]).concat([['x','<span class="ricx">✕</span>',q.ik==='r_life'?'셋 다 못 먹었어요':'둘 다 못 먹었어요']]);
   return hd+`<div class="ar-pkg ar-pk-${q.pick}">${opts.map(([k,ic,nm])=>`<button type="button" class="ar-pko" data-pk="${k}">${ic}<span>${esc(nm)}</span></button>`).join('')}</div><div class="ar-psbtn"><button type="button" class="btn ghost" data-ps="skip">기록하지 않기</button></div>`; }
 function arSalePick(q,k){ return recAuto(()=>arSalePick0(q,k)); } // b360
-function arSalePick0(q,k){ const x=arSaleCtx(q); if(!x) return; let ik;
+function arSalePick0(q,k){ const x=arSaleCtx(q); if(!x) return; if(q.diff) applyLiveDiff(x.c,x.b,q.diff); let ik;
   if(q.pick==='ring'){ if(!(k in OUT_LABEL)) return; ik=ringApply(x.c,x.b,q.key,k); } // = chooseRing
   else { if(!CHAOS_PICK.includes(k)) return; pendStart(); chaosApply(x.c,x.b,q.key,k); if(curParty(x.c,x.b.id)>1) modeMap(x.c,x.b.type)[q.key]='s'; save(); render(); ik='cb:'+k; } // = openChaos (2인 이상 = 자동 분배)
   if(!ik){ ARX.saleQ.shift(); return arPipSale(); } // 꽝 = 수익 없음

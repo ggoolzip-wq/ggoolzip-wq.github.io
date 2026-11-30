@@ -501,6 +501,7 @@ function changeDrop(key, delta){
   pendStart();
   if(delta>0 && item==='chaosbox'){ openChaos(key); return; } // 칠흑 장신구 상자: 어떤 장신구인지 고른 뒤 +1
   if(delta>0 && isRing(item)){ openRing(key); return; } // 반지 상자는 결과를 고른 뒤 +1
+  { const live=liveRecDiff(b); if(live && delta>0) applyLiveDiff(c,b,live); } // b460: 모달 없는 자동 기록도 감지 난이도로 맞춤 (확인 취소 없음)
   const m=dropMap(c,b.type);
   if(delta>0){ askBbang(c,b,key,()=>{ m[key]=1; },()=>askRev(c,b,key,item,()=>celebrate(null,item,b))); return; }
   const n=0; delete m[key]; delete modeMap(c,b.type)[key]; { const rm=c[b.type==='monthly'?'mdrev':'drev']; if(rm){ delete rm[key]; if(!Object.keys(rm).length) delete c[b.type==='monthly'?'mdrev':'drev']; } } // 빈 {} 를 남기면 [취소]/[저장] 비교가 어긋남
@@ -509,11 +510,29 @@ function changeDrop(key, delta){
   // (선택/취소 알림 문구 없음 — 2026-10-10)
 }
 /* 반지 상자 결과 선택 모달 (닫기 = 기록 안 함) */
+/* b460: 라이브 자동 기록의 반지·칠흑 팝업·확정은 캐릭터에 저장된 기본 난이도가 아니라, 연 순간에 잡아 둔 실제 감지 난이도를 쓴다.
+   감지값은 대기 맵에서 지워지므로 모달을 띄울 때 고정한다. 수동으로 칩을 누른 기록은 기존처럼 캐릭터 설정을 쓴다. */
+function liveRecDiff(b){
+  if(!REC_AUTO || !b) return '';
+  let d='';
+  try{
+    if(typeof ARX!=='undefined'){
+      if(ARX.det?.diff && (!ARX.det.boss || ARX.det.boss===b.id)) d=ARX.det.diff;
+      else if(ARX.runDiff?.boss===b.id && ARX.runDiff.diff) d=ARX.runDiff.diff;
+    }
+  }catch(e){}
+  return (d && b.diffs.includes(d)) ? d : '';
+}
+function applyLiveDiff(c,b,d){
+  if(!c||!b||!d||!b.diffs.includes(d)) return;
+  const sl=c.bosses[b.id]; if(sl) sl.diff=d;
+}
 let ringPending=null;
 function openRing(key){
   const c=activeChar(); const [slot,item]=key.split('|'); const b=findBoss(slot); if(!c||!b) return;
-  ringPending={cid:c.id,key};
-  const diff=c.bosses[slot]?.diff;
+  const live=liveRecDiff(b);
+  ringPending={cid:c.id,key,diff:live||undefined};
+  const diff=live||c.bosses[slot]?.diff;
   $('#ringBoxIcon').innerHTML=itemIcon(item); $('#ringTitle').textContent=`${ITEMS[item].n} 획득!`;
   const pty=curParty(c,slot);
   $('#ringSub').innerHTML=`${esc(c.name)} · ${esc(b.name)}${diff?` ${dlvHtml(diff)}`:''}${pty>1?` · ${pty}인 파티`:''} — 상자에서 무엇이 나왔나요?`;
@@ -529,6 +548,7 @@ function ringApply(c,b,key,o){ pendStart(); const m=dropMap(c,b.type);
 function chooseRing(o){
   const p=ringPending; if(!p||!(o in OUT_LABEL)) return; closeRing();
   const c=S.characters.find(x=>x.id===p.cid); if(!c) return; const [slot,item]=p.key.split('|'); const b=findBoss(slot);
+  if(p.diff) applyLiveDiff(c,b,p.diff);
   pendStart(); let ik;
   askBbang(c,b,p.key,()=>{ ik=ringApply(c,b,p.key,o); },()=>{
     if(ik) askRev(c,b,p.key,ik,()=>{ if(o==='gl') celebrate(null,'g_life',b); else celebrate(o,null,b); });
@@ -1008,12 +1028,14 @@ const chaosHtml = (outs,n) => { const l=(outs||[]).filter(o=>/^cb:/.test(o)).map
 const chaosApply=(c,b,key,k)=>{ dropMap(c,b.type)[key]=1; outMap(c,b.type)[key]=['cb:'+k]; }; // b344: 칠흑 상자 결과 저장 (모달 · PIP 같이 씀)
 function openChaos(key){
   const c=activeChar(); if(!c) return; document.querySelector('#chaosModal')?.remove();
+  const b0=findBoss(key.split('|')[0]); const live=b0?liveRecDiff(b0):''; // b460: 연 순간 감지 난이도 고정
   const el=document.createElement('div'); el.id='chaosModal'; el.className='modal-bg show cbmodal'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
   el.innerHTML=`<div class="modal cbbox"><button type="button" class="neonBtn nb-mute nb-sm modalx" data-cbpick="" aria-label="닫기">✕</button><h3>어떤 장신구를 획득하셨나요?</h3><div class="cblist">${CHAOS_PICK.map(k=>`<button class="cbopt" data-cbpick="${k}">${itemIcon(k)}<span>${esc(ITEMS[k].n)}</span></button>`).join('')}</div><button class="btn ghost cbcancel" data-cbpick="">취소</button></div>`;
   document.body.appendChild(el);
   el.onclick=e=>{ const t=e.target.closest('[data-cbpick]'); if(!t) return; el.remove(); const k=t.dataset.cbpick;
     if(!k){ if(pend&&pendSig(S)===pendSig(pend.base)) pend=null; render(); return; }
     const cc=S.characters.find(x=>x.id===c.id); const b=findBoss(key.split('|')[0]); if(!cc||!b) return;
+    if(live) applyLiveDiff(cc,b,live);
     pendStart(); askBbang(cc,b,key,()=>chaosApply(cc,b,key,k),()=>askRev(cc,b,key,'cb:'+k,()=>celebrate(null,k,b)),{ico:itemIcon(k),name:ITEMS[k].n}); };
 }
 const OUT_NAME = {r4:'리스트레인트 링 4레벨', c4:'컨티뉴어스 링 4레벨'};
@@ -4214,7 +4236,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b459'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b460'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
