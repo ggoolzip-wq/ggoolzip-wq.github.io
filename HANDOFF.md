@@ -60,6 +60,11 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
+- **b463 (t771u: 챌섭 시세 창, 바깥 클릭으로 닫히지 않게, 2026-12-01)**: 챌섭 시세 모달 배경(오버레이)을 눌러도 창이 닫히지 않게 함. 닫기는 닫기 단추(×)로. 글쇠(Escape)로 닫기는 다른 창(캐릭터·가져오기 등, b445)과 같이 그대로 둠 — 원모님 요청의 핵심은 외부 클릭 차단. 라이브 인식기·에픽빔·보스 수익 기록·소유자 전용 숨김·시세 저장 웹훅은 변경 없음. `dataset.build='b463'`.
+  - 시험: `tests/test_b461_chalsise.py`에 배경 클릭·배경 대상 클릭 시 모달 유지, 닫기 단추로만 닫힘 항목을 추가해 기존 항목과 함께 통과(pageerror 0).
+  - 사진: `/workspace/chall_price_report/외부클릭방지_요약.png`.
+  - 작업 폴더 `/workspace/chal_sise_owner`. 사이트 해시는 푸시 후 보강.
+
 - **b462 (챌섭 시세 저장 시 자동 이미지 제작 알림, 2026-11-30)**: 소유자가 `PUT /api/chal-sise`로 시세를 저장하면, 서버(`ggoolzip-sync`)가 D1 저장 성공 뒤에 `ctx.waitUntil`로 웹훅을 보냄. 시크릿 `CHAL_SISE_WEBHOOK_SECRET`이 있고 본문에 `skipNotify: true`가 아닐 때만 발송. 서명은 `X-Chal-Sise-Signature: t=<unix>,v1=<HMAC-SHA256 hex>`(본문 앞 `t.` 붙임, Stripe 스타일). 웹훅 오류는 저장 성공 응답에 영향 없음. 응답 JSON에 `notified`. 프론트는 저장 성공 시 `저장했어요 · 시세 이미지 자동 제작 알림을 보냈어요 - <한국 시간>` / `저장했어요 - <한국 시간>`. 라이브 인식기·에픽빔·보스 수익 기록·비소유자 숨김은 변경 없음. `dataset.build='b462'`.
   - 시험: `tests/test_b462_webhook.py`(로컬 목 웹훅: 소유자 저장 시 헤더 HMAC 검증 통과, 미로그인 401·다른 계정 404는 웹훅 없음, `skipNotify: true`는 `notified: false`·웹훅 없음) 통과. 기존 `tests/test_b461_chalsise.py`·`tests/test_b461_chalapi.py`도 통과(시험값 127 복구).
   - 사진: `/workspace/chall_price_report/자동연동_요약.png`.

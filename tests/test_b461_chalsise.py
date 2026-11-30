@@ -69,14 +69,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b462", page.evaluate("() => document.documentElement.dataset.build") == "b462")
+        check("guest build b463", page.evaluate("() => document.documentElement.dataset.build") == "b463")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -113,7 +113,7 @@ try:
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -135,6 +135,34 @@ try:
         check('restored 127', restored=='127', restored)
         a1c=page.evaluate("()=>document.querySelector('[data-chal-val=\"a1\"]').value")
         check('form shows 127 after restore', a1c=='127', a1c)
+        # b463: 바깥(배경) 클릭으로는 닫히지 않고, 닫기 단추로만 닫힘
+        pt=page.evaluate("""()=>{
+          const bg=document.getElementById('chalModal');
+          const inner=bg.querySelector('.chalsise');
+          const br=bg.getBoundingClientRect(), ir=inner.getBoundingClientRect();
+          if(ir.x-br.x>24) return {x:br.x+12, y:br.y+br.height/2};
+          if((br.x+br.width)-(ir.x+ir.width)>24) return {x:br.x+br.width-12, y:br.y+br.height/2};
+          if(ir.y-br.y>24) return {x:br.x+br.width/2, y:br.y+12};
+          return {x:br.x+8, y:br.y+8};
+        }""")
+        page.mouse.click(pt['x'], pt['y'])
+        page.wait_for_timeout(200)
+        still=page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')")
+        check('overlay click keeps modal open', still is True, still)
+        page.evaluate("""()=>{
+          const el=document.getElementById('chalModal');
+          el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+        }""")
+        page.wait_for_timeout(150)
+        still2=page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')")
+        check('overlay target click keeps modal open', still2 is True, still2)
+        page.click('#chalClose')
+        page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
+        closed=page.evaluate("()=>!document.getElementById('chalModal').classList.contains('show')")
+        check('close button closes modal', closed is True, closed)
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(OUT,'owner_modal_pc.png'), full_page=False)
         # overflow / errors
         ov=page.evaluate("""()=>{
@@ -149,7 +177,7 @@ try:
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b462'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})

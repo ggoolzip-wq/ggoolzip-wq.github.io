@@ -7490,7 +7490,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b462'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b463'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -7681,7 +7681,7 @@ function wireChalSise(){
   el.dataset.wired='1';
   $('#chalClose')?.addEventListener('click', closeChalSise);
   $('#chalSave')?.addEventListener('click', ()=>{ saveChalSise(); });
-  el.addEventListener('click', ev=>{ if(ev.target===el) closeChalSise(); });
+  el.addEventListener('click', ev=>{ /* b463: 바깥(배경) 클릭으로는 닫지 않음. 닫기는 닫기 단추만. */ });
   $('#chalList')?.addEventListener('click', chalOnListClick);
   el.addEventListener('input', ev=>{ if(ev.target.closest('#chalModal')) chalMarkDirty(); });
 }
