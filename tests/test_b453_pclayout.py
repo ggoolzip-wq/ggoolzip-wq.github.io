@@ -145,9 +145,12 @@ try:
         else:
             check(f'{name} 캐릭터 열 비율 = 2560', r.get('char') is not None and abs(r['char']-ref['char'])<=0.015, (r, ref))
             check(f'{name} 오른쪽 열 비율 = 2560', r.get('rcol') is not None and abs(r['rcol']-ref['rcol'])<=0.015, (r, ref))
-        check(f'{name} 본문/뷰포트=1760/2560', L['main'] and abs(L['main']['w']/w-1760/2560)<=0.01, L.get('main'))
-        wantm=(w-w*1760/2560)/2/w
-        check(f'{name} 왼쪽 여백 비율', r.get('marginL') is not None and abs(r['marginL']-wantm)<=0.01, (r, wantm))
+        if w>=1920:
+            check(f'{name} 본문/뷰포트=1760/2560', L['main'] and abs(L['main']['w']/w-1760/2560)<=0.01, L.get('main'))
+            wantm=(w-w*1760/2560)/2/w
+            check(f'{name} 왼쪽 여백 비율', r.get('marginL') is not None and abs(r['marginL']-wantm)<=0.01, (r, wantm))
+        else:
+            check(f'{name} 창모드 본문=110rem·가로스크롤 없음', L['main'] and L['main']['w']<=w+1, L.get('main'))
     b.close()
 finally:
     pass

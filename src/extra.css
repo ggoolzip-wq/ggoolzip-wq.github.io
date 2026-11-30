@@ -2910,15 +2910,16 @@ html[data-theme=light] body .calcard .calhd h2.calti.calym:is(:hover,:focus-visi
   html.is-pc .toolbar .seg,html.is-pc .toolbar .pbtn,html.is-pc .toolbar .seg button{white-space:nowrap;flex-shrink:0}
 
 
-/* b456: 피씨 모든 너비에서 2560×1440 배치 비율(본문 110rem = 1760/2560)을 네이티브 rem으로 유지.
- * zoom/transform 금지. 루트 글자 크기는 html.is-pc { font-size: calc(100vw / 160) } (style_v1).
- * 가로 최소폭·가로 스크롤 없음. */
-html.is-pc body:not(.arpipw){min-width:0;overflow-x:hidden}
+/* b457: >=1920은 b456과 동일(100vw/160, 2560 배치 비율). 창모드(<1920)는 양쪽 빈 여백을
+ * 줄여 본문(110rem)에 폭을 몰고, 루트 글자에 11px 하한을 둔다. 하한에 걸리면 본문 110rem을
+ * 유지하고 가로 스크롤(overflow-x:auto)로 왼쪽 끝부터 오른쪽 끝까지 이동. zoom/transform 금지. */
+html.is-pc:not(:has(body.arpipw)){overflow-x:auto}
+html.is-pc body:not(.arpipw){min-width:110rem;overflow-x:visible}
 html.is-pc:not(:has(body.arpipw)) .hwrap,
 html.is-pc:not(:has(body.arpipw)) nav.tabs,
 html.is-pc:not(:has(body.arpipw)) .foot,
 html.is-pc:not(:has(body.arpipw)) main{
-  width:100%;max-width:110rem;min-width:0;margin-left:auto;margin-right:auto;box-sizing:border-box
+  width:110rem;max-width:110rem;min-width:110rem;margin-left:auto;margin-right:auto;box-sizing:border-box
 }
 html.is-pc main{grid-template-columns:20rem minmax(0,1fr)}
 html.is-pc .bosslay{grid-template-columns:minmax(0,1fr) 25rem}
