@@ -60,6 +60,14 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
+- **b457 (t752u: 창모드 글씨가 너무 작아, 2026-11-30 11:54:37 KST 배포)**: b456은 좁은 창에서도 2560 비율 그대로 줄여 1280에서 글씨 8px, 700에서 4.375px까지 작아졌음. 큰 화면(2560·1920)은 b456을 그대로 두고, 창모드만 글씨를 읽기 편하게 키움.
+  - 수정: `html.is-pc { font-size: clamp(11px, max(calc(100vw / 160), min(12px, calc((100vw - 24px) / 110))), 16px) }`. 본문 셸은 110rem 고정, 창이 더 좁으면 `overflow-x:auto`로 왼쪽 끝부터 가로 스크롤. `html.is-mobile`은 16px 고정. JS `pcPx`/`pcRem`은 새 루트 글자 크기를 그대로 읽음. `dataset.build='b457'`.
+  - 실측: 2560→16px·본문 1760·여백 400, 1920→12px·본문 1320·여백 300, 가로 스크롤 0(비율 0.6875 유지). 1440→12px·본문 1320·여백 60·스크롤 0. 1280→11.42px·본문 1256·여백 12·스크롤 0(b456 8px 대비 43% 큼). 960·800·700→11px·본문 1210, 왼쪽 잘림 없이 가로 스크롤로 오른쪽 끝 접근. 모바일 요소 좌표·크기 차이 0.
+  - 시험: 신규 `tests/test_b457_pc_windowed_font.py` 통과. 기존 b334·b337·b338·b340·b368·b400_auto·b400_calendar·b445·b447·b451·b453·b455·b456(창모드 스크롤·글씨 정책에 맞게 개정) 통과. b382·b412의 미래 일정 칸 검사는 오늘(11-30) 내일이 12월이라 월간 달력에 안 보여 origin/main에서도 동일하게 실패(이번 변경과 무관).
+  - 사진: `/workspace/reward_report_1114/pc_windowed_font/01_창모드_글씨크기_전후비교.png`·`02_전체화면_유지확인.png`·`03_쉬운요약.png`.
+  - 작업 폴더 `/workspace/pc_layout_fix/repo`, 브랜치 `b457-pc-windowed-font`.
+  - 배포: 일반 병합 `49e1779` (`Merge b457 (b457-pc-windowed-font)`), 기능 `46bada3`. 11:54:37 KST 일반 push. Cloudflare·GitHub Pages 모두 성공. 두 사이트(`https://bossmaple.pages.dev/`, `https://ggoolzip-wq.github.io/`) HTML sha256 `a992feaec131a70a`(전체 `a992feaec131a70a0c898424075db4ad3daf8cd00a8dd8865ab7ed568906fa2f`) 일치, `data-build=b457`, zoom=1, transform=none, pageerror 0.
+
 - **b456 (t738u: 피씨 모든 해상도를 2560×1440 배치 비율로, zoom 없이 rem으로 선명하게, 2026-11-29 17:51:22 KST 배포)**: 원모님이 b455를 “롤백처럼” 보신 점을 바로잡음. b455는 zoom을 빼고 1760px 본문을 그대로 그려 1920에서 2560보다 커 보이고, 1280·창모드에서는 가로 스크롤이 생기며 2560 배치가 깨졌음. b453의 zoom은 래스터 축소로 글자가 흐렸음.
   - 수정: `zoom`/`transform: scale` 없이 `html.is-pc { font-size: calc(100vw / 160) }` (2560에서 16px, 1920에서 12px, 1280에서 8px, 700에서 4.375px). 레이아웃 px는 rem(÷16)으로 변환. 1–2px 테두리·외곽선은 px 유지. 본문 셸 110rem(1760/2560=0.6875), 캐릭터 열 20rem, 오른쪽 열 25rem. 가로 최소폭·가로 스크롤 없음. `html.is-mobile { font-size: 16px }` 고정. JS 디자인 상수는 `pcPx`/`pcRem`. `dataset.build='b456'`.
   - 시험: 신규 `tests/test_b456_pc1440_crisp.py` 통과(2560·1920·1440·1280·700 모두 zoom=1, transform=none, 가로 스크롤 0, 본문/뷰포트=0.6875, 3단 비율 일치, 루트 글자=100vw/160, pageerror 0). 390×844 모바일은 b455와 픽셀 차이 0. 기존 b334·b337·b338·b340·b368·b382·b400_auto·b400_calendar·b412·b445·b447·b451·b453·b455(비율 검사로 개정) 통과. Playwright Chromium에서 700 창모드 루트 4.375px 클램프 없음.
