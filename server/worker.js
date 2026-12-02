@@ -15,6 +15,7 @@
  *   POST /api/admin/decide {user, action: approve|reject|kick (block|unblock 은 예전 호환)}. b78: kick = 그 사용자의 등록 키·데이터·세션 전부 삭제(넥슨 계정이 완전히 풀려 나중에 새로 가입 가능). 관리자가 아니면 403 not_admin.
  * b461: 챌섭 시세 기록(소유자=관리자만). GET/PUT /api/chal-sise — 로그인 세션의 users.id 가 ADMIN_USER 일 때만. 아니면 404. 로그인/GET /api/me 에 chalOwner 플래그.
  * b462: PUT /api/chal-sise 저장 성공 후 CHAL_SISE_WEBHOOK_SECRET 이 있고 skipNotify 가 아니면 ctx.waitUntil 로 시세 이미지 자동 제작 웹훅 발송. 응답에 notified. 웹훅 오류는 저장 성공 응답에 영향 없음.
+ * b464: notifyTo 'cazlfls2' 는 CHAL_SISE_WEBHOOK_URL_2 / CHAL_SISE_WEBHOOK_SECRET_2 로만 발송(기본 URL 은 두 번째 자동화). 그 외(maple·생략)는 기존 URL/시크릿. skipNotify:true 는 발송 없음. 본문은 event·updated_kst·date·vals·groups·memo·ringNote. 응답 notifyTo 는 실제로 보낸 곳.
  * 초대 비밀번호(친구 전용, b67 에서 폐지): 로그인 전에 기기마다 한 번 POST /api/invite {pass} → 기기 표(device ticket, 365일).
  *   서버는 비밀번호 해시만 secret SITE_PASS_HASH 로 보관 (= sha256('ggoolzip-invite:' + 앞뒤 공백 뺀 비밀번호), 대소문자 구분).
  *   SITE_PASS_HASH 가 없으면 로그인 전부 거부(fail closed). 비밀번호를 바꾸면 기존 기기 표로는 새 로그인이 안 됨(이미 로그인한 세션은 유지).
@@ -711,22 +712,39 @@ async function chalSiseHmacHex(secret, message) {
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-async function chalSiseNotify(env, nowKst, date) {
+const CHAL_WEBHOOK_URL = 'https://api2.cursor.sh/automations/webhook/bc3ffe03-c811-5fa6-be5c-b4df7816bee7';
+const CHAL_WEBHOOK_URL_2 = 'https://api2.cursor.sh/automations/webhook/bb523c34-b154-5982-927f-41573dc7d74e';
+function chalNotifyTarget(b) {
+  if (!b || b.skipNotify === true) return '';
+  return String(b.notifyTo || '').trim() === 'cazlfls2' ? 'cazlfls2' : 'maple';
+}
+function chalNotifyConf(env, target) {
+  if (target === 'cazlfls2') {
+    return {
+      secret: String(env.CHAL_SISE_WEBHOOK_SECRET_2 || '').trim(),
+      url: String(env.CHAL_SISE_WEBHOOK_URL_2 || CHAL_WEBHOOK_URL_2).trim(),
+    };
+  }
+  return {
+    secret: String(env.CHAL_SISE_WEBHOOK_SECRET || '').trim(),
+    url: String(env.CHAL_SISE_WEBHOOK_URL || CHAL_WEBHOOK_URL).trim(),
+  };
+}
+async function chalSiseNotify(env, target, payload) {
   try {
-    const secret = String(env.CHAL_SISE_WEBHOOK_SECRET || '').trim();
-    if (!secret) return;
-    const url = String(env.CHAL_SISE_WEBHOOK_URL || 'https://api2.cursor.sh/automations/webhook/bc3ffe03-c811-5fa6-be5c-b4df7816bee7').trim();
-    const body = JSON.stringify({ event: 'chal_sise_saved', updated_kst: nowKst, date: date || '' });
+    const conf = chalNotifyConf(env, target);
+    if (!conf.secret || !conf.url) return;
+    const body = JSON.stringify(payload);
     const ts = Math.floor(Date.now() / 1000);
-    const v1 = await chalSiseHmacHex(secret, ts + '.' + body);
-    const res = await fetch(url, {
+    const v1 = await chalSiseHmacHex(conf.secret, ts + '.' + body);
+    const res = await fetch(conf.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Chal-Sise-Signature': 't=' + ts + ',v1=' + v1 },
       body,
     });
-    if (!res.ok) console.log('chal webhook', res.status, await res.text().catch(() => ''));
+    if (!res.ok) console.log('chal webhook', target, res.status, await res.text().catch(() => ''));
   } catch (e) {
-    console.log('chal webhook', String(e && e.stack || e));
+    console.log('chal webhook', target, String(e && e.stack || e));
   }
 }
 
@@ -940,14 +958,23 @@ async function route(req, env, ctx) {
     const text = JSON.stringify(data);
     if (text.length > CHAL_MAX) throw new HttpError(413, 'too_large', '시세 데이터가 너무 큽니다');
     await env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(now, kst, text).run();
-    // b462: 저장 성공 뒤에만 웹훅. 시크릿 없거나 skipNotify:true 이면 발송하지 않음. 웹훅 실패는 저장 응답에 영향 없음.
+    // b462/b464: 저장 성공 뒤에만 웹훅. skipNotify 이거나 그 목적지의 시크릿이 없으면 발송하지 않음. 웹훅 실패는 저장 응답에 영향 없음.
+    const notifyTo = chalNotifyTarget(b);
+    const conf = notifyTo ? chalNotifyConf(env, notifyTo) : null;
     let notified = false;
-    const secret = String(env.CHAL_SISE_WEBHOOK_SECRET || '').trim();
-    if (secret && b.skipNotify !== true && ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(chalSiseNotify(env, kst, data.date));
+    if (conf && conf.secret && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(chalSiseNotify(env, notifyTo, {
+        event: 'chal_sise_saved',
+        updated_kst: kst,
+        date: data.date,
+        vals: data.vals,
+        groups: data.groups,
+        memo: data.memo,
+        ringNote: data.ringNote,
+      }));
       notified = true;
     }
-    return json(200, { ...chalSiseOut({ updated_at: now, updated_kst: kst, data: text }), notified });
+    return json(200, { ...chalSiseOut({ updated_at: now, updated_kst: kst, data: text }), notified, notifyTo: notified ? notifyTo : '' });
   }
   if (p === '/api/state/meta' && M === 'GET') return json(200, stateOut(await env.DB.prepare('SELECT rev, updated_at, saved_at FROM state WHERE user_id=?').bind(me.userId).first(), false));
   if (p === '/api/state' && M === 'GET') return json(200, stateOut(await stateRow(env, me.userId)));

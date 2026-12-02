@@ -26,6 +26,7 @@ SETUP_CHARS="""()=>{
 }"""
 MOCK=r"""(owner)=>{
   window.__chalStore=null;
+  window.__chalPuts=[];
   const orig=window.fetch.bind(window);
   window.fetch=async (url,opt={})=>{
     const u=String(url);
@@ -39,7 +40,10 @@ MOCK=r"""(owner)=>{
       const method=(opt.method||'GET').toUpperCase();
       if(method==='PUT'){
         const body=JSON.parse(opt.body||'{}');
-        window.__chalStore={date:body.date||'',vals:body.vals||{},groups:body.groups||[],memo:body.memo||'',ringNote:body.ringNote||'',unit:'억',updatedAt:Date.now(),updatedKst:'2026-11-30 21:50:00',chalOwner:true,notified:true};
+        const skip=body.skipNotify===true;
+        const to=skip?'':(body.notifyTo==='cazlfls2'?'cazlfls2':'maple');
+        window.__chalPuts.push({skip:skip,notifyTo:body.notifyTo||'',to:to,a1:(body.vals||{}).a1||''});
+        window.__chalStore={date:body.date||'',vals:body.vals||{},groups:body.groups||[],memo:body.memo||'',ringNote:body.ringNote||'',unit:'억',updatedAt:Date.now(),updatedKst:'2026-12-02 18:40:00',chalOwner:true,notified:!skip,notifyTo:to};
         return new Response(JSON.stringify(window.__chalStore),{status:200,headers:{'Content-Type':'application/json'}});
       }
       const seed=CHAL_SISE_CAT;
@@ -69,14 +73,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b463", page.evaluate("() => document.documentElement.dataset.build") == "b463")
+        check("guest build b464", page.evaluate("() => document.documentElement.dataset.build") == "b464")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -113,7 +117,7 @@ try:
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -135,6 +139,31 @@ try:
         check('restored 127', restored=='127', restored)
         a1c=page.evaluate("()=>document.querySelector('[data-chal-val=\"a1\"]').value")
         check('form shows 127 after restore', a1c=='127', a1c)
+        note=page.evaluate("()=>document.getElementById('chalNote').textContent")
+        last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
+        check('maple status names destination', 'maple로 알림을 보냈어요' in (note or ''), note)
+        check('maple button hits maple', bool(last) and last.get('notifyTo')=='maple' and last.get('skip') is False and last.get('a1')=='127', last)
+        labels=page.evaluate("()=>['#chalSave','#chalSend2','#chalSaveOnly'].map(s=>document.querySelector(s).textContent)")
+        check('three button labels', labels==['maple 보내기','cazlfls2 보내기','저장만 하기'], labels)
+        lay=page.evaluate("""()=>{
+          const rs=[...document.querySelectorAll('.chalsends .neonBtn')].map(b=>b.getBoundingClientRect());
+          return {tops:rs.map(r=>Math.round(r.top)), heights:rs.map(r=>Math.round(r.height)), lefts:rs.map(r=>Math.round(r.left)), rights:rs.map(r=>Math.round(r.right))};
+        }""")
+        check('pc send buttons one row', max(lay['tops'])-min(lay['tops'])<=2 and len(set(lay['heights']))==1 and lay['rights'][0]<=lay['lefts'][1] and lay['rights'][1]<=lay['lefts'][2], lay)
+        page.fill('[data-chal-val="a1"]', '131')
+        page.click('#chalSend2')
+        page.wait_for_function("()=>/cazlfls2로 알림을 보냈어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
+        check('cazlfls2 button hits cazlfls2', bool(last) and last.get('notifyTo')=='cazlfls2' and last.get('to')=='cazlfls2' and last.get('skip') is False and last.get('a1')=='131', last)
+        page.fill('[data-chal-val="a1"]', '132')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
+        check('save only sends no notify', bool(last) and last.get('skip') is True and last.get('notifyTo')=='' and last.get('to')=='' and last.get('a1')=='132', last)
+        page.fill('[data-chal-val="a1"]', '127')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        check('restored 127 after button checks', page.evaluate("()=>window.__chalStore && window.__chalStore.vals.a1")=='127')
         # b463: 바깥(배경) 클릭으로는 닫히지 않고, 닫기 단추로만 닫힘
         pt=page.evaluate("""()=>{
           const bg=document.getElementById('chalModal');
@@ -159,25 +188,66 @@ try:
         page.click('#chalClose')
         page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
         closed=page.evaluate("()=>!document.getElementById('chalModal').classList.contains('show')")
-        check('close button closes modal', closed is True, closed)
+        confirm_hidden=page.evaluate("()=>document.getElementById('chalConfirm').hidden")
+        check('clean close hides modal', closed is True, closed)
+        check('clean close skips confirm', confirm_hidden is True, confirm_hidden)
         page.click('#svChalHdr')
         page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(OUT,'owner_modal_pc.png'), full_page=False)
-        # overflow / errors
         ov=page.evaluate("""()=>{
           const el=document.querySelector('#chalModal .chalsise');
           const r=el.getBoundingClientRect();
           return {vw:innerWidth, right:r.right, overflow:r.right>innerWidth+2};
         }""")
         check('pc modal no overflow', not ov['overflow'], ov)
+        # b464: 수정이 있으면 ×·Escape 가 확인을 연다. 배경 클릭은 여전히 닫지 않음.
+        page.fill('[data-chal-val="a1"]', '129')
+        page.mouse.click(pt['x'], pt['y'])
+        page.wait_for_timeout(150)
+        check('dirty overlay keeps modal', page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)
+        check('dirty overlay does not confirm', page.evaluate("()=>document.getElementById('chalConfirm').hidden") is True)
+        puts_before=page.evaluate("()=>window.__chalPuts.length")
+        page.click('#chalClose')
+        page.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")
+        check('dirty close keeps modal', page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)
+        cleave=page.evaluate("()=>['#chalLeaveSave','#chalLeaveDiscard'].map(s=>document.querySelector(s).textContent)")
+        check('confirm choices', cleave==['저장하고 나가기','저장하지 않고 나가기'], cleave)
+        page.screenshot(path=os.path.join(OUT,'b464_confirm_pc.png'), full_page=False)
+        page.click('#chalLeaveDiscard')
+        page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
+        check('discard sends nothing', page.evaluate("()=>window.__chalPuts.length")==puts_before, page.evaluate("()=>window.__chalPuts.length"))
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.querySelector('[data-chal-val=\"a1\"]') && document.querySelector('[data-chal-val=\"a1\"]').value==='127'")
+        page.keyboard.press('Escape')
+        page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
+        check('clean escape closes', page.evaluate("()=>!document.getElementById('chalModal').classList.contains('show') && document.getElementById('chalConfirm').hidden") is True)
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(200)
+        page.fill('[data-chal-val="a1"]', '130')
+        page.keyboard.press('Escape')
+        page.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")
+        check('dirty escape keeps modal', page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)
+        page.click('#chalLeaveSave')
+        page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
+        last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
+        check('leave-save is save only', last and last.get('skip') is True and last.get('to')=='' and last.get('a1')=='130', last)
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(150)
+        page.fill('[data-chal-val="a1"]', '127')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        page.click('#chalClose')
+        page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
         page.close()
 
         # --- owner mobile ---
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b463'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -198,7 +268,22 @@ try:
           return {vw:innerWidth, right:r.right, overflow:r.right>innerWidth+4};
         }""")
         check('mobile modal no overflow', not ov2['overflow'], ov2)
+        mlabels=mpage.evaluate("()=>['#chalSave','#chalSend2','#chalSaveOnly'].map(s=>document.querySelector(s).textContent)")
+        check('mobile button labels', mlabels==['maple 보내기','cazlfls2 보내기','저장만 하기'], mlabels)
+        mlay=mpage.evaluate("""()=>{
+          const rs=[...document.querySelectorAll('.chalsends .neonBtn')].map(b=>b.getBoundingClientRect());
+          return {tops:rs.map(r=>r.top), bottoms:rs.map(r=>r.bottom), lefts:rs.map(r=>Math.round(r.left)), widths:rs.map(r=>Math.round(r.width)), vw:innerWidth, right:Math.round(rs[rs.length-1].right)};
+        }""")
+        stacked=mlay['tops'][1]>=mlay['bottoms'][0]-1 and mlay['tops'][2]>=mlay['bottoms'][1]-1 and max(mlay['lefts'])-min(mlay['lefts'])<=2
+        check('mobile send buttons stacked', stacked and mlay['right']<=mlay['vw']+2, mlay)
         mpage.screenshot(path=os.path.join(OUT,'owner_modal_mobile.png'), full_page=False)
+        mpage.fill('[data-chal-val="a1"]', '129')
+        mpage.click('#chalClose')
+        mpage.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")
+        check('mobile dirty close keeps modal', mpage.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)
+        mpage.screenshot(path=os.path.join(OUT,'b464_confirm_mobile.png'), full_page=False)
+        mpage.click('#chalLeaveDiscard')
+        mpage.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
         mctx.close()
         browser.close()
 finally:
