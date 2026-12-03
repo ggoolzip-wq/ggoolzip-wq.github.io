@@ -69,16 +69,16 @@ try:
     st,j=req(base+'/api/chal-sise', token='x'*24)
     check('bad token 401', st==401, (st,j))
 
-    now=int(time.time()*1000)
+    now=int(time.time()*1000)  # created_at 은 auth_epoch 보다 뒤여야 함. d1 execute 가 1초를 넘기면 now+1초 세션은 첫 요청의 epoch 정리에 지워진다.
     owner_tok='ownertoken_b461_abcdefghijklmnopqrstuv'
     other_tok='othertoken_b461_abcdefghijklmnopqrstuv'
     sql=f"""
 INSERT OR IGNORE INTO users (id,created_at,last_login) VALUES ('owner-test-id',{now},{now});
 INSERT OR IGNORE INTO users (id,created_at,last_login) VALUES ('other-test-id',{now},{now});
 INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires_at,label)
-  VALUES ('{sha(owner_tok)}','owner-test-id',{now+1000},{now+1000},{now+86400*1000*30},'t');
+  VALUES ('{sha(owner_tok)}','owner-test-id',{now+600000},{now+600000},{now+86400*1000*40},'t');
 INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires_at,label)
-  VALUES ('{sha(other_tok)}','other-test-id',{now+1000},{now+1000},{now+86400*1000*30},'t');
+  VALUES ('{sha(other_tok)}','other-test-id',{now+600000},{now+600000},{now+86400*1000*40},'t');
 """
     r=wrangler('d1','execute','ggoolzip-sync','--local','--command',sql)
     check('insert sessions', r.returncode==0, r.stderr[-300:]+r.stdout[-200:])
