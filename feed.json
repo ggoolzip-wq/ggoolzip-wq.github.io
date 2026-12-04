@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-04T10:02:48+09:00",
+ "updatedAt": "2026-12-04T10:05:52+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
@@ -219,7 +219,7 @@
   "ocr": {
    "image": "https://lwi.nexon.com/maplestory/2026/1122_sundaymaple/261206_3DKA03JDKG.png",
    "ok": true,
-   "at": "2026-12-04T10:02:39+09:00",
+   "at": "2026-12-04T10:05:43+09:00",
    "tries": 1,
    "lines": [
     "메이플 스토리",
