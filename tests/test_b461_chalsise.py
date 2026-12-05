@@ -73,14 +73,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b464", page.evaluate("() => document.documentElement.dataset.build") == "b464")
+        check("guest build b465", page.evaluate("() => document.documentElement.dataset.build") == "b465")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -109,6 +109,68 @@ try:
         check('seed 루컨마 33% 127', a1=='127', a1)
         check('seed 펫 합산 185.2', e4=='185.2', e4)
         check('seed 루컨마 렙당2 330', a2r=='330', a2r)
+
+        def fields_of(name):
+            return page.evaluate("""(name)=>{
+              const cards=[...document.querySelectorAll('#chalList .chalcard')];
+              const c=cards.find(el=>el.querySelector('.chalname')?.value===name);
+              if(!c) return null;
+              return [...c.querySelectorAll('.chalrow')].map(row=>({
+                id:row.querySelector('[data-chal-val]')?.getAttribute('data-chal-val'),
+                lab:row.querySelector('.challabel')?.value,
+                val:row.querySelector('[data-chal-val]')?.value
+              }));
+            }""", name)
+        expect_three=[
+          ('마이링',['c6_44','c8','c9','c10'],['','54.4','115.5','318.1']),
+          ('가엔링',['c11_44','c13','c14','c15'],['','80','170.1','467.7']),
+          ('데브펜',['c16_44','c18','c19','c20'],['','54','114.4','314.8']),
+        ]
+        for name,ids,vals in expect_three:
+            rows=fields_of(name)
+            got_ids=[r['id'] for r in (rows or [])]
+            got_labs=[r['lab'] for r in (rows or [])]
+            got_vals=[r['val'] for r in (rows or [])]
+            check(name+' 칸은 44%급과 22·23·24성만', got_labs==['44%급','22성','23성','24성'] and got_ids==ids, rows)
+            check(name+' 옛 칸 없음', not any(x in ''.join(got_labs) for x in ['33%','에디','150급','추옵','전승']), got_labs)
+            check(name+' 스타포스·44%급 값', got_vals==vals, rows)
+        for name,vid,val in [('쌍드 데브펜','d1','63'),('드메 가엔링','d5','40'),('드메 마이링','d6','40')]:
+            rows=fields_of(name)
+            check(name+' 드메 그대로', rows==[{'id':vid,'lab':'가격','val':val}], rows)
+        # 서버에 옛 칸이 남아 있어도 열면 새 칸으로 맞춤
+        page.evaluate("""()=>{
+          const seed=CHAL_SISE_CAT;
+          const groups=JSON.parse(JSON.stringify(seed.groups));
+          for(const g of groups){
+            for(const it of (g.items||[])){
+              if(it.n==='마이링') it.f=[{id:'c6',l:'33% 전승'},{id:'c7',l:'18%↑ 에디',r:true},{id:'c8',l:'22성'},{id:'c9',l:'23성'},{id:'c10',l:'24성'}];
+              if(it.n==='가엔링') it.f=[{id:'c11',l:'33% 전승'},{id:'c12',l:'18%↑ 에디',r:true},{id:'c13',l:'22성'},{id:'c14',l:'23성'},{id:'c15',l:'24성'}];
+              if(it.n==='데브펜') it.f=[{id:'c16',l:'33% 전승'},{id:'c17',l:'18%↑ 에디',r:true},{id:'c18',l:'22성'},{id:'c19',l:'23성'},{id:'c20',l:'24성'},{id:'c21',l:'150급 추옵 전승'}];
+            }
+          }
+          window.__chalStore={date:seed.date,vals:{...seed.vals,c6:'78',c7:'250',c16:'100',c21:'25'},groups,memo:'',unit:'억',updatedAt:3,updatedKst:'2026-12-06 00:10:00',chalOwner:true};
+        }""")
+        page.evaluate("()=>{ closeChalSise(true); }")
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(400)
+        for name,ids,vals in expect_three:
+            rows=fields_of(name)
+            check('옛 저장 '+name+' 도 새 칸', [r['id'] for r in (rows or [])]==ids and [r['lab'] for r in (rows or [])]==['44%급','22성','23성','24성'] and [r['val'] for r in (rows or [])]==vals, rows)
+        page.fill('[data-chal-val="c6_44"]', '90')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        saved44=page.evaluate("()=>window.__chalStore && window.__chalStore.vals.c6_44")
+        check('44%급 저장', saved44=='90', saved44)
+        page.evaluate("()=>{ closeChalSise(true); }")
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(300)
+        back=page.evaluate("()=>document.querySelector('[data-chal-val=\"c6_44\"]').value")
+        check('44%급 다시 불러옴', back=='90', back)
+        page.fill('[data-chal-val="c6_44"]', '')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         # save + reload
         page.fill('[data-chal-val="a1"]', '128')
         page.click('#chalSave')
@@ -117,7 +179,7 @@ try:
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -195,6 +257,18 @@ try:
         page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(OUT,'owner_modal_pc.png'), full_page=False)
+        clip=page.evaluate("""()=>{
+          const names=['마이링','가엔링','데브펜'];
+          const cards=[...document.querySelectorAll('#chalList .chalcard')].filter(el=>names.includes(el.querySelector('.chalname')?.value));
+          if(!cards.length) return null;
+          cards[0].scrollIntoView({block:'center'});
+          const rs=cards.map(c=>c.getBoundingClientRect());
+          const x=Math.max(0, Math.min(...rs.map(r=>r.x))-8);
+          const y=Math.max(0, Math.min(...rs.map(r=>r.y))-8);
+          return {x,y,width:Math.max(...rs.map(r=>r.right))+8-x,height:Math.max(...rs.map(r=>r.bottom))+8-y};
+        }""")
+        if clip and clip.get('width')>0 and clip.get('height')>0:
+            page.screenshot(path=os.path.join(OUT,'b465_three_pc.png'), clip=clip)
         ov=page.evaluate("""()=>{
           const el=document.querySelector('#chalModal .chalsise');
           const r=el.getBoundingClientRect();
@@ -247,7 +321,7 @@ try:
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b464'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -277,6 +351,20 @@ try:
         stacked=mlay['tops'][1]>=mlay['bottoms'][0]-1 and mlay['tops'][2]>=mlay['bottoms'][1]-1 and max(mlay['lefts'])-min(mlay['lefts'])<=2
         check('mobile send buttons stacked', stacked and mlay['right']<=mlay['vw']+2, mlay)
         mpage.screenshot(path=os.path.join(OUT,'owner_modal_mobile.png'), full_page=False)
+        mclip=mpage.evaluate("""()=>{
+          const names=['마이링','가엔링','데브펜'];
+          const cards=[...document.querySelectorAll('#chalList .chalcard')].filter(el=>names.includes(el.querySelector('.chalname')?.value));
+          if(!cards.length) return null;
+          cards[0].scrollIntoView({block:'center'});
+          const rs=cards.map(c=>c.getBoundingClientRect());
+          const x=Math.max(0, Math.min(...rs.map(r=>r.x))-8);
+          const y=Math.max(0, Math.min(...rs.map(r=>r.y))-8);
+          const width=Math.min(innerWidth, Math.max(...rs.map(r=>r.right))+8)-x;
+          const height=Math.min(innerHeight, Math.max(...rs.map(r=>r.bottom))+8)-y;
+          return {x,y,width,height};
+        }""")
+        if mclip and mclip.get('width')>0 and mclip.get('height')>0:
+            mpage.screenshot(path=os.path.join(OUT,'b465_three_mobile.png'), clip=mclip)
         mpage.fill('[data-chal-val="a1"]', '129')
         mpage.click('#chalClose')
         mpage.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")

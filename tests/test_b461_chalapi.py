@@ -105,6 +105,28 @@ INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires
     vals['a1']='127'
     st4,j4=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals,'groups':groups,'memo':''})
     check('owner restore 127', st4==200 and j4.get('vals',{}).get('a1')=='127', j4.get('vals',{}).get('a1'))
+    def fields(js, name):
+        for g in js.get('groups') or []:
+            for it in g.get('items') or []:
+                if it.get('n')==name:
+                    return [(f.get('id'), f.get('l'), bool(f.get('r'))) for f in it.get('f') or []]
+        return None
+    expect44=[('c6_44','44%급',False),('c8','22성',False),('c9','23성',False),('c10','24성',False)]
+    check('GET 마이링 44%급 칸', fields(j,'마이링')==expect44, fields(j,'마이링'))
+    check('GET 가엔링 44%급 칸', [t[1] for t in (fields(j,'가엔링') or [])]==['44%급','22성','23성','24성'], fields(j,'가엔링'))
+    check('GET 데브펜 44%급 칸', [t[1] for t in (fields(j,'데브펜') or [])]==['44%급','22성','23성','24성'] and 'c21' not in [t[0] for t in (fields(j,'데브펜') or [])], fields(j,'데브펜'))
+    check('GET 드메 마이링 그대로', fields(j,'드메 마이링')==[('d6','가격',False)], fields(j,'드메 마이링'))
+    old_groups=json.loads(json.dumps(groups))
+    for g in old_groups:
+        for it in g.get('items') or []:
+            if it.get('n')=='마이링':
+                it['f']=[{'id':'c6','l':'33% 전승'},{'id':'c7','l':'18%↑ 에디','r':True},{'id':'c8','l':'22성'},{'id':'c9','l':'23성'},{'id':'c10','l':'24성'}]
+    st5,j5=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals,'groups':old_groups,'memo':''})
+    check('PUT 옛 칸을 새 칸으로', st5==200 and fields(j5,'마이링')==expect44, fields(j5,'마이링'))
+    st6,j6=req(base+'/api/chal-sise', token=owner_tok)
+    check('재조회도 새 칸', st6==200 and fields(j6,'마이링')==expect44, fields(j6,'마이링'))
+    st7,j7=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals,'groups':groups,'memo':''})
+    check('형식 복구', st7==200 and j7.get('vals',{}).get('a1')=='127', j7.get('vals',{}).get('a1'))
 finally:
     proc.terminate()
     try: proc.wait(timeout=8)

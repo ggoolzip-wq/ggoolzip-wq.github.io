@@ -4240,7 +4240,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b464'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b465'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4296,7 +4296,18 @@ let chalBase='', chalSaved=null, chalSaving=false;
 function chalCopy(v){ return JSON.parse(JSON.stringify(v||[])); }
 function chalDefault(){
   const c=CHAL_SISE_CAT||{};
-  return {date:c.date||'', vals:{...(c.vals||{})}, groups:chalCopy(c.groups||[]), memo:c.memo||'', updatedKst:'', dirty:false};
+  return {date:c.date||'', vals:{...(c.vals||{})}, groups:chalApplyGrade44(chalCopy(c.groups||[])), memo:c.memo||'', updatedKst:'', dirty:false};
+}
+const CHAL_GRADE44={마이링:{id:'c6_44',stars:[['c8','22성'],['c9','23성'],['c10','24성']]},가엔링:{id:'c11_44',stars:[['c13','22성'],['c14','23성'],['c15','24성']]},데브펜:{id:'c16_44',stars:[['c18','22성'],['c19','23성'],['c20','24성']]}};
+function chalApplyGrade44(groups){
+  return (groups||[]).map(g=>({
+    ...g,
+    items:(g.items||[]).map(it=>{
+      const spec=CHAL_GRADE44[it.n];
+      if(!spec) return it;
+      return {...it, f:[{id:spec.id,l:'44%급'},...spec.stars.map(([id,l])=>({id,l}))]};
+    })
+  }));
 }
 function chalIcon(path){ const ic=(CHAL_SISE_CAT&&CHAL_SISE_CAT.icons)||{}; return path?ic[path]||'':''; }
 function chalNewId(prefix){ return (prefix||'f')+'_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4); }
@@ -4378,10 +4389,10 @@ async function openChalSise(){
   const el=$('#chalModal'); if(!el) return;
   el.classList.add('show');
   const n=$('#chalNote'); if(n){ n.textContent='불러오는 중…'; n.className='chalnote'; }
-  chalPaint(chalState.groups?.length?chalState:chalDefault());
+  chalPaint(chalState.groups?.length?{...chalState, groups:chalApplyGrade44(chalCopy(chalState.groups))}:chalDefault());
   try{
     const r=await svFetch('/api/chal-sise');
-    chalState={date:r.date||'', vals:r.vals||{}, groups:chalCopy(r.groups||[]), memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false};
+    chalState={date:r.date||'', vals:r.vals||{}, groups:chalApplyGrade44(chalCopy(r.groups||[])), memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false};
     chalPaint(chalState);
   }catch(e){
     if(n){ n.textContent=e.message||'불러오지 못했어요'; n.className='chalnote err'; }
@@ -4401,7 +4412,7 @@ async function saveChalSise(mode){
   else body.notifyTo=mode==='cazlfls2'?'cazlfls2':'maple';
   try{
     const r=await svFetch('/api/chal-sise',{method:'PUT',body});
-    chalState={date:r.date||date, vals:r.vals||vals, groups:chalCopy(r.groups||groups), memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false};
+    chalState={date:r.date||date, vals:r.vals||vals, groups:chalApplyGrade44(chalCopy(r.groups||groups)), memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false};
     chalPaint(chalState);
     const kst=r.updatedKst||'';
     let msg, toastMsg;
