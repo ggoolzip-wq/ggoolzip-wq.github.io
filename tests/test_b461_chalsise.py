@@ -73,14 +73,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b466'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b465", page.evaluate("() => document.documentElement.dataset.build") == "b465")
+        check("guest build b466", page.evaluate("() => document.documentElement.dataset.build") == "b466")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -100,15 +100,39 @@ try:
         page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
         page.wait_for_timeout(400)
         names=page.evaluate("()=>[...document.querySelectorAll('#chalList .chalname')].map(e=>e.value)")
-        expect=['루컨마','마깃안','몽벨','거공','고근','커포','모자','장갑','상의','하의','신발','망토','견장','아델 보조','미트라','마도서','언컨','마이링','가엔링','데브펜','쌍드 데브펜','쌍드 커포링','드메 파풀마 / 블빈마','드메 루컨마','드메 가엔링','드메 마이링','드메 실블링','창세의 뱃지','마라벨','부티크 액션 칭호','펫 (자석펫 + D라벨)']
+        expect=['메포 시세','잠재 전승권','추옵 전승권','루컨마','마깃안','몽벨','거공','고근','커포','모자','장갑','상의','하의','신발','망토','견장','아델 보조','미트라','마도서','언컨','마이링','가엔링','데브펜','쌍드 데브펜','쌍드 커포링','드메 파풀마 / 블빈마','드메 루컨마','드메 가엔링','드메 마이링','드메 실블링','창세의 뱃지','마라벨','부티크 액션 칭호','펫 (자석펫 + D라벨)']
         missing=[n for n in expect if n not in names]
-        check('owner all 31 items', len(names)==31 and not missing, {'count':len(names),'missing':missing,'got':names})
+        check('owner all 34 items', len(names)==34 and not missing, {'count':len(names),'missing':missing,'got':names})
         a1=page.evaluate("()=>document.querySelector('[data-chal-val=\"a1\"]').value")
         e4=page.evaluate("()=>document.querySelector('[data-chal-val=\"e4\"]').value")
         a2r=page.evaluate("()=>document.querySelector('[data-chal-val=\"a2_r\"]').value")
         check('seed 루컨마 33% 127', a1=='127', a1)
         check('seed 펫 합산 185.2', e4=='185.2', e4)
         check('seed 루컨마 렙당2 330', a2r=='330', a2r)
+        top=page.evaluate("""()=>{
+          const g=document.querySelector('#chalList .chalgrp');
+          const names=[...g.querySelectorAll('.chalname')].map(e=>e.value);
+          const x0=document.querySelector('[data-chal-val="x0"]');
+          const x1=document.querySelector('[data-chal-val="x1"]');
+          const x2=document.querySelector('[data-chal-val="x2"]');
+          const unit=x0?.closest('.chalrow')?.querySelector('.chalunit')?.textContent||'';
+          const hint=g.querySelector('.chalhint')?.textContent||'';
+          return {g:g.querySelector('.chalgname')?.value, names, x0:x0?.value, x1:x1?.value, x2:x2?.value, unit, hint, first:names[0]||''};
+        }""")
+        check('맨 위 분류 메포 · 전승권', top.get('g')=='메포 · 전승권' and top.get('names')==['메포 시세','잠재 전승권','추옵 전승권'], top)
+        check('메포 시세 초깃값 비어 있음', top.get('x0')=='', top)
+        check('전승권 초깃값 53·26', top.get('x1')=='53' and top.get('x2')=='26', top)
+        check('메포 시세 단위는 메포', top.get('unit')=='메포', top)
+        check('메포 직접 입력 안내', '직접 입력' in (top.get('hint') or '') and '1억 메소당' in (top.get('hint') or ''), top)
+        tclip=page.evaluate("""()=>{
+          const g=document.querySelector('#chalList .chalgrp');
+          if(!g) return null;
+          g.scrollIntoView({block:'start'});
+          const r=g.getBoundingClientRect();
+          return {x:Math.max(0,r.x-8), y:Math.max(0,r.y-8), width:Math.min(innerWidth,r.width+16), height:Math.min(innerHeight,r.height+16)};
+        }""")
+        if tclip and tclip.get('width')>0 and tclip.get('height')>0:
+            page.screenshot(path=os.path.join(OUT,'b466_mepo_pc.png'), clip=tclip)
 
         def fields_of(name):
             return page.evaluate("""(name)=>{
@@ -171,6 +195,22 @@ try:
         page.fill('[data-chal-val="c6_44"]', '')
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        page.fill('[data-chal-val="x0"]', '2316')
+        page.fill('[data-chal-val="x2"]', '27')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
+        savedm=page.evaluate("()=>window.__chalStore && window.__chalStore.vals")
+        check('메포·추옵전승권 저장', (savedm or {}).get('x0')=='2316' and (savedm or {}).get('x2')=='27', savedm)
+        page.evaluate("()=>{ closeChalSise(true); }")
+        page.click('#svChalHdr')
+        page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
+        page.wait_for_timeout(300)
+        backm=page.evaluate("""()=>({x0:document.querySelector('[data-chal-val="x0"]')?.value,x2:document.querySelector('[data-chal-val="x2"]')?.value})""")
+        check('메포·추옵전승권 다시 불러옴', backm=={'x0':'2316','x2':'27'}, backm)
+        page.fill('[data-chal-val="x0"]', '')
+        page.fill('[data-chal-val="x2"]', '26')
+        page.click('#chalSaveOnly')
+        page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         # save + reload
         page.fill('[data-chal-val="a1"]', '128')
         page.click('#chalSave')
@@ -179,7 +219,7 @@ try:
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b466'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -268,7 +308,7 @@ try:
           return {x,y,width:Math.max(...rs.map(r=>r.right))+8-x,height:Math.max(...rs.map(r=>r.bottom))+8-y};
         }""")
         if clip and clip.get('width')>0 and clip.get('height')>0:
-            page.screenshot(path=os.path.join(OUT,'b465_three_pc.png'), clip=clip)
+            page.screenshot(path=os.path.join(OUT,'b466_three_pc.png'), clip=clip)
         ov=page.evaluate("""()=>{
           const el=document.querySelector('#chalModal .chalsise');
           const r=el.getBoundingClientRect();
@@ -321,7 +361,7 @@ try:
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b465'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b466'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -331,7 +371,7 @@ try:
         mpage.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
         mpage.wait_for_timeout(400)
         nitems=mpage.evaluate("()=>document.querySelectorAll('#chalList .chalname').length")
-        check('mobile 31 items', nitems==31, nitems)
+        check('mobile 34 items', nitems==34, nitems)
         cols=mpage.evaluate("()=>getComputedStyle(document.querySelector('.chalgrid')).gridTemplateColumns")
         # 1 column on mobile
         tracks=len([x for x in (cols or '').split(' ') if x and x!='none']) if cols and cols!='none' else 0
@@ -351,6 +391,15 @@ try:
         stacked=mlay['tops'][1]>=mlay['bottoms'][0]-1 and mlay['tops'][2]>=mlay['bottoms'][1]-1 and max(mlay['lefts'])-min(mlay['lefts'])<=2
         check('mobile send buttons stacked', stacked and mlay['right']<=mlay['vw']+2, mlay)
         mpage.screenshot(path=os.path.join(OUT,'owner_modal_mobile.png'), full_page=False)
+        mtclip=mpage.evaluate("""()=>{
+          const g=document.querySelector('#chalList .chalgrp');
+          if(!g) return null;
+          g.scrollIntoView({block:'start'});
+          const r=g.getBoundingClientRect();
+          return {x:Math.max(0,r.x-8), y:Math.max(0,r.y-8), width:Math.min(innerWidth,r.width+16), height:Math.min(innerHeight,r.height+16)};
+        }""")
+        if mtclip and mtclip.get('width')>0 and mtclip.get('height')>0:
+            mpage.screenshot(path=os.path.join(OUT,'b466_mepo_mobile.png'), clip=mtclip)
         mclip=mpage.evaluate("""()=>{
           const names=['마이링','가엔링','데브펜'];
           const cards=[...document.querySelectorAll('#chalList .chalcard')].filter(el=>names.includes(el.querySelector('.chalname')?.value));
@@ -364,7 +413,7 @@ try:
           return {x,y,width,height};
         }""")
         if mclip and mclip.get('width')>0 and mclip.get('height')>0:
-            mpage.screenshot(path=os.path.join(OUT,'b465_three_mobile.png'), clip=mclip)
+            mpage.screenshot(path=os.path.join(OUT,'b466_three_mobile.png'), clip=mclip)
         mpage.fill('[data-chal-val="a1"]', '129')
         mpage.click('#chalClose')
         mpage.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")

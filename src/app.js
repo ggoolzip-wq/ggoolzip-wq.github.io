@@ -4240,7 +4240,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b465'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b466'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4296,9 +4296,32 @@ let chalBase='', chalSaved=null, chalSaving=false;
 function chalCopy(v){ return JSON.parse(JSON.stringify(v||[])); }
 function chalDefault(){
   const c=CHAL_SISE_CAT||{};
-  return {date:c.date||'', vals:{...(c.vals||{})}, groups:chalApplyGrade44(chalCopy(c.groups||[])), memo:c.memo||'', updatedKst:'', dirty:false};
+  const vals=chalFillTickets({...(c.vals||{})});
+  return {date:c.date||'', vals, groups:chalEnsureTickets(chalApplyGrade44(chalCopy(c.groups||[]))), memo:c.memo||'', updatedKst:'', dirty:false};
 }
 const CHAL_GRADE44={마이링:{id:'c6_44',stars:[['c8','22성'],['c9','23성'],['c10','24성']]},가엔링:{id:'c11_44',stars:[['c13','22성'],['c14','23성'],['c15','24성']]},데브펜:{id:'c16_44',stars:[['c18','22성'],['c19','23성'],['c20','24성']]}};
+const CHAL_TICKETS=[{n:'메포 시세',id:'x0',def:'',l:'1억 메소당',unit:'메포'},{n:'잠재 전승권',id:'x1',def:'53',l:'가격',unit:'억'},{n:'추옵 전승권',id:'x2',def:'26',l:'가격',unit:'억'}];
+function chalFillTickets(vals){
+  const o={...(vals||{})};
+  for(const t of CHAL_TICKETS){ if(!Object.prototype.hasOwnProperty.call(o,t.id)) o[t.id]=t.def; }
+  return o;
+}
+function chalIsTicketItem(it){
+  const ids=(it&&it.f||[]).map(f=>f&&f.id);
+  return !!(it&&(it.n==='메포 시세'||it.n==='잠재 전승권'||it.n==='추옵 전승권'||ids.includes('x0')||ids.includes('x1')||ids.includes('x2')));
+}
+function chalEnsureTickets(groups){
+  const kept=[];
+  for(const g of (groups||[])){
+    const items=(g.items||[]).filter(it=>!chalIsTicketItem(it));
+    if(items.length) kept.push({...g, items});
+  }
+  return [{g:'메포 · 전승권', items:CHAL_TICKETS.map(t=>({n:t.n,i:'',f:[{id:t.id,l:t.l}]}))}, ...kept];
+}
+function chalNormalize(st){
+  const vals=chalFillTickets({...(st.vals||{})});
+  return {...st, vals, groups:chalEnsureTickets(chalApplyGrade44(chalCopy(st.groups||[])))};
+}
 function chalApplyGrade44(groups){
   return (groups||[]).map(g=>({
     ...g,
@@ -4355,27 +4378,33 @@ function chalPaint(st){
   const date=$('#chalDate'), memo=$('#chalMemo'), at=$('#chalSavedAt'), list=$('#chalList');
   if(date) date.value=st.date||'';
   if(memo) memo.value=st.memo||'';
-  if(at) at.textContent=st.updatedKst?('마지막 저장: '+st.updatedKst+' (한국 시간). 숫자는 억 단위예요. 이 화면은 본인만 볼 수 있어요.'):'아직 서버 저장 기록이 없으면 처음 값이 보여요. 숫자는 억 단위예요.';
+  if(at) at.textContent=st.updatedKst?('마지막 저장: '+st.updatedKst+' (한국 시간). 아이템·전승권은 억 단위, 메포 시세는 1억 메소당 메포예요. 이 화면은 본인만 볼 수 있어요.'):'아직 서버 저장 기록이 없으면 처음 값이 보여요. 아이템·전승권은 억 단위, 메포 시세는 1억 메소당 메포예요.';
   if(!list) return;
   const R=chalRingNote();
-  list.innerHTML=(st.groups||[]).map((g,gi)=>`<section class="chalgrp" data-gi="${gi}" data-g="${esc(g.g)}">
-    <h4><input class="chalgname in" value="${esc(g.g)}" aria-label="분류 이름"><button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-item">항목 추가</button></h4>
+  list.innerHTML=(st.groups||[]).map((g,gi)=>{
+    const isTix=(g.g==='전승권'||g.g==='메포 · 전승권')||(g.items||[]).some(chalIsTicketItem);
+    const tix=isTix?' disabled':'';
+    return `<section class="chalgrp${isTix?' chaltix':''}" data-gi="${gi}" data-g="${esc(g.g)}" data-tix="${isTix?1:0}">
+    <h4><input class="chalgname in" value="${esc(g.g)}" aria-label="분류 이름"${tix}>${isTix?'':'<button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-item">항목 추가</button>'}</h4>
+    ${isTix?'<p class="chalhint">메포 시세는 직접 입력해요(1억 메소당 메포). 전승권은 관세가 없어요.</p>':''}
     <div class="chalgrid">${(g.items||[]).map((it,ii)=>{
       const img=chalIcon(it.i);
       const rows=(it.f||[]).flatMap(f=>{
         const v=st.vals?.[f.id]??'';
-        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(f.l)}"><span class="chalunit">억</span><button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button></div>`;
+        const unit=(f.id==='x0'||it.n==='메포 시세')?'메포':'억';
+        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"${tix}><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(f.l)}"><span class="chalunit">${unit}</span>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button>'}</div>`;
         if(!f.r) return [main];
         const rv=st.vals?.[f.id+'_r']??'';
         return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
       }).join('');
       return `<div class="chalcard" data-ii="${ii}" data-icon="${esc(it.i||'')}">
-        <div class="chalhead">${img?`<img src="${img}" alt="" width="34" height="34">`:''}<input class="chalname in" value="${esc(it.n)}" aria-label="항목 이름"><button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-item">삭제</button></div>
+        <div class="chalhead">${img?`<img src="${img}" alt="" width="34" height="34">`:''}<input class="chalname in" value="${esc(it.n)}" aria-label="항목 이름"${tix}>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-item">삭제</button>'}</div>
         ${rows}
-        <div class="chalacts"><button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-field">칸 추가</button></div>
+        ${isTix?'':'<div class="chalacts"><button type="button" class="neonBtn nb-cyan nb-sm" data-chal="add-field">칸 추가</button></div>'}
       </div>`;
     }).join('')}</div>
-  </section>`).join('')+`<div class="chalacts" style="margin-top:0.75rem"><button type="button" class="neonBtn nb-violet nb-sm" data-chal="add-group">분류 추가</button></div>`;
+  </section>`;
+  }).join('')+`<div class="chalacts" style="margin-top:0.75rem"><button type="button" class="neonBtn nb-violet nb-sm" data-chal="add-group">분류 추가</button></div>`;
   const n=$('#chalNote'); if(n&&!st.dirty){ n.textContent=st.updatedKst?'불러옴':''; n.className='chalnote'; }
   if(!st.dirty){ chalSaved={date:st.date||'', vals:{...(st.vals||{})}, groups:chalCopy(st.groups||[]), memo:st.memo||'', updatedKst:st.updatedKst||'', dirty:false}; chalBase=chalFormKey(); }
 }
@@ -4389,10 +4418,10 @@ async function openChalSise(){
   const el=$('#chalModal'); if(!el) return;
   el.classList.add('show');
   const n=$('#chalNote'); if(n){ n.textContent='불러오는 중…'; n.className='chalnote'; }
-  chalPaint(chalState.groups?.length?{...chalState, groups:chalApplyGrade44(chalCopy(chalState.groups))}:chalDefault());
+  chalPaint(chalState.groups?.length?chalNormalize({...chalState}):chalDefault());
   try{
     const r=await svFetch('/api/chal-sise');
-    chalState={date:r.date||'', vals:r.vals||{}, groups:chalApplyGrade44(chalCopy(r.groups||[])), memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false};
+    chalState=chalNormalize({date:r.date||'', vals:r.vals||{}, groups:r.groups||[], memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false});
     chalPaint(chalState);
   }catch(e){
     if(n){ n.textContent=e.message||'불러오지 못했어요'; n.className='chalnote err'; }
@@ -4412,7 +4441,7 @@ async function saveChalSise(mode){
   else body.notifyTo=mode==='cazlfls2'?'cazlfls2':'maple';
   try{
     const r=await svFetch('/api/chal-sise',{method:'PUT',body});
-    chalState={date:r.date||date, vals:r.vals||vals, groups:chalApplyGrade44(chalCopy(r.groups||groups)), memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false};
+    chalState=chalNormalize({date:r.date||date, vals:r.vals||vals, groups:r.groups||groups, memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false});
     chalPaint(chalState);
     const kst=r.updatedKst||'';
     let msg, toastMsg;
@@ -4447,6 +4476,7 @@ function chalOnListClick(e){
   const btn=e.target.closest('[data-chal]'); if(!btn) return;
   const act=btn.getAttribute('data-chal');
   chalSyncFromDom();
+  if(btn.closest('.chaltix') && act!=='add-group') return;
   if(act==='add-group'){
     chalState.groups.push({g:'새 분류', items:[{n:'새 항목', i:'', f:[{id:chalNewId('n'), l:'가격'}]}]});
   }else if(act==='add-item'){

@@ -116,6 +116,10 @@ INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires
     check('GET 가엔링 44%급 칸', [t[1] for t in (fields(j,'가엔링') or [])]==['44%급','22성','23성','24성'], fields(j,'가엔링'))
     check('GET 데브펜 44%급 칸', [t[1] for t in (fields(j,'데브펜') or [])]==['44%급','22성','23성','24성'] and 'c21' not in [t[0] for t in (fields(j,'데브펜') or [])], fields(j,'데브펜'))
     check('GET 드메 마이링 그대로', fields(j,'드메 마이링')==[('d6','가격',False)], fields(j,'드메 마이링'))
+    g0=(j.get('groups') or [{}])[0]
+    check('GET 맨 위 메포 · 전승권', g0.get('g')=='메포 · 전승권' and [it.get('n') for it in g0.get('items') or []]==['메포 시세','잠재 전승권','추옵 전승권'], g0)
+    check('GET 메포 시세 빈 칸, 전승권 53·26', j.get('vals',{}).get('x0','MISSING')=='' and j.get('vals',{}).get('x1')=='53' and j.get('vals',{}).get('x2')=='26', {k:j.get('vals',{}).get(k) for k in ('x0','x1','x2')})
+    check('GET 메포 시세 칸 라벨', fields(j,'메포 시세')==[('x0','1억 메소당',False)], fields(j,'메포 시세'))
     old_groups=json.loads(json.dumps(groups))
     for g in old_groups:
         for it in g.get('items') or []:
@@ -127,6 +131,15 @@ INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires
     check('재조회도 새 칸', st6==200 and fields(j6,'마이링')==expect44, fields(j6,'마이링'))
     st7,j7=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals,'groups':groups,'memo':''})
     check('형식 복구', st7==200 and j7.get('vals',{}).get('a1')=='127', j7.get('vals',{}).get('a1'))
+    vals_m=dict(j7.get('vals') or vals); vals_m['x0']='2316'; vals_m['x1']='53'; vals_m['x2']='27'
+    st8,j8=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals_m,'groups':j7.get('groups') or groups,'memo':''})
+    check('PUT 메포 시세 저장', st8==200 and j8.get('vals',{}).get('x0')=='2316' and j8.get('vals',{}).get('x2')=='27', {k:j8.get('vals',{}).get(k) for k in ('x0','x1','x2')})
+    st9,j9=req(base+'/api/chal-sise', token=owner_tok)
+    check('재조회 메포 시세 유지', st9==200 and j9.get('vals',{}).get('x0')=='2316' and j9.get('vals',{}).get('x2')=='27', {k:j9.get('vals',{}).get(k) for k in ('x0','x1','x2')})
+    bare=[g for g in (j9.get('groups') or []) if g.get('g') not in ('메포 · 전승권','전승권')]
+    bare_vals={k:v for k,v in (j9.get('vals') or {}).items() if k not in ('x0','x1','x2')}
+    st10,j10=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':bare_vals,'groups':bare,'memo':''})
+    check('옛 저장에도 맨 위 칸 복구', st10==200 and (j10.get('groups') or [{}])[0].get('g')=='메포 · 전승권' and j10.get('vals',{}).get('x1')=='53' and j10.get('vals',{}).get('x2')=='26' and j10.get('vals',{}).get('x0','MISSING')=='', {'g':(j10.get('groups') or [{}])[0].get('g'), 'x0':j10.get('vals',{}).get('x0'), 'x1':j10.get('vals',{}).get('x1'), 'x2':j10.get('vals',{}).get('x2')})
 finally:
     proc.terminate()
     try: proc.wait(timeout=8)
