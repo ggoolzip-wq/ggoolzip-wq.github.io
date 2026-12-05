@@ -2,9 +2,9 @@
    브라우저에서는 Web Worker 로, 시험에서는 node 로 같은 코드를 쓴다. 바깥 변수 없이 각 함수가 혼자 돌아가야 한다. */
 const CHALEXP_DEFAULT={
   startLevel:260, startPct:0,
-  day1Min:780, dayNMin:1200, limitMin:'', fixedSets:'',
+  day1Min:780, dayNMin:1e9, fixedSets:'',
   resortSpeed:2, ticksPerMinAt1x:12,
-  setHuntMin:30, setBoosters:16, setZen:240, setResortMin:4, boosterMobs:190, boosterMult:10, dopingMult:10,
+  setHuntMin:30, setBoosters:16, setZen:240, setResortMin:4, boosterMobs:190, boosterMult:10, extraPct:700, coup4:0, coup5:0, coupBase:2, coup4Add:3, coup5Add:4,
   bonusLv:[1,4,9], bonusMul:[1.2,1.1,1.05,1],
   fields:[
     {n:'불타는 왕립 도서관 제3구역',lo:260,hi:264,ml:264,mob:1828409,c:39},
@@ -52,13 +52,21 @@ function chalExpPrep(inp){
   const SETMIN=num(inp.setHuntMin)+num(inp.setResortMin);
   if(!(TPM>0)||!(BOOSTERS>0)||!(SETMIN>0)) return bad('리조트 배속·부스터 개수·세트 시간을 확인해 주세요');
   const genPer=num(inp.setZen)/BOOSTERS;
-  const CYC=[]; 
+  const extra=num(inp.extraPct);
+  if(!(extra>=0)) return bad('추가 경험치(%)를 확인해 주세요');
+  const c4=Math.round(num(inp.coup4)||0), c5=Math.round(num(inp.coup5)||0);
+  if(c4<0||c5<0||c4>100||c5>100) return bad('쿠폰 개수는 0~100장으로 적어 주세요');
+  if(extra>1e6) return bad('추가 경험치(%)를 확인해 주세요');
+  /* 사냥 배율 = 1 + 추가 경험치 + 쿠폰 효과(3배 +200%, 4배 +300%, 5배 +400%). 3배는 무한이라 4·5배가 없으면 늘 3배 */
+  const MULTS=[1+extra/100+num(inp.coupBase), 1+extra/100+num(inp.coup4Add), 1+extra/100+num(inp.coup5Add)];
+  const CYC=[],CYC4=[],CYC5=[];
   for(let i=0;i<nL;i++){
     const L=L0+2*i, f=fieldOf(L);
     if(!f) return bad(L+'레벨에 맞는 사냥터가 없어요');
     const M=num(f.mob), ml=num(f.ml), c=num(f.c);
     if(!(M>0)||!(c>=0)) return bad('사냥터 '+f.n+'의 값을 확인해 주세요');
-    CYC.push((genPer*c*M*bonusOf(L-ml)+num(inp.boosterMobs)*num(inp.boosterMult)*M)*num(inp.dopingMult));
+    const g0=genPer*c*M*bonusOf(L-ml), g1=num(inp.boosterMobs)*num(inp.boosterMult)*M;
+    CYC.push((g0+g1)*MULTS[0]); CYC4.push((g0+g1)*MULTS[1]); CYC5.push((g0+g1)*MULTS[2]);
   }
   // 일퀘
   const refReq=(L)=>{ const v=g(inp.req,L); return v; };
@@ -83,49 +91,61 @@ function chalExpPrep(inp){
   const day1=num(inp.day1Min), dayN=num(inp.dayNMin);
   if(!(day1>0)) return bad('1일차 플레이 시간을 확인해 주세요');
   if(!(dayN>0)) return bad('2일차 이후 하루 시간을 확인해 주세요');
-  const limRaw=inp.limitMin, limBlank=(limRaw===''||limRaw===null||limRaw===undefined||(typeof limRaw==='string'&&!String(limRaw).trim()));
-  let limit, limitFromDays, maxDays;
-  if(limBlank){ limit=day1+dayN; limitFromDays=true; maxDays=2; }
-  else { limit=num(limRaw); if(!(limit>0)) return bad('총 시간 상한을 확인해 주세요'); limitFromDays=false; maxDays=0; }
-  return {nL,L0,REQ,TICK,CYC,DAILY,MPU,NREG,EXTU,ANGU,COUPU,BLUEV,TPM,BOOSTERS,POST,SETMIN,
+  return {nL,L0,REQ,TICK,CYC,DAILY,MPU,NREG,EXTU,ANGU,COUPU,BLUEV,TPM,BOOSTERS,POST,SETMIN,setHuntMin:num(inp.setHuntMin),CYCS:[CYC,CYC4,CYC5],MULTS,c4,c5,extraPct:extra,
     coupCount:Math.round(num(inp.coupCount)),angIdx,blueCount:Math.round(num(inp.blueCount)),blueMin:num(inp.blueMin),
     regionMin:num(inp.regionMin),setResortMin:num(inp.setResortMin),mpCount:Math.round(num(inp.mpCount)),mpMin:num(inp.mpMin),
-    day1,dayN,limit,limitFromDays,maxDays,fixed:(inp.fixedSets===''||inp.fixedSets===null||inp.fixedSets===undefined||isNaN(fv))?0:Math.round(fv),
+    day1,dayN,fixed:(inp.fixedSets===''||inp.fixedSets===null||inp.fixedSets===undefined||isNaN(fv))?0:Math.round(fv),
     e0:REQ[0]*(num(inp.startPct)||0)/100,
     /* 재생·표시에 쓰는 값 */
-    fieldOfLevel:(L)=>fieldOf(L), bonusOf, genPer, boostersPerSet:BOOSTERS, dopingMult:num(inp.dopingMult),
+    fieldOfLevel:(L)=>fieldOf(L), bonusOf, genPer, boostersPerSet:BOOSTERS,
     boosterMobs:num(inp.boosterMobs), boosterMult:num(inp.boosterMult), regionNames:inp.regions.map(r=>r.n), regionUnlock:inp.regions.map(r=>num(r.unlock)), dungeonOf:(L)=>{ for(const x of inp.dungeons){ if(L>=num(x.lo)&&L<=num(x.hi)) return x; } return null; },
     EXTP,ANGP,BLUEP,COUPP,arcN:inp.arcPct.length};
 }
 /* 정확 탐색: 그날 일퀘·몬파/사냥 1세트/1회성 보상/리조트의 모든 순서를 상태 탐색(지배 관계 가지치기 + 하한 가지치기).
    N = 부스터 세트 최대 수, maxDay = 최대 일수, cap = 총 시간 상한(분, 없으면 Infinity). 반환 {ok,t,over,path,expanded} */
 function chalExpEngine(P,N,maxDay,cap,hooks){
-  const {nL,REQ,TICK,CYC,DAILY,MPU,NREG,EXTU,ANGU,COUPU,BLUEV,TPM,POST,SETMIN,angIdx}=P;
+  const {nL,REQ,TICK,CYCS,DAILY,MPU,NREG,EXTU,ANGU,COUPU,BLUEV,TPM,POST,SETMIN,angIdx}=P;
   const BOOST=P.boostersPerSet, COUPN=P.coupCount, MPN=P.mpCount, BMIN=P.blueMin, RMIN=P.regionMin, MPMIN=P.mpMin;
   const dend=(d)=>P.day1+P.dayN*(d-1);
   const pend=(i,dd)=>dd?0:NREG[i]*RMIN+MPMIN;
-  /* 하한(시간) 계산용 접미 최댓값 */
-  const sufT=new Float64Array(nL+1),sufC=new Float64Array(nL+1),sufE=new Float64Array(nL+1),sufA=new Float64Array(nL+1),sufU=new Float64Array(nL+1),sufB=new Float64Array(nL+1),sufD=new Float64Array(nL+1),sufM=new Float64Array(nL+1);
+  /* 하한(시간) = 전부 리조트로만 갈 때의 시간 B − (공짜 보상·사냥 사이클이 줄여 주는 시간).
+     어떤 행동이 레벨 j에서 시작해 경험치 G를 올리면, 리조트 시간으로 환산한 줄어듦은 많아야 G/(TPM·TICK[j]) (레벨이 오를수록 틱 경험치가 커서 환산량이 작아짐).
+     레벨 j에서 시작한 사냥 사이클의 경험치 합은 REQ[j] + 사이클 한 번을 넘지 못한다(그 레벨을 떠나기 전에만 시작할 수 있으므로). 세트의 리조트 4분은 그대로 리조트 시간으로 센다. */
+  const potT=new Float64Array(nL+1); /* potT[i] = 레벨 i부터 끝까지 리조트만으로 가는 시간(경험치 0에서 시작) */
+  for(let i=nL-1;i>=0;i--) potT[i]=potT[i+1]+REQ[i]/(TPM*TICK[i]);
+  const sE=new Float64Array(nL+1),sA=new Float64Array(nL+1),sU=new Float64Array(nL+1),sB=new Float64Array(nL+1),sD=new Float64Array(nL+1);
   for(let i=nL-1;i>=0;i--){
-    sufT[i]=Math.max(sufT[i+1],TICK[i]/REQ[i]); sufC[i]=Math.max(sufC[i+1],CYC[i]/REQ[i]);
-    sufE[i]=Math.max(sufE[i+1],EXTU[i]/REQ[i]); sufA[i]=i>=angIdx?Math.max(sufA[i+1],ANGU[i]/REQ[i]):sufA[i+1];
-    sufU[i]=Math.max(sufU[i+1],COUPU[i]/REQ[i]); sufB[i]=Math.max(sufB[i+1],BLUEV[i]/REQ[i]);
-    sufD[i]=Math.max(sufD[i+1],DAILY[i]/REQ[i]); sufM[i]=Math.max(sufM[i+1],MPU[i]/REQ[i]);
+    const w=1/(TPM*TICK[i]);
+    sE[i]=Math.max(sE[i+1],EXTU[i]*w); sA[i]=i>=angIdx?Math.max(sA[i+1],ANGU[i]*w):sA[i+1];
+    sU[i]=Math.max(sU[i+1],COUPN*COUPU[i]*w); sB[i]=Math.max(sB[i+1],BLUEV[i]*w-BMIN);
+    sD[i]=Math.max(sD[i+1],(DAILY[i]+MPN*MPU[i])*w-(NREG[i]*RMIN+MPMIN));
   }
-  const lb=(i,e,ns,mask,nb,day,dd)=>{
-    let free=0;
-    if(!(mask&1)) free+=sufE[i];
-    if(!(mask&2)) free+=sufA[i];
-    if(!(mask&4)) free+=COUPN*sufU[i];
-    free+=nb*sufB[i];
-    const dl=(dd?0:1)+Math.max(0,maxDay-day);
-    free+=dl*(sufD[i]+MPN*sufM[i]);
-    const X=(nL-i)-e/REQ[i]-free;
+  const CYCMIN=P.setHuntMin/BOOST;
+  const itJ=[],itK=[],itC=[],itCap=[]; { const arr=[]; for(let j=0;j<nL;j++){ let mx=0; for(let k=0;k<3;k++) mx=Math.max(mx,CYCS[k][j]);
+      for(let k=0;k<3;k++){ const c=CYCS[k][j]; arr.push([c/(TPM*TICK[j]),j,k,(REQ[j]+mx)/c]); } }
+    arr.sort((x,y)=>y[0]-x[0]); for(const r of arr){ itC.push(r[0]); itJ.push(r[1]); itK.push(r[2]); itCap.push(r[3]); } }
+  const itN=itC.length;
+  const lb=(i,e,ns,mask,nb,day,dd,c4,c5)=>{
+    let X=potT[i]-e/(TPM*TICK[i]);
+    if(!(mask&1)) X-=sE[i];
+    if(!(mask&2)) X-=sA[i];
+    if(!(mask&4)) X-=sU[i];
+    X-=nb*sB[i];
+    X-=((dd?0:1)+Math.max(0,maxDay-day))*sD[i];
     if(X<=0) return 0;
-    const rr=TPM*sufT[i];
-    const ss=BOOST*sufC[i]+POST*sufT[i];
-    if(ns>0&&ss/SETMIN>rr){ const s=Math.min(ns,X/ss); const rest=X-s*ss; return s*SETMIN+(rest>0?rest/rr:0); }
-    return X/rr;
+    let time=0;
+    if(ns>0){
+      let r5=Math.min(c5,ns), r4=Math.min(c4,ns-r5), r3=ns-r5-r4; r5*=BOOST; r4*=BOOST; r3*=BOOST;
+      for(let q=0;q<itN&&X>0;q++){
+        const c=itC[q]; if(c<=CYCMIN) break;
+        if(itJ[q]<i) continue;
+        const k=itK[q]; const left=k===2?r5:k===1?r4:r3; if(left<=0) continue;
+        const cy=Math.min(left,itCap[q],X/c); if(cy<=0) continue;
+        if(k===2) r5-=cy; else if(k===1) r4-=cy; else r3-=cy;
+        time+=cy*CYCMIN; X-=cy*c;
+      }
+    }
+    return time+(X>0?X:0);
   };
   let ui=0,ue=0,uo=0;
   const units=(i,e,arr,n)=>{
@@ -147,12 +167,12 @@ function chalExpEngine(P,N,maxDay,cap,hooks){
   };
   // 노드 저장 (구조 배열)
   let cap0=1<<16;
-  let nI=new Int8Array(cap0),nNs=new Int16Array(cap0),nMask=new Int8Array(cap0),nNb=new Int8Array(cap0),nDay=new Int8Array(cap0),nDd=new Int8Array(cap0),nE=new Float64Array(cap0),nT=new Float64Array(cap0),nPar=new Int32Array(cap0),nAct=new Int8Array(cap0);
+  let nI=new Int8Array(cap0),nNs=new Int16Array(cap0),nMask=new Int8Array(cap0),nNb=new Int8Array(cap0),nDay=new Int8Array(cap0),nDd=new Int8Array(cap0),nC4=new Int8Array(cap0),nC5=new Int8Array(cap0),nE=new Float64Array(cap0),nT=new Float64Array(cap0),nPar=new Int32Array(cap0),nAct=new Int8Array(cap0);
   let cnt=0;
   const grow=()=>{
     const c2=cap0*2;
     const cp=(A,T)=>{ const B=new T(c2); B.set(A); return B; };
-    nI=cp(nI,Int8Array);nNs=cp(nNs,Int16Array);nMask=cp(nMask,Int8Array);nNb=cp(nNb,Int8Array);nDay=cp(nDay,Int8Array);nDd=cp(nDd,Int8Array);nE=cp(nE,Float64Array);nT=cp(nT,Float64Array);nPar=cp(nPar,Int32Array);nAct=cp(nAct,Int8Array);
+    nI=cp(nI,Int8Array);nNs=cp(nNs,Int16Array);nMask=cp(nMask,Int8Array);nNb=cp(nNb,Int8Array);nDay=cp(nDay,Int8Array);nDd=cp(nDd,Int8Array);nC4=cp(nC4,Int8Array);nC5=cp(nC5,Int8Array);nE=cp(nE,Float64Array);nT=cp(nT,Float64Array);nPar=cp(nPar,Int32Array);nAct=cp(nAct,Int8Array);
     cap0=c2;
   };
   // 최소 힙 (키 = t + 하한)
@@ -175,74 +195,77 @@ function chalExpEngine(P,N,maxDay,cap,hooks){
   };
   const front=new Map();
   const KEY=(i,ns,mask,nb,day,dd)=>((((i*(N+1)+ns)*8+mask)*(P.blueCount+1)+nb)*(maxDay+2)+day)*2+dd;
-  const dominated=(lst,t,e)=>{
+  const dominated=(lst,t,e,c4,c5)=>{
     if(!lst) return false;
-    for(let k=0;k<lst.length;k+=2){ if(lst[k]<=t+1e-9&&lst[k+1]>=e-1e-3) return true; }
+    for(let k=0;k<lst.length;k+=4){ if(lst[k]<=t+1e-9&&lst[k+1]>=e-1e-3&&lst[k+2]>=c4&&lst[k+3]>=c5) return true; }
     return false;
   };
   let bestT=Infinity,bestO=0,bestPar=-1,bestAct=-1;
   const limit=Math.min(cap,Infinity);
-  const addNode=(i,e,t,ns,mask,nb,day,dd,par,act)=>{
+  const addNode=(i,e,t,ns,mask,nb,day,dd,c4,c5,par,act)=>{
     if(cnt>=cap0) grow();
     const id=cnt++;
-    nI[id]=i;nNs[id]=ns;nMask[id]=mask;nNb[id]=nb;nDay[id]=day;nDd[id]=dd;nE[id]=e;nT[id]=t;nPar[id]=par;nAct[id]=act;
+    nI[id]=i;nNs[id]=ns;nMask[id]=mask;nNb[id]=nb;nDay[id]=day;nDd[id]=dd;nC4[id]=c4;nC5[id]=c5;nE[id]=e;nT[id]=t;nPar[id]=par;nAct[id]=act;
     return id;
   };
   // 자식 후보 처리 (python: succ 결과 순회)
-  const child=(par,act,i2,e2,t2,ns2,mask2,nb2,day2,dd2,over)=>{
+  const child=(par,act,i2,e2,t2,ns2,mask2,nb2,day2,dd2,over,c42,c52)=>{
     if(i2>=nL){
       if(t2<bestT||(t2===bestT&&-over<-bestO)){ if(t2<=limit+1e-9){ bestT=t2; bestO=over; bestPar=par; bestAct=act; } }
       return;
     }
     if(day2>maxDay) return;
-    const f=t2+lb(i2,e2,ns2,mask2,nb2,day2,dd2);
+    const f=t2+lb(i2,e2,ns2,mask2,nb2,day2,dd2,c42,c52);
     if(f>limit+1e-9||f>bestT+1e-9) return;
-    if(dominated(front.get(KEY(i2,ns2,mask2,nb2,day2,dd2)),t2,e2)) return;
-    const id=addNode(i2,e2,t2,ns2,mask2,nb2,day2,dd2,par,act);
+    if(dominated(front.get(KEY(i2,ns2,mask2,nb2,day2,dd2)),t2,e2,c42,c52)) return;
+    const id=addNode(i2,e2,t2,ns2,mask2,nb2,day2,dd2,c42,c52,par,act);
     hpush(f,id);
   };
   // 행동 번호: 0 ext,1 ang,2 coup,3 blue,4 dm,5 set,6 res,7 res_day
-  const root=addNode(0,P.e0,0,N,0,P.blueCount,1,0,-1,-1);
-  hpush(lb(0,P.e0,N,0,P.blueCount,1,0),root);
+  const root=addNode(0,P.e0,0,N,0,P.blueCount,1,0,P.c4,P.c5,-1,-1);
+  hpush(lb(0,P.e0,N,0,P.blueCount,1,0,P.c4,P.c5),root);
   let expanded=0;
   const report=hooks&&hooks.progress; const stop=hooks&&hooks.shouldStop;
   const maxExp=(hooks&&hooks.maxExpand)||12000000;
   while(hn>0){
     const id=hpop(); const f=popK;
     if(f>bestT+1e-9) break;
-    const i=nI[id],ns=nNs[id],mask=nMask[id],nb=nNb[id],day=nDay[id],dd=nDd[id],e=nE[id],t=nT[id];
+    const i=nI[id],ns=nNs[id],mask=nMask[id],nb=nNb[id],day=nDay[id],dd=nDd[id],e=nE[id],t=nT[id],c4=nC4[id],c5=nC5[id];
     const k=KEY(i,ns,mask,nb,day,dd);
     let lst=front.get(k);
-    if(dominated(lst,t,e)) continue;
+    if(dominated(lst,t,e,c4,c5)) continue;
     if(!lst){ lst=[]; front.set(k,lst); }
-    { let w=0; for(let q=0;q<lst.length;q+=2){ if(!(t<=lst[q]+1e-9&&e>=lst[q+1]-1e-3)){ lst[w++]=lst[q]; lst[w++]=lst[q+1]; } } lst.length=w; lst.push(t,e); }
+    { let w=0; for(let q=0;q<lst.length;q+=4){ if(!(t<=lst[q]+1e-9&&e>=lst[q+1]-1e-3&&c4>=lst[q+2]&&c5>=lst[q+3])){ lst[w++]=lst[q]; lst[w++]=lst[q+1]; lst[w++]=lst[q+2]; lst[w++]=lst[q+3]; } } lst.length=w; lst.push(t,e,c4,c5); }
     expanded++;
     if((expanded&32767)===0){ if(report) report(expanded,bestT); if(stop&&stop()) return {ok:false,stopped:true,expanded}; if(expanded>maxExp) return {ok:false,tooBig:true,expanded}; }
     const lim=dend(day);
     // 1회성 보상
-    if(!(mask&1)){ units(i,e,EXTU,1); child(id,0,ui,ue,t,ns,mask|1,nb,day,dd,uo); }
-    if(!(mask&2)&&i>=angIdx){ units(i,e,ANGU,1); child(id,1,ui,ue,t,ns,mask|2,nb,day,dd,uo); }
-    if(!(mask&4)){ units(i,e,COUPU,COUPN); child(id,2,ui,ue,t,ns,mask|4,nb,day,dd,uo); }
-    if(nb>0&&t+BMIN<=lim-pend(i,dd)+1e-9){ blue1(i,e); child(id,3,ui,ue,t+BMIN,ns,mask,nb-1,day,dd,uo); }
+    if(!(mask&1)){ units(i,e,EXTU,1); child(id,0,ui,ue,t,ns,mask|1,nb,day,dd,uo,c4,c5); }
+    if(!(mask&2)&&i>=angIdx){ units(i,e,ANGU,1); child(id,1,ui,ue,t,ns,mask|2,nb,day,dd,uo,c4,c5); }
+    if(!(mask&4)){ units(i,e,COUPU,COUPN); child(id,2,ui,ue,t,ns,mask|4,nb,day,dd,uo,c4,c5); }
+    if(nb>0&&t+BMIN<=lim-pend(i,dd)+1e-9){ blue1(i,e); child(id,3,ui,ue,t+BMIN,ns,mask,nb-1,day,dd,uo,c4,c5); }
     // 그날 일퀘 + 몬파
     if(!dd){
       const m=NREG[i]*RMIN;
       units(i,e,DAILY,1); const o1=uo; let i3=ui,e3=ue,o2=0;
       if(i3<nL){ units(i3,e3,MPU,MPN); i3=ui;e3=ue;o2=uo; } else { e3=0; }
-      child(id,4,i3,e3,t+m+MPMIN,ns,mask,nb,day,1,o1+o2);
+      child(id,4,i3,e3,t+m+MPMIN,ns,mask,nb,day,1,o1+o2,c4,c5);
     }
     // 사냥 1세트
     if(ns>0&&t+SETMIN<=lim-pend(i,dd)+1e-9){
-      units(i,e,CYC,BOOST); let i2=ui,e2=ue,o=uo;
-      if(i2<nL){ units(i2,e2,TICK,POST); i2=ui;e2=ue;o=uo; }
-      child(id,5,i2,e2,t+SETMIN,ns-1,mask,nb,day,dd,o);
+      for(let v=0;v<3;v++){
+        if(v===1&&c4<=0) continue; if(v===2&&c5<=0) continue;
+        units(i,e,CYCS[v],BOOST); let i2=ui,e2=ue,o=uo;
+        if(i2<nL){ units(i2,e2,TICK,POST); i2=ui;e2=ue;o=uo; }
+        child(id,v===0?5:v===1?8:9,i2,e2,t+SETMIN,ns-1,mask,nb,day,dd,o,v===1?c4-1:c4,v===2?c5-1:c5);
+      }
     }
     // 리조트: 레벨업까지, 또는 그날 끝(일퀘 시간 남김)까지
     const room=lim-pend(i,dd)-t;
     const need=Math.ceil((REQ[i]-e)/TICK[i]); const av=Math.floor(room*TPM+1e-9);
     if(need<=av){
       const m=need/TPM; const e2=e+need*TICK[i]-REQ[i];
-      child(id,6,i+1,(i+1<nL?e2:0),t+m,ns,mask,nb,day,dd,(i+1>=nL?e2:0));
+      child(id,6,i+1,(i+1<nL?e2:0),t+m,ns,mask,nb,day,dd,(i+1>=nL?e2:0),c4,c5);
     } else {
       const av2=Math.max(av,0); let e2=e+av2*TICK[i]; let t2=t+av2/TPM; let i2=i;
       if(!dd){
@@ -250,7 +273,7 @@ function chalExpEngine(P,N,maxDay,cap,hooks){
         if(i2<nL){ units(i2,e2,MPU,MPN); i2=ui; e2=ue; } else e2=0;
         t2+=mm+MPMIN;
       }
-      if(i2<nL&&t2<=lim+1e-6) child(id,7,i2,e2,dend(day),ns,mask,nb,day+1,0,0);
+      if(i2<nL&&t2<=lim+1e-6) child(id,7,i2,e2,dend(day),ns,mask,nb,day+1,0,0,c4,c5);
     }
   }
   if(report) report(expanded,bestT);
@@ -258,9 +281,9 @@ function chalExpEngine(P,N,maxDay,cap,hooks){
   const path=[bestAct]; let c=bestPar;
   while(nPar[c]>=0){ path.push(nAct[c]); c=nPar[c]; }
   path.reverse();
-  return {ok:true,t:bestT,over:bestO,path,expanded,sets:path.filter(a=>a===5).length};
+  return {ok:true,t:bestT,over:bestO,path,expanded,sets:path.filter(a=>a===5||a===8||a===9).length};
 }
-const CHALEXP_ACT=['ext','ang','coup','blue','dm','set','res','res_day'];
+const CHALEXP_ACT=['ext','ang','coup','blue','dm','set','res','res_day','set4','set5'];
 /* 경로를 1주기·1틱 단위로 독립 재생 → 일정표(행)와 총 시간 */
 function chalExpReplay(P,path){
   const {nL,L0,REQ,TICK}=P;
@@ -284,15 +307,15 @@ function chalExpReplay(P,path){
   let nSet=0;
   for(const a of path){
     const name=CHALEXP_ACT[a]; Lb=L;
-    if(name==='set'){
-      let g=0; const L0s=L; const maps=[];
+    if(name==='set'||name==='set4'||name==='set5'){
+      const mi=name==='set'?0:name==='set4'?1:2; let g=0; const L0s=L; const maps=[];
       for(let k=0;k<P.boostersPerSet;k++){
         const f=mob(L); if(!maps.includes(f.n)) maps.push(f.n);
         const Lv=L<280?L:279;
-        const x=(P.genPer*f.c*f.mob*P.bonusOf(Lv-f.ml)+P.boosterMobs*P.boosterMult*f.mob)*P.dopingMult; g+=x; addexp(x);
+        const x=(P.genPer*f.c*f.mob*P.bonusOf(Lv-f.ml)+P.boosterMobs*P.boosterMult*f.mob)*P.MULTS[mi]; g+=x; addexp(x);
       }
       for(let k=0;k<P.POST;k++){ const x=L<280?TICK[idx(L)]:0; g+=x; addexp(x); }
-      t+=P.SETMIN; nSet++; rec('set',P.SETMIN,g,{L0:L0s,maps});
+      t+=P.SETMIN; nSet++; rec('set',P.SETMIN,g,{L0:L0s,maps,mult:[3,4,5][mi]});
     } else if(name==='res'){
       let g=0,k=0; const L0s=L;
       while(L===L0s){ const x=TICK[idx(L)]; g+=x; addexp(x); k++; }
@@ -325,37 +348,31 @@ function chalExpReplay(P,path){
   }
   return {rows,t,L,e,over,sets:nSet,boosters:nSet*P.boostersPerSet};
 }
-/* 전체 계산: 입력 → 최소 세트 수(시간 상한 안) → 최단 시간 */
+/* 전체 계산: 입력(부스터 개수·추가 경험치·4배/5배 쿠폰) → 그 부스터 개수 이하로 280레벨까지 가장 짧은 길(쿠폰 사용 시점 포함) */
 function chalExpSolve(inp,hooks){
   const P=chalExpPrep(inp);
   if(P.error) return {error:P.error};
+  if(!(P.fixed>0)) return {error:'부스터 개수를 적어 주세요'};
+  if(P.fixed>32) return {error:'계산이 너무 오래 걸려서 부스터는 512개까지만 넣을 수 있어요'};
   const tAll=Date.now();
-  const maxDayFor=(c)=>{ let d=1; while(P.day1+P.dayN*(d-1)<c-1e-9&&d<30) d++; return d; };
-  let res=null, usedN=0, tried=[];
-  if(P.fixed>0){
-    const md=8;
-    res=chalExpEngine(P,P.fixed,md,Infinity,hooks&&Object.assign({},hooks,{progress:hooks.progress&&((x,b)=>hooks.progress(x,b,P.fixed))}));
-    usedN=P.fixed; tried.push(P.fixed);
-  } else {
-    const cap=P.limit; if(!(cap>0)) return {error:'1일차와 2일차 시간, 또는 총 시간 상한을 확인해 주세요'};
-    const md=P.maxDays>0?P.maxDays:maxDayFor(cap);
-    const maxN=Math.floor(cap/P.SETMIN)+1;
-    for(let N=0;N<=maxN;N++){
-      const h=hooks&&Object.assign({},hooks,{progress:hooks.progress&&((x,b)=>hooks.progress(x,b,N))});
-      const r=chalExpEngine(P,N,md,cap,h); tried.push(N);
-      if(r.stopped||r.tooBig){ res=r; usedN=N; break; }
-      if(r.ok){ res=r; usedN=N; break; }
-    }
-    if(!res) return {error:'시간 상한 안에 280레벨에 닿는 방법이 없어요. 상한을 늘려 주세요',tried};
-  }
-  if(!res.ok){ if(res.tooBig) return {error:'계산이 너무 오래 걸려요. 입력값을 줄이거나 부스터 개수를 지정해 보세요',expanded:res.expanded}; if(res.stopped) return {stopped:true}; return {error:'이 조건으로는 280레벨에 닿지 못해요. 부스터 개수나 시간을 늘려 주세요',tried}; }
+  const res=chalExpEngine(P,P.fixed,2,Infinity,hooks&&Object.assign({},hooks,{progress:hooks.progress&&((x,b)=>hooks.progress(x,b,P.fixed))}));
+  if(!res.ok){ if(res.tooBig) return {error:'계산이 너무 오래 걸려요. 쿠폰 개수나 부스터 개수를 줄여 보세요',expanded:res.expanded}; if(res.stopped) return {stopped:true}; return {error:'이 조건으로는 280레벨에 닿지 못해요. 부스터 개수를 늘려 주세요'}; }
   const rp=chalExpReplay(P,res.path);
   const dayUsed={};
   for(const row of rp.rows){ dayUsed[row.day]=(dayUsed[row.day]||0)+row.minutes; }
-  const days=Object.keys(dayUsed).map(Number).sort((a,b)=>a-b);
-  const dayLimits=days.map(d=>d===1?P.day1:P.dayN);
-  const overflow=days.filter((d,i)=>dayUsed[d]>dayLimits[i]+1e-6);
-  if(overflow.length) return {error:overflow.map(d=>d+'일차 플레이 시간('+((d===1?P.day1:P.dayN))+'분)을 넘겼어요').join(' · ')};
-  return {P,ok:true,minSets:res.sets,boosters:res.sets*P.boostersPerSet,minutes:res.t,replayMinutes:rp.t,replayLevel:rp.L,over:res.over,path:res.path,rows:rp.rows,dayUsed,expanded:res.expanded,tried,ms:Date.now()-tAll,limit:P.limit,limitFromDays:P.limitFromDays};
+  if(dayUsed[1]>P.day1+1e-6) return {error:'1일차 플레이 시간('+P.day1+'분)을 넘겼어요'};
+  return {P,ok:true,minSets:res.sets,boosters:res.sets*P.boostersPerSet,minutes:res.t,replayMinutes:rp.t,replayLevel:rp.L,over:res.over,path:res.path,rows:rp.rows,dayUsed,expanded:res.expanded,ms:Date.now()-tAll,
+    coup4Used:res.path.filter(a=>a===8).length,coup5Used:res.path.filter(a=>a===9).length};
 }
-if(typeof module!=='undefined') module.exports={CHALEXP_DEFAULT,chalExpPrep,chalExpEngine,chalExpReplay,chalExpSolve,CHALEXP_ACT};
+/* 원모가 고르는 값은 4가지뿐. 나머지는 모두 고정 상수(CHALEXP_DEFAULT). 2일차부터는 시간 제한 없음(아주 큰 값). */
+const CHALEXP_START={y:2026,mo:12,d:17,h:11,mi:0}; /* 육성 시작 = 2026-12-17 11:00 (한국시간). 1일차 13시간이면 18일 0시에 끝나 그대로 2일차 */
+function chalExpBuildInput(u){
+  const inp=JSON.parse(JSON.stringify(CHALEXP_DEFAULT));
+  inp.day1Min=780; inp.dayNMin=1e9;
+  const n=parseFloat(String(u.fixedBoosters==null?'':u.fixedBoosters).replace(/,/g,''));
+  inp.fixedSets=n>0?Math.ceil(n/inp.setBoosters):'';
+  inp.extraPct=u.extraPct===''||u.extraPct==null?NaN:u.extraPct;
+  inp.coup4=u.coup4===''||u.coup4==null?0:u.coup4; inp.coup5=u.coup5===''||u.coup5==null?0:u.coup5;
+  return inp;
+}
+if(typeof module!=='undefined') module.exports={CHALEXP_DEFAULT,CHALEXP_START,chalExpBuildInput,chalExpPrep,chalExpEngine,chalExpReplay,chalExpSolve,CHALEXP_ACT};

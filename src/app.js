@@ -4243,7 +4243,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b467'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b468'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4524,142 +4524,120 @@ if(document.readyState!=='loading') try{ wireChalSise(); }catch(e){}
 /*__CHAL_EXP__*/
 const CHALEXP_WSRC=[chalExpPrep,chalExpEngine,chalExpReplay,chalExpSolve].map(f=>f.toString()).join('\n')+'\nconst CHALEXP_ACT='+JSON.stringify(CHALEXP_ACT)+';\nself.onmessage=function(ev){var r=chalExpSolve(ev.data,{progress:function(x,b,n){self.postMessage({p:1,x:x,b:b,n:n});}});delete r.P;delete r.rows;self.postMessage({done:1,r:r});};';
 let cxInp=null, cxWorker=null, cxBusy=false, cxLoaded=false, cxRes=null;
+const CX_DEF={v:2,fixedBoosters:208,extraPct:700,coup4:0,coup5:0}; /* v:2 = 4칸 형식. 부스터 208개·추가 경험치 700%(= 1+7+3배 쿠폰 2 = 10배, 지난 계산의 사냥 배율 10배와 같음) */
 const cxClone=v=>JSON.parse(JSON.stringify(v));
 const cxMin=m=>{ const t=Math.round(m); const h=Math.floor(t/60), mm=t%60; return h&&mm?h+'시간 '+mm+'분':h?h+'시간':mm+'분'; };
 const cxMinX=m=>{ if(m<60&&Math.abs(m-Math.round(m))>0.2) return Math.floor(m)+'분 '+Math.round((m-Math.floor(m))*60)+'초'; return cxMin(m); };
 const cxKr=v=>{ const n=Math.round(v/1e8); const jo=Math.floor(n/10000), eok=n%10000; return jo?(eok?jo+'조 '+eok.toLocaleString('ko-KR')+'억':jo+'조'):eok.toLocaleString('ko-KR')+'억'; };
 const cxLv=(L,e,P)=>L>=280?'280레벨 달성':L+'레벨 '+(e/P.REQ[(L-P.L0)/2]*100).toFixed(1)+'%';
-function cxSetPath(o,path,val){ const k=path.split('.'); let c=o; for(let i=0;i<k.length-1;i++) c=c[k[i]]; c[k[k.length-1]]=val; }
-function cxGetPath(o,path){ return path.split('.').reduce((c,k)=>c==null?c:c[k],o); }
-function cxIn(label,path,unit,w){ const v=cxGetPath(cxInp,path); return `<label class="cxf${w?' '+w:''}"><span>${esc(label)}</span><span class="cxi"><input class="in" data-cx="${path}" value="${esc(v==null?'':v)}" inputmode="decimal" autocomplete="off">${unit?`<em>${esc(unit)}</em>`:''}</span></label>`; }
+/* 육성 시작(고정) 2026-12-17 11:00 한국시간 + 경과 분 → '12월 18일(금) 오후 3시 25분' (short 이면 '18일(금) 오후 3:25') */
+const CX_WD=['일','월','화','수','목','금','토'];
+function cxClock(m,short){
+  const S=CHALEXP_START; const d=new Date(Date.UTC(S.y,S.mo-1,S.d,S.h,S.mi)+Math.round(m)*60000);
+  const h=d.getUTCHours(), mi=d.getUTCMinutes(), ap=h<12?'오전':'오후', h12=h%12===0?12:h%12;
+  const day=d.getUTCDate()+'일('+CX_WD[d.getUTCDay()]+')';
+  if(short) return day+' '+ap+' '+h12+':'+String(mi).padStart(2,'0');
+  return (d.getUTCMonth()+1)+'월 '+day+' '+ap+' '+h12+'시'+(mi?' '+mi+'분':'');
+}
+function cxIn(label,key,unit){ const v=cxInp[key]; return `<label class="cxf"><span>${esc(label)}</span><span class="cxi"><input class="in" data-cx="${key}" value="${esc(v==null?'':v)}" inputmode="decimal" autocomplete="off">${unit?`<em>${esc(unit)}</em>`:''}</span></label>`; }
 function cxTable(head,rows){ return `<div class="cxtw"><table class="cxt"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`; }
-function cxCell(path,w){ const v=cxGetPath(cxInp,path); return `<td><input class="in${w?' '+w:''}" data-cx="${path}" value="${esc(v==null?'':v)}" inputmode="decimal" autocomplete="off"></td>`; }
 function cxFormHtml(){
-  const f=cxInp;
-  let h='';
-  h+=`<details class="cxsec" open><summary>기본 조건</summary><div class="cxgrid">
-    ${cxIn('시작 레벨','startLevel','레벨')}${cxIn('시작 경험치','startPct','%')}
-    ${cxIn('1일차 플레이 시간','day1Min','분')}${cxIn('2일차 이후 하루 시간','dayNMin','분')}
-    ${cxIn('총 시간 상한 (비우면 1일차+2일차 합)','limitMin','분','cxwide')}${cxIn('부스터 개수 지정 (비우면 자동)','fixedBoosters','개','cxwide')}
-  </div><p class="chalhint">레벨업 한 번에 2레벨씩 올라요. 1일차 템셋팅용 리조트 2시간은 1일차 리조트 사용 시간 안에 들어 있어요. 총 시간 상한을 비워 두면 1일차와 2일차 시간을 더한 값(기본 33시간)을 쓰고, 그 안에서 부스터를 가장 적게, 같으면 가장 빠르게 찾아요. 각 일차 플레이 시간은 넘기지 않아요. 부스터 개수를 지정하면 그 개수로 가장 빠른 길을 찾아요.</p></details>`;
-  h+=`<details class="cxsec" open><summary>리조트 · 부스터 세트</summary><div class="cxgrid">
-    ${cxIn('리조트 배속','resortSpeed','배')}${cxIn('세트 사냥 시간','setHuntMin','분')}
-    ${cxIn('세트당 부스터 개수','setBoosters','개')}${cxIn('세트 사냥 젠 수','setZen','젠')}
-    ${cxIn('세트 뒤 리조트 (실제 시간)','setResortMin','분')}${cxIn('부스터 1개당 몬스터 수','boosterMobs','마리')}
-    ${cxIn('부스터 몬스터 경험치 배수','boosterMult','배')}${cxIn('사냥 경험치 배율 (도핑)','dopingMult','배')}
-  </div><div class="cxgrid cxbon"><span class="cxlab">레벨 차이 보정</span>
-    ${cxIn('차이 이하 ①','bonusLv.0','레벨')}${cxIn('배수 ①','bonusMul.0','배')}
-    ${cxIn('차이 이하 ②','bonusLv.1','레벨')}${cxIn('배수 ②','bonusMul.1','배')}
-    ${cxIn('차이 이하 ③','bonusLv.2','레벨')}${cxIn('배수 ③','bonusMul.2','배')}
-    <span class="cxf"><span>그 밖의 차이</span><span class="cxi"><em>더 큰 차이</em></span></span>${cxIn('배수 ④','bonusMul.3','배')}
-  </div></details>`;
-  h+=`<details class="cxsec"><summary>사냥터</summary>${cxTable(['사냥터','시작 레벨','끝 레벨','몬스터 레벨','몬스터 경험치','젠당 마릿수'],f.fields.map((r,i)=>`<tr><td class="cxl"><input class="in cxname" data-cx="fields.${i}.n" value="${esc(r.n)}"></td>${cxCell('fields.'+i+'.lo','cxs')}${cxCell('fields.'+i+'.hi','cxs')}${cxCell('fields.'+i+'.ml','cxs')}${cxCell('fields.'+i+'.mob')}${cxCell('fields.'+i+'.c','cxs')}</tr>`))}</details>`;
-  h+=`<details class="cxsec"><summary>1회성 보상</summary><div class="cxgrid">
-    ${cxIn('익스트림 몬스터파커 경험치 배수','extMul','배')}${cxIn('상급 경험치 교환권 개수','coupCount','개')}
-    ${cxIn('앵글러 컴퍼니 해금 레벨','angUnlock','레벨')}${cxIn('블루베리 농장 입장권','blueCount','장')}
-    ${cxIn('블루베리 1장당 시간','blueMin','분')}
-  </div></details>`;
-  h+=`<details class="cxsec"><summary>일일퀘스트 · 몬스터파크</summary><div class="cxgrid">
-    ${cxIn('일퀘 경험치 배수','dailyMul','배')}${cxIn('지역당 소요 시간','regionMin','분')}
-    ${cxIn('몬스터파크 판 수','mpCount','판')}${cxIn('몬스터파크 경험치 배수','mpMul','배')}${cxIn('몬스터파크 총 소요 시간','mpMin','분')}
-  </div><h5 class="cxh">그란디스 일퀘 (해금 레벨 이상이면 한다 · 기준 레벨 필요 경험치 대비 %)</h5>
-  ${cxTable(['지역','해금 레벨','기준 레벨','%'],f.regions.map((r,i)=>`<tr><td class="cxl"><input class="in cxname" data-cx="regions.${i}.n" value="${esc(r.n)}"></td>${cxCell('regions.'+i+'.unlock','cxs')}${cxCell('regions.'+i+'.ref','cxs')}${cxCell('regions.'+i+'.pct','cxs')}</tr>`))}
-  <h5 class="cxh">아케인리버 9곳 일퀘 (기준 레벨 필요 경험치 대비 %)</h5>
-  <div class="cxgrid">${cxIn('기준 레벨','arcRef','레벨')}${f.arcPct.map((_,i)=>cxIn('지역 '+(i+1),'arcPct.'+i,'%')).join('')}</div>
-  <h5 class="cxh">몬스터파크 던전 (한 판 고정 경험치)</h5>
-  ${cxTable(['던전','시작 레벨','끝 레벨','경험치'],f.dungeons.map((r,i)=>`<tr><td class="cxl"><input class="in cxname" data-cx="dungeons.${i}.n" value="${esc(r.n)}"></td>${cxCell('dungeons.'+i+'.lo','cxs')}${cxCell('dungeons.'+i+'.hi','cxs')}${cxCell('dungeons.'+i+'.exp')}</tr>`))}</details>`;
-  const rows=[]; for(let i=0;i<20;i++){ const L=260+i; const ev=(i%2===0);
-    const pc=(k)=>ev?cxCell(k+'.'+i,'cxs'):'<td class="cxoff">—</td>';
-    const ang=(ev&&f.ang[i]!=null)?cxCell('ang.'+i,'cxs'):'<td class="cxoff">—</td>';
-    rows.push(`<tr class="${ev?'':'cxodd'}"><td class="cxlv">${L}</td>${cxCell('req.'+i)}${cxCell('tick.'+i)}${pc('ext')}${ang}${pc('blue')}${pc('coup')}</tr>`); }
-  h+=`<details class="cxsec"><summary>레벨별 표</summary><p class="chalhint">필요 경험치와 리조트 5초당 경험치는 원 단위 숫자예요. 나머지는 그 레벨 필요 경험치 대비 %예요. 짝수 레벨만 쓰이고, 홀수 줄은 일퀘 기준 레벨(265·275)을 계산할 때만 필요 경험치를 써요.</p>
-  ${cxTable(['레벨','필요 경험치','리조트 5초 경험치','익몬 %','앵글러 %','블루베리 %','교환권 1000개 %'],rows)}</details>`;
-  return h;
+  return `<div class="cxgrid cxg4">${cxIn('부스터 개수 (꼭 적기)','fixedBoosters','개')}${cxIn('추가 경험치 (쿠폰 제외)','extraPct','%')}${cxIn('4배 쿠폰 개수','coup4','장')}${cxIn('5배 쿠폰 개수','coup5','장')}</div>
+  <p class="chalhint">고정 조건 · 육성 시작은 2026년 12월 17일(목) 오전 11시(한국 시간)예요. 1일차는 13시간 플레이하고(템셋팅용 리조트 2시간 포함) 끝나는 18일 0시부터 2일차를 시간 제한 없이 이어서 해요. 일일퀘스트·몬스터파크는 1일차·2일차에 한 번씩 해요(0시에 갱신). 사냥 경험치 배율 = 1 + 추가 경험치 + 쿠폰 효과 (3배 쿠폰 +200%, 4배 +300%, 5배 +400%)예요. 쿠폰은 한 번에 하나만 쓰고 1장은 30분(사냥 1세트)이에요. 3배 쿠폰은 끝없이 있어서 4·5배를 안 쓰는 사냥은 늘 3배예요. 추가 경험치와 쿠폰은 사냥 경험치에만 적용해요(부스터 몬스터 경험치 포함). 리조트·일퀘·몬스터파크·1회성 보상은 그대로예요.</p>`;
 }
 function cxPaintForm(){ const el=$('#cxForm'); if(el) el.innerHTML=cxFormHtml(); }
 function cxCollect(){
-  const inp=cxInp?cxClone(cxInp):cxClone(CHALEXP_DEFAULT);
-  document.querySelectorAll('#cxForm [data-cx]').forEach(el=>{ const p=el.getAttribute('data-cx'); const k=p.split('.'); const last=k[k.length-1]; const isName=last==='n'; cxSetPath(inp,p,isName?el.value:el.value.trim()); });
-  const fb=parseFloat(String(inp.fixedBoosters||'').replace(/,/g,''));
-  const per=Math.max(1,Math.round(parseFloat(inp.setBoosters)||16));
-  inp.fixedSets=fb>0?Math.ceil(fb/per):'';
+  const inp=cxInp?cxClone(cxInp):cxClone(CX_DEF); inp.v=2;
+  document.querySelectorAll('#cxForm [data-cx]').forEach(el=>{ inp[el.getAttribute('data-cx')]=el.value.trim(); });
   return inp;
 }
+const cxBuild=inp=>chalExpBuildInput(inp);
 function cxNote(msg,cls){ const n=$('#cxNote'); if(n){ n.textContent=msg||''; n.className='chalnote'+(cls?' '+cls:''); } }
 /* ---- 결과 그리기 (정확 탐색이 낸 경로를 1주기·1틱 단위로 다시 재생한 일정표) ---- */
 function cxResultHtml(P,sol,rp){
   const rows=[];
   for(const x of rp.rows){
     const last=rows[rows.length-1];
-    if(last&&last.day===x.day&&last.what===x.what&&(x.what==='set'||x.what==='blue')){ last.minutes+=x.minutes; last.gain+=x.gain; last.L=x.L; last.e=x.e; last.n++; if(x.what==='set') x.maps.forEach(m=>{ if(!last.maps.includes(m)) last.maps.push(m); }); continue; }
-    rows.push({...x,n:1,maps:x.maps?x.maps.slice():[],Ls:x.Lb});
+    if(last&&last.day===x.day&&last.what===x.what&&(x.what==='blue'||(x.what==='set'&&last.mult===x.mult))){ last.minutes+=x.minutes; last.gain+=x.gain; last.L=x.L; last.e=x.e; last.t=x.t; last.n++; if(x.what==='set') x.maps.forEach(m=>{ if(!last.maps.includes(m)) last.maps.push(m); }); continue; }
+    rows.push({...x,n:1,maps:x.maps?x.maps.slice():[],Ls:x.Lb,t0:x.t-x.minutes});
   }
   const per=P.boostersPerSet;
+  const chip=k=>`<span class="cxcp cx${k}">${k}배</span>`;
   const label=y=>{
-    if(y.what==='res'){ const a=y.L0, b=y.L; return '리조트 '+(b>a?a+'→'+(b>=280?'280':b)+'레벨':a+'레벨 (그날 끝까지)'); }
-    if(y.what==='set') return '사냥 '+y.n+'세트 ('+P.SETMIN+'분 × '+y.n+') · 부스터 '+(y.n*per)+'개 · '+y.maps.join(' → ');
-    if(y.what==='daily') return '일일퀘스트 (아케인리버 '+P.arcN+'곳 + 그란디스 '+(y.nreg-P.arcN)+'곳)';
-    if(y.what==='mp') return '몬스터파크 '+P.mpCount+'판 ('+y.dun+' 던전)';
+    if(y.what==='res'){ const a=y.L0, b=y.L; return esc('리조트 '+(b>a?a+'→'+(b>=280?'280':b)+'레벨':a+'레벨 (그날 끝까지)')); }
+    if(y.what==='set') return esc('사냥 '+y.n+'세트 (부스터 '+(y.n*per)+'개) · ')+chip(y.mult)+(y.mult>3?' <b>쿠폰 '+y.n+'장</b>':' 쿠폰')+esc(' · '+y.maps.join(' → '));
+    if(y.what==='daily') return esc('일일퀘스트 (아케인리버 '+P.arcN+'곳 + 그란디스 '+(y.nreg-P.arcN)+'곳)');
+    if(y.what==='mp') return esc('몬스터파크 '+P.mpCount+'판 ('+y.dun+' 던전)');
     if(y.what==='ext') return '익스트림 몬스터파커 보상 ★';
     if(y.what==='ang') return '앵글러 컴퍼니 경험치 2단계 ★';
-    if(y.what==='coup') return '상급 경험치 교환권 '+P.coupCount.toLocaleString('ko-KR')+'개 ★';
-    if(y.what==='blue') return '블루베리 농장 입장권 '+y.n+'장 ★';
-    return y.what;
+    if(y.what==='coup') return esc('상급 경험치 교환권 '+P.coupCount.toLocaleString('ko-KR')+'개 ★');
+    if(y.what==='blue') return esc('블루베리 농장 입장권 '+y.n+'장 ★');
+    return esc(y.what);
   };
   const days=[...new Set(rows.map(r=>r.day))];
   let step=0, body='';
-  let resTotal=rp.rows.filter(r=>r.what==='res').reduce((a,r)=>a+r.minutes,0)+rp.sets*(P.POST/P.TPM);
+  const resTotal=rp.rows.filter(r=>r.what==='res').reduce((a,r)=>a+r.minutes,0)+rp.sets*(P.POST/P.TPM);
+  const dayStart=d=>d===1?0:P.day1;
   for(const d of days){
     const rs=rows.filter(r=>r.day===d), tot=rs.reduce((a,r)=>a+r.minutes,0), sets=rs.filter(r=>r.what==='set').reduce((a,r)=>a+r.n,0);
-    const lim=d===1?P.day1:P.dayN;
-    body+=`<div class="cxday">${d}일차 (${cxMin(lim)} 중) · 사용 ${cxMin(tot)} · 사냥 ${sets}세트</div>`;
-    body+=cxTable(['순서','할 일','걸린 실제 시간','얻는 경험치','끝난 뒤'],rs.map(r=>{ step++; const cls=['ext','ang','coup','blue'].includes(r.what)?'cxone':r.what==='set'?'cxhunt':''; return `<tr class="${cls}"><td>${step}</td><td class="cxl">${esc(label(r))}</td><td>${r.minutes>=0.5?cxMinX(r.minutes):'0분'}</td><td>${cxKr(r.gain)}</td><td>${cxLv(r.L,r.e,P)}</td></tr>`; }));
+    const cp=rs.filter(r=>r.what==='set'&&r.mult>3).reduce((a,r)=>a+r.n,0);
+    const endT=rs[rs.length-1].t;
+    body+=`<div class="cxday">${d}일차 · ${esc(cxClock(dayStart(d)))} 부터 ${esc(d===1?cxClock(P.day1):cxClock(endT))}${d===1?'':' 까지'} · 사냥 ${sets}세트${cp?' (4·5배 쿠폰 '+cp+'장)':''}</div>`;
+    body+=cxTable(['순서','할 일','끝난 시각','걸린 실제 시간','얻는 경험치','끝난 뒤'],rs.map(r=>{ step++; const cls=['ext','ang','coup','blue'].includes(r.what)?'cxone':r.what==='set'?(r.mult===5?'cxhunt cxrow5':r.mult===4?'cxhunt cxrow4':'cxhunt'):''; return `<tr class="${cls}"><td>${step}</td><td class="cxl">${label(r)}</td><td>${esc(cxClock(r.t,true))}</td><td>${r.minutes>=0.5?cxMinX(r.minutes):'0분'}</td><td>${cxKr(r.gain)}</td><td>${cxLv(r.L,r.e,P)}</td></tr>`; }));
   }
   // 쉬운 요약
   const setRows=rows.filter(r=>r.what==='set');
-  const sBlocks=setRows.map(r=>r.Ls+'레벨 '+r.n+'세트').join(' → ');
-  const once=rows.filter(r=>['ext','ang','coup','blue'].includes(r.what)).map(r=>({ext:'익스트림',ang:'앵글러',coup:'교환권',blue:'블루베리'+(r.n>1?' '+r.n+'장':'')}[r.what]+' '+r.Ls+'레벨(그 날 '+r.day+'일차)')).join(' · ');
+  const sBlocks=setRows.map(r=>r.Ls+'레벨 '+r.n+'세트'+(r.mult>3?'('+r.mult+'배)':'')).join(' → ');
+  const once=rows.filter(r=>['ext','ang','coup','blue'].includes(r.what)).map(r=>({ext:'익스트림',ang:'앵글러',coup:'교환권',blue:'블루베리'+(r.n>1?' '+r.n+'장':'')}[r.what]+' '+r.Ls+'레벨('+r.day+'일차)')).join(' · ');
   const dm=rows.filter(r=>r.what==='daily').map(r=>r.day+'일차 '+r.Lb+'레벨').join(' · ');
-  const lastDay=days[days.length-1]; const lastTot=rows.filter(r=>r.day===lastDay).reduce((a,r)=>a+r.minutes,0);
   const ok=Math.abs(sol.minutes-rp.t)<1e-6&&rp.L>=280;
-  return `<div class="cxhero"><div class="cxbig"><span>최소 부스터</span><b>${sol.boosters}개</b><small>${sol.minSets}세트 × ${per}개</small></div>
-    <div class="cxbig"><span>280레벨까지 총 시간</span><b>${cxMin(sol.minutes)}</b><small>${lastDay}일차 시작 후 ${cxMin(lastTot)}</small></div>
-    <div class="cxbig"><span>리조트 사용 (실제 시간)</span><b>${cxMin(resTotal)}</b><small>세트 뒤 ${P.setResortMin}분 × ${sol.minSets}번 포함</small></div></div>
-  <div class="cxbox"><b>쉬운 요약</b><br>· <b>사냥 세트 배치</b>: ${esc(sBlocks||'없음')}<br>· <b>1회성 보상</b>: ${esc(once||'없음')}<br>· <b>일퀘·몬파</b>: ${esc(dm||'없음')}<br>· <b>검산</b>: 정확 탐색 ${(sol.minutes).toFixed(2)}분 = 1주기·1틱 독립 재생 ${(rp.t).toFixed(2)}분 ${ok?'(일치, 280레벨 도달)':'(불일치!)'}</div>${body}`;
+  // 쿠폰 사용 시점: 세트 한 번(30분 사냥)마다 한 줄
+  const cpRows=rp.rows.filter(r=>r.what==='set'&&r.mult>3);
+  const cxHm=m=>cxClock(m).replace(/^\d+월 \d+일\([^)]\) /,'');
+  const cpLines=cpRows.map((r,i)=>{ const s0=r.t-r.minutes; return `<div class="cxcpl">${chip(r.mult)} <b>${i+1}번째</b> · ${esc(r.day+'일차 · '+cxClock(s0)+' ~ '+cxHm(s0+P.setHuntMin)+' (30분)')} · ${esc(r.Lb+'레벨에서 시작 · '+r.maps.join(' → '))}</div>`; }).join('');
+  const n4=cpRows.filter(r=>r.mult===4).length, n5=cpRows.filter(r=>r.mult===5).length;
+  const endClock=cxClock(sol.minutes), endDay=days[days.length-1];
+  const late=sol.minutes>P.day1+1440+1e-6?'<br>· <b>알림</b>: 2일차가 19일 0시를 넘겨요. 19일 0시에 갱신되는 일퀘·몬파는 계산에 넣지 않았어요.':'';
+  return `<div class="cxhero"><div class="cxbig"><span>사용 부스터</span><b>${sol.boosters}개</b><small>${sol.minSets}세트 × ${per}개 (지정 ${P.fixed*per}개 이하)</small></div>
+    <div class="cxbig cxdone"><span>280레벨 달성</span><b>${esc(endClock)}</b><small>${endDay}일차에 달성</small></div>
+    <div class="cxbig"><span>4·5배 쿠폰 사용</span><b>${n4+n5?'4배 '+n4+'장 · 5배 '+n5+'장':'쓰지 않음'}</b><small>지정 4배 ${P.c4}장 · 5배 ${P.c5}장</small></div></div>
+  <div class="cxbox cxcpbox"><b>쿠폰 사용 시점</b>${cpLines||'<div class="cxcpl">4배·5배 쿠폰을 쓰지 않는 것이 가장 빨라요 (사냥은 모두 3배)</div>'}</div>
+  <div class="cxbox"><b>쉬운 요약</b><br>· <b>사냥 세트 배치</b>: ${esc(sBlocks||'없음')}<br>· <b>1회성 보상</b>: ${esc(once||'없음')}<br>· <b>일퀘·몬파</b>: ${esc(dm||'없음')}<br>· <b>사냥 경험치 배율</b>: 3배 쿠폰 ${P.MULTS[0].toFixed(2)}배 · 4배 쿠폰 ${P.MULTS[1].toFixed(2)}배 · 5배 쿠폰 ${P.MULTS[2].toFixed(2)}배 (추가 경험치 ${P.extraPct}%)<br>· <b>리조트 사용(실제 시간)</b>: ${esc(cxMin(resTotal))} (세트 뒤 ${P.setResortMin}분 × ${sol.minSets}번 포함)<br>· <b>검산</b>: 정확 탐색 ${(sol.minutes).toFixed(2)}분 = 1주기·1틱 독립 재생 ${(rp.t).toFixed(2)}분 ${ok?'(일치, 280레벨 도달)':'(불일치!)'}${late}</div>${body}`;
 }
-function cxShow(inp,sol,savedKst){
-  const P=chalExpPrep(inp); if(P.error){ $('#cxResult').innerHTML=''; return false; }
+function cxShow(inp,sol){
+  const P=chalExpPrep(cxBuild(inp)); if(P.error){ $('#cxResult').innerHTML=''; return false; }
   const rp=chalExpReplay(P,sol.path);
   $('#cxResult').innerHTML=cxResultHtml(P,sol,rp);
   return true;
 }
 async function cxSave(inp,sol){
-  const body={inputs:inp,result:{minSets:sol.minSets,boosters:sol.boosters,minutes:sol.minutes,over:sol.over,path:sol.path,tried:sol.tried,expanded:sol.expanded}};
+  const body={inputs:inp,result:{minSets:sol.minSets,boosters:sol.boosters,minutes:sol.minutes,over:sol.over,path:sol.path,expanded:sol.expanded,v:2}};
   try{ const r=await svFetch('/api/chal-exp',{method:'PUT',body}); const at=$('#cxSavedAt'); if(at) at.textContent='마지막 계산·저장: '+(r.updatedKst||'')+' (한국 시간). 이 화면은 본인만 볼 수 있어요.'; return r.updatedKst||'ok'; }
   catch(e){ cxNote('계산은 됐지만 저장하지 못했어요: '+(e.message||''),'err'); toast('경험치 계산을 저장하지 못했어요'); return ''; }
 }
 function cxBusySet(b){ cxBusy=b; const c=$('#cxCalc'); if(c){ c.disabled=b; c.textContent=b?'계산하는 중…':'계산'; } const x=$('#cxCancel'); if(x) x.hidden=!b; const r=$('#cxReset'); if(r) r.disabled=b; }
-function cxRun(inp){
+function cxRun(built){
   return new Promise(resolve=>{
     const fin=r=>{ if(cxWorker){ try{ cxWorker.terminate(); }catch(e){} cxWorker=null; } resolve(r); };
     try{
       const url=URL.createObjectURL(new Blob([CHALEXP_WSRC],{type:'text/javascript'}));
       cxWorker=new Worker(url); URL.revokeObjectURL(url);
-      cxWorker.onmessage=e=>{ const d=e.data; if(d.p){ cxNote('계산하는 중… '+(d.n!=null?'부스터 '+(d.n*(parseFloat(inp.setBoosters)||16))+'개 이하로 찾는 중 · ':'')+'살펴본 경우 '+d.x.toLocaleString('ko-KR')+'개'); return; } if(d.done) fin(d.r); };
+      cxWorker.onmessage=e=>{ const d=e.data; if(d.p){ cxNote('계산하는 중… 살펴본 경우 '+d.x.toLocaleString('ko-KR')+'개'); return; } if(d.done) fin(d.r); };
       cxWorker.onerror=()=>{ fin({error:'계산 중 오류가 났어요'}); };
-      cxWorker.postMessage(inp);
+      cxWorker.postMessage(built);
     }catch(err){ // 작업자를 못 쓰는 환경: 이 화면에서 바로 계산
-      try{ const r=chalExpSolve(inp,{}); delete r.P; delete r.rows; resolve(r); }catch(e2){ resolve({error:'계산 중 오류가 났어요'}); }
+      try{ const r=chalExpSolve(built,{}); delete r.P; delete r.rows; resolve(r); }catch(e2){ resolve({error:'계산 중 오류가 났어요'}); }
     }
   });
 }
 async function cxCalc(){
   if(!svIsChalOwner()||cxBusy) return;
   const inp=cxCollect(); cxInp=inp;
-  const P=chalExpPrep(inp); if(P.error){ cxNote(P.error,'err'); return; }
-  if(!(P.fixed>0)&&!(P.limit>0)){ cxNote('1일차와 2일차 시간, 또는 부스터 개수를 확인해 주세요','err'); return; }
+  const built=cxBuild(inp);
+  const P=chalExpPrep(built); if(P.error){ cxNote(P.error,'err'); return; }
+  if(!(P.fixed>0)){ cxNote('부스터 개수를 적어 주세요','err'); return; }
   cxBusySet(true); cxNote('계산하는 중…');
-  const sol=await cxRun(inp);
+  const sol=await cxRun(built);
   cxBusySet(false);
   if(!sol||sol.stopped) return;
   if(sol.error||!sol.ok){ cxNote(sol&&sol.error||'계산하지 못했어요','err'); return; }
@@ -4669,14 +4647,17 @@ async function cxCalc(){
   if(k){ cxNote('계산하고 저장했어요 - '+(k==='ok'?'':k),'ok'); toast('챌섭 경험치를 계산하고 저장했어요'); }
 }
 function cxCancel(){ if(cxWorker){ try{ cxWorker.terminate(); }catch(e){} cxWorker=null; } cxBusySet(false); cxNote('계산을 멈췄어요'); }
-function cxReset(){ if(cxBusy) return; cxInp=cxClone(CHALEXP_DEFAULT); cxInp.fixedBoosters=''; cxPaintForm(); $('#cxResult').innerHTML=''; cxNote('처음 값으로 되돌렸어요. 계산하면 저장돼요'); }
-function closeChalExp(){ if(cxWorker){ try{ cxWorker.terminate(); }catch(e){} cxWorker=null; cxBusySet(false); } if(!cxBusy&&$('#chalExpModal')) cxInp=cxCollectSafe(); $('#chalExpModal')?.classList.remove('show'); }
+function cxReset(){ if(cxBusy) return; cxInp=cxClone(CX_DEF); cxRes=null; cxPaintForm(); $('#cxResult').innerHTML=''; cxNote('처음 값으로 되돌렸어요. 계산하면 저장돼요'); }
+/* 창 안쪽만 스크롤: 열려 있는 동안 뒤 페이지 스크롤 잠금(html.cxlock) + 창 밖에서 시작한 손가락·휠 움직임은 막는다 */
+function cxLock(on){ document.documentElement.classList.toggle('cxlock',!!on); }
+function cxGuard(ev){ const sc=$('#cxScroll'); if(!sc||!ev.target||!(ev.target instanceof Node)||!sc.contains(ev.target)){ if(ev.cancelable) ev.preventDefault(); } }
+function closeChalExp(){ if(cxWorker){ try{ cxWorker.terminate(); }catch(e){} cxWorker=null; cxBusySet(false); } if(!cxBusy&&$('#chalExpModal')) cxInp=cxCollectSafe(); $('#chalExpModal')?.classList.remove('show'); cxLock(false); }
 function cxCollectSafe(){ try{ return document.querySelector('#cxForm [data-cx]')?cxCollect():cxInp; }catch(e){ return cxInp; } }
 async function openChalExp(){
   if(!svIsChalOwner()) return;
   const el=$('#chalExpModal'); if(!el) return;
-  el.classList.add('show');
-  if(!cxInp){ cxInp=cxClone(CHALEXP_DEFAULT); cxInp.fixedBoosters=''; }
+  el.classList.add('show'); cxLock(true);
+  if(!cxInp) cxInp=cxClone(CX_DEF);
   cxPaintForm();
   if(cxRes) cxShow(cxCollectSafe(),cxRes);
   if(cxLoaded) return;
@@ -4684,14 +4665,14 @@ async function openChalExp(){
   try{
     const r=await svFetch('/api/chal-exp');
     cxLoaded=true;
-    if(r&&r.inputs){
-      const d=cxClone(CHALEXP_DEFAULT); d.fixedBoosters='';
-      cxInp=Object.assign(d,r.inputs);
-      cxPaintForm();
+    if(r&&r.inputs&&r.inputs.v===2){
+      const d=cxClone(CX_DEF); for(const k of ['fixedBoosters','extraPct','coup4','coup5']) if(r.inputs[k]!=null) d[k]=r.inputs[k];
+      cxInp=d; cxPaintForm();
       const at=$('#cxSavedAt'); if(at) at.textContent='마지막 계산·저장: '+(r.updatedKst||'')+' (한국 시간). 이 화면은 본인만 볼 수 있어요.';
-      if(r.result&&Array.isArray(r.result.path)){ cxRes={ok:true,minSets:r.result.minSets,boosters:r.result.boosters,minutes:r.result.minutes,over:r.result.over,path:r.result.path,tried:r.result.tried||[],expanded:r.result.expanded||0}; cxShow(cxInp,cxRes); }
+      if(r.result&&r.result.v===2&&Array.isArray(r.result.path)&&r.result.path.every(a=>Number.isInteger(a)&&a>=0&&a<CHALEXP_ACT.length)){ cxRes={ok:true,minSets:r.result.minSets,boosters:r.result.boosters,minutes:r.result.minutes,over:r.result.over,path:r.result.path,expanded:r.result.expanded||0}; try{ cxShow(cxInp,cxRes); }catch(e){ cxRes=null; } }
       cxNote('불러왔어요','');
-    } else { cxNote('아직 계산한 기록이 없어요. 처음 값으로 계산해 보세요',''); }
+    } else if(r&&r.inputs){ cxNote('예전 형식으로 저장된 값이라 새 기본값으로 바꿨어요. 계산하면 새로 저장돼요',''); }
+    else { cxNote('아직 계산한 기록이 없어요. 처음 값으로 계산해 보세요',''); }
   }catch(e){
     cxNote(e.message||'불러오지 못했어요','err');
     if((e.code==='not_found'||/404/.test(String(e.status||e.message||'')))){ toast('경험치 계산은 본인만 볼 수 있어요'); closeChalExp(); }
@@ -4704,6 +4685,7 @@ function wireChalExp(){
   $('#cxReset')?.addEventListener('click',()=>cxReset());
   $('#cxCancel')?.addEventListener('click',()=>cxCancel());
   el.addEventListener('click',ev=>{ /* 바깥(배경) 클릭으로는 닫지 않음 (챌섭 시세와 같음) */ });
+  el.addEventListener('touchmove',cxGuard,{passive:false}); el.addEventListener('wheel',cxGuard,{passive:false});
 }
 document.addEventListener('DOMContentLoaded', wireChalExp);
 if(document.readyState!=='loading') try{ wireChalExp(); }catch(e){}
