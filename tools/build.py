@@ -29,6 +29,7 @@ if ar and os.path.exists(os.path.join(SRC, 'epicclip.js')): ar += '\n' + rd('epi
 if ar and os.path.exists(os.path.join(SRC, 'arsnap.js')): ar += '\n' + rd('arsnap.js')  # b366: 라이브 프레임 Worker
 s = s.replace('/*__BOSS_ICONS__*/{}', json.dumps(js('icons.json'), separators=(',', ':')))
 if os.path.exists(os.path.join(SRC, 'chalsise.json')): s = s.replace('/*__CHAL_SISE__*/{}', json.dumps(js('chalsise.json'), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/'))  # b461 소유자 챌섭 시세 목록·아이콘
+if os.path.exists(os.path.join(SRC, 'chalexp.js')): s = s.replace('/*__CHAL_EXP__*/', rd('chalexp.js'))  # b467 챌섭 경험치 계산부(순수 함수)
 s = s.replace('/*__ITEM_ICONS__*/{}', json.dumps(js('itemicons.json'), separators=(',', ':')))
 if os.path.exists(os.path.join(SRC, 'dropsprites.json')): ar = ar.replace('/*__DROP_SPRITES__*/{}', json.dumps(js('dropsprites.json'), separators=(',', ':')))  # b429 드롭 그림 템플릿
 if os.path.exists(os.path.join(SRC, 'boxicons.json')): ar = ar.replace('/*__BOX_ICONS__*/{}', json.dumps(js('boxicons.json'), separators=(',', ':')))  # b300 보상 상자

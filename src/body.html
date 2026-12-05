@@ -164,6 +164,21 @@
     </div>
   </div>
 </div>
+<div class="modal-bg" id="chalExpModal">
+  <div class="modal wide chalsise chalexp" role="dialog" aria-modal="true" aria-labelledby="cxTitle">
+    <button type="button" class="neonBtn nb-mute nb-sm modalx" id="cxClose" aria-label="닫기">✕</button>
+    <h3 id="cxTitle">챌섭 경험치 · 260→280 최단 루트</h3>
+    <p class="muted tiny" id="cxSavedAt">이 화면은 본인만 볼 수 있어요. 값을 고치고 계산하면 가장 적은 부스터로 280레벨에 닿는 가장 빠른 순서를 찾아 자동으로 저장해요.</p>
+    <div class="cxbar">
+      <button type="button" class="neonBtn nb-green" id="cxCalc">계산</button>
+      <button type="button" class="neonBtn nb-crimson" id="cxCancel" hidden>멈추기</button>
+      <button type="button" class="neonBtn nb-mute" id="cxReset">처음 값으로</button>
+      <span id="cxNote" class="chalnote" role="status"></span>
+    </div>
+    <div id="cxResult"></div>
+    <div id="cxForm"></div>
+  </div>
+</div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="congrats" role="status" aria-live="polite"></div>
 
