@@ -4243,7 +4243,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b468'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b469'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4395,10 +4395,10 @@ function chalPaint(st){
       const rows=(it.f||[]).flatMap(f=>{
         const v=st.vals?.[f.id]??'';
         const unit=(f.id==='x0'||it.n==='메포 시세')?'메포':'억';
-        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"${tix}><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(f.l)}"><span class="chalunit">${unit}</span>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button>'}</div>`;
+        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"${tix}><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" placeholder="–" aria-label="${esc(f.l)}"><span class="chalunit">${unit}</span>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button>'}</div>`;
         if(!f.r) return [main];
         const rv=st.vals?.[f.id+'_r']??'';
-        return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
+        return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" placeholder="–" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
       }).join('');
       return `<div class="chalcard" data-ii="${ii}" data-icon="${esc(it.i||'')}">
         <div class="chalhead">${img?`<img src="${img}" alt="" width="34" height="34">`:''}<input class="chalname in" value="${esc(it.n)}" aria-label="항목 이름"${tix}>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-item">삭제</button>'}</div>

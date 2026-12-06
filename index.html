@@ -3176,6 +3176,143 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile #cxResult .cxt{font-size:0.75rem}
   html.is-mobile #cxResult .cxt td,html.is-mobile #cxResult .cxt th{padding:0.3125rem 0.25rem}
 }
+
+/* b469: 챌섭 시세·챌섭 경험치 창 디자인 다듬기 (t836u). 기능·계산·저장은 그대로, 모양만. 범위는 #chalModal·#chalExpModal 안쪽뿐.
+   참고: maple-boss.com(따뜻한 검정 바탕·주황 강조·1px 테두리 카드·둥글기 12/8px·pill 뱃지·Pretendard) + itemprice.kr(흰 카드·얇은 테두리·주황 막대 제목·굵은 가격 숫자와 작은 단위·표 줄 구분). 값은 전부 스타일만 참고해 직접 만들었다. */
+#chalModal,#chalExpModal{
+  --cm-bg:#161512;--cm-panel:#201e19;--cm-panel2:#1a1815;--cm-in:#12110f;--cm-line:#38352d;--cm-line2:#4a463b;
+  --cm-text:#f5f2e9;--cm-mute:#b7b2a7;--cm-dim:#8d887d;--cm-acc:255,116,41;--cm-up:#ff6b5e;--cm-ok:#5ed39a;
+  --cm-shadow:0 1.5rem 3.75rem rgba(0,0,0,.6);--cm-ring:rgba(255,116,41,.24);--cm-row:rgba(255,255,255,.035)}
+[data-theme=light] #chalModal,[data-theme=light] #chalExpModal{
+  --cm-bg:#f5f7fa;--cm-panel:#fff;--cm-panel2:#fbfcfe;--cm-in:#fff;--cm-line:#dfe5eb;--cm-line2:#c9d2dc;
+  --cm-text:#172033;--cm-mute:#657487;--cm-dim:#8794a5;--cm-acc:240,84,36;--cm-up:#e5392c;--cm-ok:#1f9d6a;
+  --cm-shadow:0 1.125rem 2.625rem rgba(23,35,51,.18);--cm-ring:rgba(240,84,36,.2);--cm-row:rgba(23,32,51,.04)}
+/* 창 틀 */
+#chalModal .modal.wide.chalsise,#chalExpModal .modal.wide.chalsise{background:var(--cm-bg) !important;color:var(--cm-text);border:1px solid var(--cm-line) !important;border-radius:1rem;box-shadow:var(--cm-shadow) !important;padding:1.5rem 1.625rem 1.5rem;gap:1rem;scrollbar-width:thin;scrollbar-color:var(--cm-line2) transparent}
+#chalExpModal .modal.wide.chalsise.chalexp{padding-bottom:1rem}
+#chalModal .modal>h3,#chalExpModal .modal>h3{margin:0;font-size:1.3125rem;font-weight:800;letter-spacing:-.02em;line-height:1.3;display:flex;align-items:center;gap:.625rem}
+#chalModal .modal>h3::before,#chalExpModal .modal>h3::before{content:"";width:.25rem;height:1.25rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+#chalModal .modal>p.tiny,#chalExpModal .modal>p.tiny{margin:-.5rem 0 0;font-size:.8125rem;line-height:1.55;color:var(--cm-mute)}
+#chalModal .modalx,#chalExpModal .modalx{top:1.125rem;right:1.125rem;width:2.125rem;height:2.125rem;padding:0;border-radius:.5rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:none}
+/* 버튼 — .neonBtn 계열 유지, 글로는 줄이고 채움 위주로 */
+#chalModal .neonBtn,#chalExpModal .neonBtn{border-radius:.5rem;font-weight:700;letter-spacing:-.01em;text-shadow:none;background-color:rgba(var(--nb),.1);border-color:rgba(var(--nb),.5);box-shadow:none;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+#chalModal .neonBtn:hover,#chalExpModal .neonBtn:hover{background-color:rgba(var(--nb),.18);border-color:rgba(var(--nb),.85);box-shadow:0 .375rem 1rem rgba(var(--nb),.2);transform:translateY(-1px)}
+#chalModal .neonBtn:active,#chalExpModal .neonBtn:active{transform:none;box-shadow:none}
+#chalModal .neonBtn:focus-visible,#chalExpModal .neonBtn:focus-visible{box-shadow:0 0 0 .1875rem var(--cm-ring)}
+[data-theme=light] #chalModal .neonBtn,[data-theme=light] #chalExpModal .neonBtn{background:rgba(var(--nb),.08);box-shadow:none}
+[data-theme=light] #chalModal .neonBtn:hover,[data-theme=light] #chalExpModal .neonBtn:hover{background:rgba(var(--nb),.16);box-shadow:0 .375rem 1rem rgba(var(--nb),.18)}
+#chalModal #chalSave,#chalExpModal #cxCalc{--nb:var(--cm-acc);background-color:rgb(var(--cm-acc));border-color:rgb(var(--cm-acc));color:#1b1206;box-shadow:0 .25rem .875rem rgba(var(--cm-acc),.28)}
+#chalModal #chalSave:hover,#chalExpModal #cxCalc:hover{background-color:rgb(var(--cm-acc));filter:brightness(1.08);box-shadow:0 .5rem 1.25rem rgba(var(--cm-acc),.38)}
+[data-theme=light] #chalModal #chalSave,[data-theme=light] #chalExpModal #cxCalc{background:rgb(var(--cm-acc));color:#fff}
+#chalModal .nb-sm,#chalExpModal .nb-sm{padding:.125rem .625rem;font-size:.75rem;height:1.75rem;border-radius:.4375rem}
+/* 입력칸 */
+#chalModal input.in,#chalModal input[type=text],#chalModal textarea,#chalExpModal input.in{background:var(--cm-in) !important;color:var(--cm-text);border:1px solid var(--cm-line) !important;border-radius:.5rem;font-size:.875rem;font-weight:600;padding:.4375rem .625rem;min-height:2.25rem;box-shadow:inset 0 1px 2px rgba(0,0,0,.18) !important;transition:border-color .15s,box-shadow .15s}
+[data-theme=light] #chalModal input.in,[data-theme=light] #chalModal input[type=text],[data-theme=light] #chalModal textarea,[data-theme=light] #chalExpModal input.in{box-shadow:none !important}
+#chalModal input.in:hover,#chalModal textarea:hover,#chalExpModal input.in:hover{border-color:var(--cm-line2) !important}
+#chalModal input.in:focus,#chalModal input[type=text]:focus,#chalModal textarea:focus,#chalExpModal input.in:focus{outline:none;border-color:rgb(var(--cm-acc)) !important;box-shadow:0 0 0 .1875rem var(--cm-ring) !important}
+#chalModal input::placeholder,#chalModal textarea::placeholder{color:var(--cm-dim);font-weight:500}
+#chalModal textarea{min-height:3.25rem;line-height:1.5;font-weight:500}
+#chalModal .challab{font-size:.8125rem;font-weight:700;color:var(--cm-mute);gap:.5rem}
+#chalModal .challab input{width:10.5rem}
+#chalModal .chalmemo>label{display:block;margin:0 0 .375rem;font-size:.8125rem;font-weight:700;color:var(--cm-mute)}
+/* 위쪽 도구줄 = 카드 */
+#chalModal .chalbar,#chalExpModal .cxbar{background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;padding:.75rem .875rem;gap:.625rem .75rem}
+#chalExpModal .cxbar{margin:0}
+#chalModal .chalsends .neonBtn,#chalExpModal .cxbar .neonBtn{height:2.25rem;padding:0 1rem}
+#chalModal .chalnote,#chalExpModal .chalnote{font-size:.8125rem;color:var(--cm-mute)}
+#chalModal .chalnote.ok,#chalExpModal .chalnote.ok{color:var(--cm-ok)}
+#chalModal .chalnote.err,#chalExpModal .chalnote.err{color:var(--cm-up)}
+/* 시세 창: 분류 제목 · 카드 · 가격 줄 */
+#chalModal .chalgrp{margin:.5rem 0 0}
+#chalModal .chalgrp h4{margin:0 0 .75rem;gap:.75rem;flex-wrap:nowrap}
+#chalModal .chalgrp h4::before{content:"";width:.25rem;height:1.125rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+#chalModal input.chalgname{flex:1;min-width:0;font-size:1.0625rem;font-weight:800;letter-spacing:-.01em;background:transparent !important;border-color:transparent !important;box-shadow:none !important;padding:.25rem .375rem;margin-left:-.375rem}
+#chalModal input.chalgname:hover{border-color:var(--cm-line) !important}
+#chalModal .chalhint{margin:-.375rem 0 .75rem;color:var(--cm-mute)}
+#chalModal .chalgrid{gap:.875rem}
+#chalModal .chalcard{background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;padding:.875rem 1rem 1rem;gap:0;transition:border-color .15s,box-shadow .15s}
+#chalModal .chalcard:hover{border-color:var(--cm-line2)}
+[data-theme=light] #chalModal .chalcard{box-shadow:0 .5rem 1.875rem rgba(33,44,59,.055)}
+#chalModal .chalhead{flex-wrap:nowrap;gap:.625rem;padding-bottom:.625rem;margin-bottom:.25rem;border-bottom:1px solid var(--cm-line)}
+#chalModal .chalhead img{width:2.25rem;height:2.25rem;padding:.1875rem;border-radius:.5625rem;background:var(--cm-panel2);border:1px solid var(--cm-line)}
+#chalModal input.chalname{flex:1;min-width:0;font-size:1rem;font-weight:800;letter-spacing:-.01em;background:transparent !important;border-color:transparent !important;box-shadow:none !important;padding:.25rem .375rem}
+#chalModal input.chalname:hover{border-color:var(--cm-line) !important}
+#chalModal .chalrow{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem 1.5rem 1.75rem;align-items:center;gap:.375rem;padding:.3125rem 0;border-bottom:1px solid var(--cm-line)}
+#chalModal .chalrow:last-of-type{border-bottom:0}
+#chalModal .chalrow .challabel,#chalModal .chalrow input.challabel{min-width:0;flex:none;width:100%;font-size:.8125rem;font-weight:600;color:var(--cm-mute);background:transparent !important;border-color:transparent !important;box-shadow:none !important;padding:.3125rem .375rem;min-height:2rem}
+#chalModal .chalrow input.challabel:hover{border-color:var(--cm-line) !important}
+#chalModal .chalrow input.challabel:disabled{opacity:1;-webkit-text-fill-color:var(--cm-mute)}
+#chalModal .chalrow.chalr input.challabel{color:var(--cm-dim);-webkit-text-fill-color:var(--cm-dim);font-weight:500}
+#chalModal .chalrow .chalval,#chalModal .chalrow input.chalval{width:100%;min-height:2rem;text-align:right;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;padding:.3125rem .625rem}
+#chalModal input.chalval:not(:placeholder-shown){border-color:rgba(var(--cm-acc),.38) !important;background:linear-gradient(0deg,rgba(var(--cm-acc),.06),rgba(var(--cm-acc),.06)),var(--cm-in) !important}
+#chalModal input.chalval:disabled{opacity:.6}
+#chalModal .chalrow .chalunit{font-size:.75rem;font-weight:600;color:var(--cm-dim);text-align:left;white-space:nowrap}
+#chalModal .chalrow .neonBtn{width:1.625rem;height:1.625rem;padding:0;font-size:.875rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;border-radius:.4375rem;opacity:.7}
+#chalModal .chalrow .neonBtn:hover{opacity:1}
+#chalModal .chalacts{margin-top:.625rem}
+#chalModal .chalconfirmbox{background:var(--cm-panel);color:var(--cm-text);border:1px solid var(--cm-line);border-radius:1rem;box-shadow:var(--cm-shadow)}
+#chalModal .chalconfirmbtns .neonBtn{height:2.25rem}
+/* 경험치 창: 입력 4칸 · 결과 카드 · 표 */
+#chalExpModal .cxgrid{gap:.75rem .875rem;margin:0;padding:1rem;background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem}
+#chalExpModal .cxf{gap:.375rem;font-size:.8125rem}
+#chalExpModal .cxf>span:first-child{color:var(--cm-mute);font-weight:700}
+#chalExpModal .cxi{gap:.5rem}
+#chalExpModal .cxi input{font-size:1.0625rem;font-weight:800;font-variant-numeric:tabular-nums;min-height:2.5rem;text-align:right}
+#chalExpModal .cxi em{color:var(--cm-dim);font-weight:600;font-size:.8125rem;min-width:1.125rem}
+#chalExpModal .cxscroll{gap:1rem;padding-right:.25rem;scrollbar-width:thin;scrollbar-color:var(--cm-line2) transparent}
+#chalExpModal .cxscroll>p,#chalExpModal #cxForm>p,#chalExpModal .cxhint{color:var(--cm-mute)}
+#chalExpModal .cxhero{gap:.875rem}
+#chalExpModal .cxbig{background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;padding:1rem 1.125rem;gap:.25rem}
+#chalExpModal .cxbig span{font-size:.8125rem;font-weight:700;color:var(--cm-mute)}
+#chalExpModal .cxbig b{font-size:1.75rem;font-weight:800;letter-spacing:-.025em;color:var(--cm-text);font-variant-numeric:tabular-nums;line-height:1.25}
+#chalExpModal .cxbig small{font-size:.75rem;color:var(--cm-dim)}
+#chalExpModal .cxbig.cxdone{border-color:rgba(var(--cm-acc),.55);background:linear-gradient(180deg,rgba(var(--cm-acc),.12),rgba(var(--cm-acc),.03)),var(--cm-panel);box-shadow:0 .5rem 1.5rem rgba(var(--cm-acc),.12)}
+#chalExpModal .cxbig.cxdone b{font-size:1.4375rem;color:rgb(var(--cm-acc))}
+#chalExpModal .cxbox{background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;padding:1rem 1.125rem;font-size:.8125rem;line-height:1.75;color:var(--cm-mute)}
+#chalExpModal .cxbox b{color:var(--cm-text)}
+#chalExpModal .cxbox>b:first-child{display:inline-flex;align-items:center;gap:.5rem;font-size:.9375rem;margin-bottom:.25rem}
+#chalExpModal .cxbox>b:first-child::before{content:"";width:.1875rem;height:.9375rem;border-radius:.125rem;background:rgb(var(--cm-acc))}
+#chalExpModal .cxday{margin:.5rem 0 .5rem;font-size:1rem;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
+#chalExpModal .cxday::before{content:"";width:.25rem;height:1rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+#chalExpModal .cxtw{margin:0 0 .5rem;border:1px solid var(--cm-line);border-radius:.75rem;background:var(--cm-panel);overflow:auto hidden}
+#chalExpModal .cxt{font-size:.8125rem;font-variant-numeric:tabular-nums}
+#chalExpModal .cxt th{background:var(--cm-panel2);color:var(--cm-mute);font-size:.75rem;font-weight:700;padding:.625rem .625rem;border-bottom:1px solid var(--cm-line)}
+#chalExpModal .cxt td,#chalExpModal #cxResult .cxt td{padding:.5625rem .625rem;border-bottom:1px solid var(--cm-line);color:var(--cm-text)}
+#chalExpModal .cxt tbody tr:last-child td{border-bottom:0}
+#chalExpModal .cxt tbody tr:hover td{background:var(--cm-row)}
+#chalExpModal #cxResult .cxt tr.cxone td{background:rgba(255,200,90,.1)}
+#chalExpModal #cxResult .cxt tr.cxhunt td{background:transparent}
+#chalExpModal #cxResult .cxt tr.cxrow4 td{background:rgba(70,150,255,.12)}
+#chalExpModal #cxResult .cxt tr.cxrow5 td{background:rgba(var(--cm-acc),.14)}
+#chalExpModal .cxt td:last-child{font-weight:800}
+#chalExpModal .cxcp{border:1px solid transparent;font-weight:700;padding:.0625rem .625rem}
+#chalExpModal .cxcp.cx3{background:rgba(38,37,34,.5);color:#d2cec6;border-color:#6e6b66}
+#chalExpModal .cxcp.cx4{background:#12233f;color:#7fb0ff;border-color:#2f6fdc}
+#chalExpModal .cxcp.cx5{background:#3a1d0f;color:#ff9a5f;border-color:#e06a22}
+[data-theme=light] #chalExpModal .cxcp.cx3{background:#f1f3f6;color:#5a6676;border-color:#c9d2dc}
+[data-theme=light] #chalExpModal .cxcp.cx4{background:#e7f0ff;color:#1f5fcc;border-color:#9bbdf2}
+[data-theme=light] #chalExpModal .cxcp.cx5{background:#fff1e8;color:#c4511a;border-color:#f3b48f}
+#chalExpModal .cxcpl{padding:.25rem 0;color:var(--cm-mute)}
+/* 모바일(≤768px) 따로 */
+@media (max-width:768px){
+  html.is-mobile #chalModal .modal.wide.chalsise,html.is-mobile #chalExpModal .modal.wide.chalsise{padding:1rem .875rem 1rem;border-radius:.875rem;gap:.75rem}
+  html.is-mobile #chalModal .modal>h3,html.is-mobile #chalExpModal .modal>h3{font-size:1.125rem;padding-right:2.75rem}
+  html.is-mobile #chalModal .modalx,html.is-mobile #chalExpModal .modalx{top:.75rem;right:.75rem}
+  html.is-mobile #chalModal .chalbar,html.is-mobile #chalExpModal .cxbar{padding:.625rem}
+  html.is-mobile #chalModal .challab{width:100%;justify-content:space-between}
+  html.is-mobile #chalModal .challab input{width:60%}
+  html.is-mobile #chalModal .chalgrid,html.is-mobile #chalModal .chalgrp.chaltix .chalgrid{grid-template-columns:minmax(0,1fr)}
+  html.is-mobile #chalModal .modal.wide.chalsise{overflow-x:hidden}
+  html.is-mobile #chalModal .chalcard{padding:.75rem .75rem .875rem}
+  html.is-mobile #chalModal .chalrow{grid-template-columns:minmax(0,1fr) 5.5rem 1.375rem 1.625rem;gap:.25rem}
+  html.is-mobile #chalModal .chalrow .chalval,html.is-mobile #chalModal .chalrow input.chalval{font-size:.9375rem}
+  html.is-mobile #chalExpModal .cxgrid{padding:.75rem;gap:.625rem}
+  html.is-mobile #chalExpModal .cxbig{padding:.75rem .875rem}
+  html.is-mobile #chalExpModal .cxbig b{font-size:1.5rem}
+  html.is-mobile #chalExpModal .cxbig.cxdone b{font-size:1.25rem}
+  html.is-mobile #chalExpModal .cxbox{padding:.75rem .875rem}
+  html.is-mobile #chalExpModal #cxResult .cxt td,html.is-mobile #chalExpModal #cxResult .cxt th{padding:.4375rem .375rem}
+}
 </style>
 <script>
 (function(){function mob(){try{var ua=navigator.userAgent||'';if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Mobi/i.test(ua))return true;if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)return true;var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;var f=window.matchMedia&&matchMedia('(pointer: fine)').matches;if(c&&!f)return true;}catch(e){}return false;}var r=document.documentElement;if(mob()){r.classList.add('is-mobile');r.classList.remove('is-pc');}else{r.classList.add('is-pc');r.classList.remove('is-mobile');}})();
@@ -7613,7 +7750,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b468'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b469'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -7765,10 +7902,10 @@ function chalPaint(st){
       const rows=(it.f||[]).flatMap(f=>{
         const v=st.vals?.[f.id]??'';
         const unit=(f.id==='x0'||it.n==='메포 시세')?'메포':'억';
-        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"${tix}><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" aria-label="${esc(f.l)}"><span class="chalunit">${unit}</span>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button>'}</div>`;
+        const main=`<div class="chalrow" data-r="${f.r?1:0}"><input class="challabel in" value="${esc(f.l)}" aria-label="칸 이름"${tix}><input class="chalval in" data-chal-val="${esc(f.id)}" value="${esc(v)}" inputmode="decimal" placeholder="–" aria-label="${esc(f.l)}"><span class="chalunit">${unit}</span>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-field" title="이 칸 삭제">×</button>'}</div>`;
         if(!f.r) return [main];
         const rv=st.vals?.[f.id+'_r']??'';
-        return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
+        return [main, `<div class="chalrow chalr"><input class="challabel in" value="${esc(R)}" disabled><input class="chalval in" data-chal-val="${esc(f.id)}_r" value="${esc(rv)}" inputmode="decimal" placeholder="–" aria-label="${esc(R)}"><span class="chalunit">억</span></div>`];
       }).join('');
       return `<div class="chalcard" data-ii="${ii}" data-icon="${esc(it.i||'')}">
         <div class="chalhead">${img?`<img src="${img}" alt="" width="34" height="34">`:''}<input class="chalname in" value="${esc(it.n)}" aria-label="항목 이름"${tix}>${isTix?'':'<button type="button" class="neonBtn nb-mute nb-sm" data-chal="del-item">삭제</button>'}</div>
