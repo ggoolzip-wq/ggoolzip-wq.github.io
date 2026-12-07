@@ -904,6 +904,10 @@ function calPinWats(wid,cid,wats){
     D.pin=D.pin||{}; const P=D.pin[wid]||(D.pin[wid]={}); P[cid]=Object.assign(P[cid]||{},wats); localStorage.setItem(k,JSON.stringify(D)); }catch(e){} }
 function histFillWats(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.wats) src[p.id]=p.wats; });
   (ex.perChar||[]).forEach(p=>{ if(p&&p.id&&src[p.id]) p.wats=Object.assign({},src[p.id],p.wats||{}); }); }
+/* b470: 전투 시간·총합 데미지를 지난 주 기록에 남김. 이미 있는 주는 빈 칸만 채움 */
+function histFillFights(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.fights) src[p.id]=p.fights; });
+  (ex.perChar||(ex.perChar=[])).forEach(p=>{ if(p&&p.id&&src[p.id]) p.fights=Object.assign({},src[p.id],p.fights||{}); });
+  (sum.perChar||[]).forEach(p=>{ if(!p||!p.id||!p.fights||ex.perChar.some(x=>x.id===p.id)) return; ex.perChar.push({id:p.id,name:p.name,meso:0,count:0,bosses:[],bvals:[],items:{},fights:p.fights}); }); }
 function resetCore(){
   const now={week:weekId(),day:dayId(),month:monthId()}; let changed=false; const msgs=[];
   if(S.period.week!==now.week){
@@ -911,10 +915,11 @@ function resetCore(){
     const sum=weekSummary(S.period.week);
     try{ (S.characters||[]).forEach(c=>{ if(c.wat&&Object.keys(c.wat).length) calPinWats(S.period.week,c.id,c.wat); }); }catch(e){}
     const ex=(S.history||[]).find(h=>h.week===S.period.week);
-    if(sum.cleared>0 && !ex) S.history.push(sum);
-    else if(ex) histFillWats(ex,sum);
+    const hasF=!!(sum.perChar||[]).some(p=>p.fights&&Object.keys(p.fights).length);
+    if((sum.cleared>0||hasF) && !ex) S.history.push(sum);
+    else if(ex){ histFillWats(ex,sum); histFillFights(ex,sum); }
     S.history.sort((a,b)=>a.week<b.week?-1:1);
-    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용
+    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; delete c.fight; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용 · b470: 전투 시간은 기록으로 넘기고 비움
     msgs.push('주간 보스가 초기화되었습니다 (지난 주 기록 저장됨)'); changed=true;
   }
   if(S.period.month!==now.month){
@@ -1061,8 +1066,10 @@ function weekSummary(wid){
   const perChar=a.per.map(p=>{
     const sp=charDrops(p.c,'weekly'), at=p.c.wat||{}, wats={};
     p.r.wlist.forEach(x=>{ if(at[x.slot]) wats[x.slot]=at[x.slot]; });
+    const fights=cleanFights(p.c.fight);
     return {id:p.c.id, name:p.c.name, job:p.c.job, world:p.c.world, meso:p.r.meso, count:p.r.wlist.length, bosses:p.r.wlist.map(bossTag), bvals:p.r.wlist.map(x=>x.counted?x.value:0),
       ...(Object.keys(wats).length?{wats}:{}),
+      ...(Object.keys(fights).length?{fights}:{}),
       items:cleanItems(sp.items), outcomes:cleanOut(sp.outcomes), ...(Object.keys(sp.revs).length?{revs:sp.revs}:{})};
   });
   return {week:wid, weeklyOnly:true, total:a.total, cleared:a.per.reduce((s,p)=>s+p.r.wlist.length,0), crystals:a.count, items:perChar.reduce((s,p)=>s+itemSum(p.items),0), perChar};
@@ -2317,11 +2324,129 @@ function weekLeftLines(cs){ let w=0,m=0,wn=0,mn=0; const VI=activeIds(); for(con
   return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',w,1)/* b230: 개수 표시 없음 */+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',m,1)/* b231: 개수 표시 없음 */; }
 function charLeftLines(c){ const o=leftOf(c); return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',o.w)+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',o.m); }
 function weekMonthly(a){ let n=0, meso=0; a.per.forEach(p=>p.r.mlist.filter(x=>x.counted&&p.c.monthly[x.slot]===S.period.week).forEach(x=>{ n++; meso+=x.value; })); return {n,meso}; }
-/* b266: 이번 주 현황 게이지 — 주간 결정석 개수만. 캐릭터마다 min(주간 한도, 켜 둔 주간 보스 수) 칸, 잡은 수 = min(한도, weeklyCount). 보이는(키 있는) 캐릭터만
- * 0~32.99% 빨강 · 33~65.99% 주황 · 66~99.99% 밝은 하늘 · 100% 빛나는 순금. X/Y = 7세그먼트(SVG) 디지털 글씨 */
-function weekGaugeData(cs){ const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
+/* b470: 전투 분석에서 읽은 전투 시간·총합 데미지. c.fight[보스id]={sec,dmg,at,src}. 주가 바뀌면 perChar.fights 로 남고 비워짐 */
+function fightParseTime(s){
+  s=String(s||'').trim(); if(!s) return null;
+  let m=s.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})\s*[:：]\s*(\d{1,2})/);
+  if(m){ const h=+m[1],mi=+m[2],se=+m[3]; return (h<24&&mi<60&&se<60)?h*3600+mi*60+se:null; }
+  m=s.match(/^(\d{1,3})\s*[:：]\s*(\d{1,2})$/);
+  if(m){ const mi=+m[1],se=+m[2]; return (se<60&&mi<600)?mi*60+se:null; }
+  m=s.match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?(?:\s*(\d+)\s*초)?/);
+  if(m&&/시간/.test(s)) return (+m[1])*3600+(+m[2]||0)*60+(+m[3]||0);
+  m=s.match(/(\d+)\s*분(?:\s*(\d+)\s*초)?/);
+  if(m) return (+m[1])*60+(+m[2]||0);
+  m=s.match(/(\d+)\s*초/);
+  if(m) return +m[1];
+  return null;
+}
+function fightParseDmg(s){
+  let raw=String(s||'').replace(/,/g,'');
+  raw=raw.replace(/(\d)\s+(조|억|만)/g,'$1$2');
+  if(!raw.trim()) return null;
+  let n=0, any=false, m, re=/(\d+)\s*(조|억|만)/g;
+  while((m=re.exec(raw))){ n+=(+m[1])*(m[2]==='조'?1e12:m[2]==='억'?1e8:1e4); any=true; }
+  if(any) return n;
+  if(/^\d+$/.test(raw)&&raw.length<=16) return +raw;
+  return null;
+}
+function fightFmtTime(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function fightDur(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  if(h) return h+'시간'+(m?(' '+m+'분'):'');
+  if(m) return m+'분'+(s?(' '+s+'초'):'');
+  return s+'초';
+}
+function fightFmtDmg(n){
+  n=Math.round(+n||0); if(!(n>0)) return '';
+  const jo=Math.floor(n/1e12), eok=Math.floor((n%1e12)/1e8), man=Math.floor((n%1e8)/1e4), one=n%1e4;
+  const p=[]; if(jo) p.push(jo+'조'); if(eok) p.push(eok+'억'); if(man) p.push(man+'만'); if(one) p.push(String(one));
+  return p.join(' ');
+}
+function cleanFights(m){
+  const o={};
+  for(const [k,v] of Object.entries(m||{})){
+    if(!v||!findBoss(k)) continue;
+    const sec=Math.round(+v.sec||0), dmg=Math.round(+v.dmg||0);
+    if(sec>0||dmg>0) o[k]={sec,dmg};
+  }
+  return o;
+}
+function fightSet(c,slot,patch){
+  if(!c||!findBoss(slot)) return;
+  c.fight=c.fight||{};
+  const cur=c.fight[slot]||{};
+  const sec=patch.sec!==undefined?patch.sec:(+cur.sec||0);
+  const dmg=patch.dmg!==undefined?patch.dmg:(+cur.dmg||0);
+  const Ssec=sec>0?Math.round(sec):0, Sdmg=dmg>0?Math.round(dmg):0;
+  if(!(Ssec>0)&&!(Sdmg>0)){ delete c.fight[slot]; if(!Object.keys(c.fight).length) delete c.fight; return; }
+  c.fight[slot]={sec:Ssec,dmg:Sdmg,at:Date.now(),src:patch.src||cur.src||'manual'};
+}
+function fightLive(cid,slot,sec,dmg){
+  const c=(S.characters||[]).find(x=>x.id===cid); if(!c||!findBoss(slot)) return false;
+  const cur=(c.fight||{})[slot];
+  if(cur&&cur.sec===sec&&cur.dmg===dmg) return false;
+  recAuto(()=>{ fightSet(c,slot,{sec,dmg,src:'live'}); save(); });
+  try{ if(typeof tab!=='undefined'&&tab==='boss'&&typeof render==='function') render(); }catch(e){}
+  return true;
+}
+/* 인분 = 내 총합 데미지 × 파티 인원 ÷ 이번 주 같은 보스에 데미지가 기록된 캐릭터들의 데미지 합.
+ * 파티 2인 이상이고 데미지 기록이 2명 이상일 때만 숫자. 전투 시간은 판의 길이라 인분에 넣지 않음. */
+function fightInbun(c,slot){
+  const party=curParty(c,slot);
+  if(!(party>=2)) return null;
+  const mine=c.fight&&c.fight[slot];
+  const rows=[];
+  for(const x of S.characters){
+    if(!charShown(x)) continue;
+    const f=x.fight&&x.fight[slot];
+    if(f&&+f.dmg>0&&curParty(x,slot)>=2) rows.push(+f.dmg);
+  }
+  const mineD=mine&&+mine.dmg>0?+mine.dmg:0;
+  if(rows.length<2||!(mineD>0)) return {party,n:rows.length,share:null};
+  const sum=rows.reduce((a,v)=>a+v,0);
+  return {party,n:rows.length,share:mineD*party/sum};
+}
+function fightInbunHtml(c,b){
+  const ib=fightInbun(c,b.id); if(!ib) return '';
+  if(ib.share==null) return `<span class="bfinbun dim" title="${esc(`파티 ${ib.party}인. 이번 주 이 보스 총합 데미지가 기록된 캐릭터가 ${ib.n}명이라 인분을 계산하지 않아요. 같은 보스를 기록한 캐릭터가 2명 이상이면 내 데미지×파티 인원÷기록 합으로 보여 줍니다.`)}">인분 —</span>`;
+  return `<span class="bfinbun" title="${esc(`인분 ${ib.share.toFixed(2)} = 이 캐릭터 총합 데미지 × 파티 ${ib.party}인 ÷ 이번 주 기록 ${ib.n}명의 총합 데미지 합. 전투 시간은 같은 판의 길이라 인분에 넣지 않습니다.`)}">인분 ${ib.share.toFixed(2)}</span>`;
+}
+function fightRowHtml(c,b){
+  const f=(c.fight||{})[b.id]||{};
+  const tv=f.sec>0?fightFmtTime(f.sec):'', dv=f.dmg>0?fightFmtDmg(f.dmg):'';
+  return `<div class="bfight"><label class="bfl">전투 시간 <input class="bfin" data-ftime="${b.id}" value="${esc(tv)}" placeholder="00:00:00" inputmode="numeric" aria-label="${esc(b.name)} 전투 시간"></label><label class="bfl">총합 데미지 <input class="bfin" data-fdmg="${b.id}" value="${esc(dv)}" placeholder="예: 1조" aria-label="${esc(b.name)} 총합 데미지"></label>${fightInbunHtml(c,b)}${(tv||dv)?`<button type="button" class="neonBtn nb-mute nb-sm" data-fclear="${b.id}">지우기</button>`:''}</div>`;
+}
+/* b266: 이번 주 현황 게이지. b470: 지난주 전투 시간이 등록 캐릭터의 보스마다 있으면 시간 비율, 하나라도 없으면 결정석 개수 */
+function weekTimeGauge(cs){
+  const wk=S.period&&S.period.week; if(!wk) return null;
+  const prev=dayAdd(wk,-7), h=(S.history||[]).find(x=>x.week===prev), VI=activeIds();
+  let done=0,total=0,seen=0;
+  for(const c of cs){
+    if(!charShown(c)||!VI.has(c.id)) continue;
+    const bosses=expectedAll(c); if(!bosses.length) continue;
+    seen++;
+    const pc=h&&(h.perChar||[]).find(p=>p.id===c.id), F=(pc&&pc.fights)||{};
+    for(const b of bosses){
+      const sec=+(F[b.slot]&&F[b.slot].sec)||0;
+      if(!(sec>0)) return null;
+      total+=sec; if(c.weekly&&c.weekly[b.slot]) done+=sec;
+    }
+  }
+  if(!seen||!(total>0)) return null;
+  return {done,total};
+}
+function weekGaugeData(cs){
+  const tm=weekTimeGauge(cs);
+  if(tm){ const pct=tm.done/tm.total*100; return {done:tm.done,total:tm.total,pct,mode:'time',cls:tm.total&&tm.done>=tm.total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)) continue; const d=Math.min(lim,weeklyCount(c)); done+=d; total+=Math.max(d,Math.min(lim,expectedAll(c).length)); }
-  const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const pct=total?done/total*100:0; return {done,total,pct,mode:'count',cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+function gaugeFrac(g){ return g&&g.mode==='time'?`${fightDur(g.done)}/${fightDur(g.total)}`:`${g.done}/${g.total}`; }
 const SEG7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
 const SEG7P={a:'2,1 8,1 7,2.6 3,2.6',b:'8.6,1.6 8.6,8.4 7.4,7.6 7.4,2.6',c:'8.6,9.6 8.6,16.4 7.4,15.4 7.4,10.4',d:'2,17 8,17 7,15.4 3,15.4',e:'1.4,9.6 2.6,10.4 2.6,15.4 1.4,16.4',f:'1.4,1.6 2.6,2.6 2.6,7.6 1.4,8.4',g:'2,9 3,8.2 7,8.2 8,9 7,9.8 3,9.8'};
 function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
@@ -2334,8 +2459,9 @@ function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
 function monthGaugeData(cs){ const VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)||!c.bosses?.blackmage?.enabled) continue; total++; if(c.monthly?.blackmage) done++; }
   const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-mred':pct>=66?'g-pink':pct>=33?'g-yel':'g-gray'}; }
-function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total;
-  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${lab} ${g.done}/${g.total} (${p}%)"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${g.done}/${g.total}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
+function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total, frac=gaugeFrac(g);
+  const tip=g.mode==='time'?`${lab} ${frac} (${p}%) · 지난주 전투 시간으로 계산`:`${lab} ${frac} (${p}%)${kind==='rpg-w'?' · 전투 시간이 비어 결정석 개수로 계산':''}`;
+  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gfmt="${g.mode==='time'?'time':'cnt'}" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${esc(tip)}"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${frac}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
 /* b278→b281: 게이지·진행 막대 카운팅 (대시보드 전체). 숫자 카운팅과 같은 1.2초 ease-out(1-(1-q)^3), 화면에 보일 때 시작.
  * b281: 상태를 DOM 이 아닌 키(data-gk)별로 보관 → 시작 직후 데이터·가격 불러오기로 다시 그려져도 새 요소에서 이어서 돎(b278 은 다시 그려지면 끝 값으로 튐).
  * 같은 값 재렌더 = 다시 안 돎, 값이 바뀌면 이전 값→새 값, 탭을 떠났다 오면(키가 화면에서 사라졌다 나타나면) 0→다시. 사용자 요청으로 Windows '애니메이션 효과 끔'(reduced-motion)에도 돎.
@@ -2349,7 +2475,7 @@ function gaPaint(el,w,n,end){
   const b=el.querySelector('.rpg-bar i,[data-gbar]'); if(b){ b.style.transition='none'; b.style.width=Math.max(0,Math.min(100,w)).toFixed(2)+'%'; }
   const y=el.dataset.gy, T=+el.dataset.gt||0;
   if(y==='rpg'){ const kind=el.classList.contains('rpg-m')?'rpg-m':'rpg-w', top=kind==='rpg-m'?'g-mred':'g-gold', k0=gaugeCls(kind,n,T), k=k0===top?(kind==='rpg-m'?'g-pink':'g-sky'):k0; GA_ALL.forEach(x=>el.classList.toggle(x,x===k));
-    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
+    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=el.dataset.gfmt==='time'?`${el.dataset.gl} ${fightDur(n)}/${fightDur(T)}`:`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
   else el.querySelectorAll('.gnum').forEach(t=>{ t.textContent=y==='pct'?n.toFixed(2)+'%':String(Math.floor(n)); });
   el.dataset.ganim='run'; }
 function gaTick(now){ GA_RAF=0; let live=0;
@@ -2369,7 +2495,7 @@ function gaScan(){ const now=new Set();
     if(GA_IO) GA_IO.observe(el); else { st.t0=performance.now(); gaRun(); } });
   GA_SEEN=now; }
 (()=>{ new MutationObserver(()=>gaScan()).observe(document.documentElement,{childList:true,subtree:true}); })(); // 그리기 전에(마이크로태스크) 0 으로 → 최종 값이 한 번 번쩍이지 않음
-function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
+function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도 예상','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
 // b269: 진행률 = 소수 둘째 자리 내림(58.333 → 58.33) → 100.00% 는 다 잡았을 때만
 const weekGaugePct = g => g.total&&g.done>=g.total?'100.00':Math.min(99.99,Math.floor(g.done*10000/(g.total||1))/100).toFixed(2);
 /* 보스 체크 탭 오른쪽 패널: 이번 주 수익 합계 · 캐릭터별 수익 (좁은 화면에서는 아래로 쌓임) */
@@ -2493,6 +2619,7 @@ function bossRow(c,b){
     <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${done?clearImg():''}
       ${cr&&!cr.counted?'<span class="pill err">한도 초과</span>':''}</div>
       ${dropsHtml(b,diff,c)}
+      ${fightRowHtml(c,b)}
     </div>
     <div class="party">파티 <select data-party="${slot}" title="${pmax<CONFIG.MAX_PARTY?`${esc(b.name)} ${D[diff]}: 최대 ${pmax}인`:''}">${Array.from({length:pmax},(_,i)=>`<option ${party===i+1?'selected':''}>${i+1}</option>`).join('')}</select>인</div>
     <div class="price"><b>${meso(Math.floor(p/party))}</b>${party>1?`<br><span>(${meso(p)} ÷ ${party})</span>`:''}</div>
@@ -4086,6 +4213,7 @@ document.addEventListener('click',e=>{
   const dd=e.target.closest('[data-dropdec]'); if(dd){ e.stopPropagation(); changeDrop(dd.dataset.dropdec,-1); return; }
   const dm=e.target.closest('[data-dropmore]'); if(dm){ const id=dm.dataset.dropmore; dropOpen.has(id)?dropOpen.delete(id):dropOpen.add(id); render(); return; }
   const rr=e.target.closest('[data-rred]'); if(rr){ openRred(rr.dataset.rred); return; } // b229
+  const fc=e.target.closest('[data-fclear]'); if(fc){ const cc=activeChar(); if(!cc) return; pendStart(); fightSet(cc,fc.dataset.fclear,{sec:0,dmg:0,src:'manual'}); save(); render(); return; } // b470
   const dc=e.target.closest('[data-drop]'); if(dc){ changeDrop(dc.dataset.drop,+1); return; }
   if(e.target.closest('.drop.erda')) return; // 솔 에르다의 기운: 정보 표시 전용 (클릭해도 아무 일 없음)
   const svl=e.target.closest('[data-svlogin]'); if(svl){ const a=accById(svl.dataset.svlogin); if(a&&a.key) svLogin(a.key,a.id); return; }
@@ -4205,6 +4333,13 @@ document.addEventListener('keydown',e=>{ const dc=e.target.closest?.('[data-drop
 document.addEventListener('change',e=>{
   const t=e.target; const c=activeChar();
   if(t.dataset.party && c){ const s=t.dataset.party; pendStart(); c.bosses[s].party=parseInt(t.value)||1; clampParty(c,s); save(); render(); }
+  if((t.dataset.ftime||t.dataset.fdmg) && c){ const slot=t.dataset.ftime||t.dataset.fdmg, raw=String(t.value||'').trim();
+    if(t.dataset.ftime){ if(!raw){ pendStart(); fightSet(c,slot,{sec:0,src:'manual'}); save(); render(); return; }
+      const sec=fightParseTime(raw); if(sec==null){ toast('전투 시간은 00:02:54 처럼 적어 주세요'); render(); return; }
+      pendStart(); fightSet(c,slot,{sec,src:'manual'}); save(); render(); return; }
+    if(!raw){ pendStart(); fightSet(c,slot,{dmg:0,src:'manual'}); save(); render(); return; }
+    const dmg=fightParseDmg(raw); if(dmg==null){ toast('총합 데미지는 86조 1740억 처럼 적어 주세요'); render(); return; }
+    pendStart(); fightSet(c,slot,{dmg,src:'manual'}); save(); render(); return; }
   if(t.id==='impWorld') renderImportList();
   if(t.dataset.acclabel){ const a=accById(t.dataset.acclabel); if(a&&!t.value.trim()) return; /* b72: 비워 두면 예전 이름 유지 (빨간 글은 등록 버튼을 눌렀을 때만) */ if(a){ a.label=t.value.trim()||a.label; save(); render(); if(a.id===impAccId) $('#impTitle').textContent=`'${a.label}' 계정 캐릭터`; } }
 });
@@ -4243,7 +4378,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b469'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b470'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
