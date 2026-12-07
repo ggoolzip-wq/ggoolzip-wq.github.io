@@ -43,7 +43,7 @@ try:
         if NOCHK: continue
         w,mm=r['w'],r['m']; wd=sum(k); md=sum(m)
         wp='100.00%' if wd==36 else '%.2f%%'%(int(wd*10000/36)/100); mp='100.00%' if md==3 else '%.2f%%'%(int(md*10000/3)/100)
-        check(f'[{th}] 주간 {wd}/36 = {wp} · 라벨', w and w['pc']==wp and w['xy']==f'이번 주 결정석 진행도 {wd}/36' and w['ing']==('완료' if wd==36 else '진행중'), w)
+        check(f'[{th}] 주간 {wd}/36 = {wp} · 라벨', w and w['pc']==wp and w['xy']==f'이번 주 결정석 진행도 예상 {wd}/36' and w['ing']==('완료' if wd==36 else '진행중'), w)
         mc={0:'g-gray',1:'g-yel',2:'g-pink',3:'g-mred'}[md]
         check(f'[{th}] 검마 {md}/3 = {mp} {mc} · 라벨', mm and mm['pc']==mp and mm['xy']==f'이번 달 검마 진행도 {md}/3' and mc in mm['cls'] and mm['ing']==('완료' if md==3 else '진행중'), mm)
         check(f'[{th}] 검마 게이지 = 주간 게이지 바로 아래', r['order'])

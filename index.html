@@ -3313,6 +3313,35 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile #chalExpModal .cxbox{padding:.75rem .875rem}
   html.is-mobile #chalExpModal #cxResult .cxt td,html.is-mobile #chalExpModal #cxResult .cxt th{padding:.4375rem .375rem}
 }
+
+/* b471: 전투 시간·총합 데미지·인분·체력. 틀은 챌섭 시세·챌섭 경험치 입력 카드와 같음(따뜻한 검정, 1px 테두리, 8px 칸, 주황 포커스). PC 배치. */
+.bfight{
+  --cm-panel:#201e19;--cm-in:#12110f;--cm-line:#38352d;--cm-line2:#4a463b;
+  --cm-text:#f5f2e9;--cm-mute:#b7b2a7;--cm-dim:#8d887d;--cm-acc:255,116,41;--cm-ring:rgba(255,116,41,.24);
+  display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:.5rem;
+  padding:.625rem .75rem;background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem}
+.bfight .bfl{display:inline-flex;align-items:center;gap:.5rem;margin:0;font-size:.8125rem;font-weight:700;color:var(--cm-mute);white-space:nowrap}
+.bfight .bfin{width:7.25rem !important;min-height:2rem;padding:.3125rem .625rem !important;background:var(--cm-in) !important;color:var(--cm-text) !important;border:1px solid var(--cm-line) !important;border-radius:.5rem !important;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-align:right;box-shadow:inset 0 1px 2px rgba(0,0,0,.18) !important}
+.bfight .bfin[data-fdmg]{width:10.75rem !important}
+.bfight .bfin:hover{border-color:var(--cm-line2) !important}
+.bfight .bfin:focus{outline:none;border-color:rgb(var(--cm-acc)) !important;box-shadow:0 0 0 .1875rem var(--cm-ring) !important}
+.bfight .bfin:not(:placeholder-shown){border-color:rgba(var(--cm-acc),.38) !important;background:linear-gradient(0deg,rgba(var(--cm-acc),.06),rgba(var(--cm-acc),.06)),var(--cm-in) !important}
+.bfight .bfin::placeholder{color:var(--cm-dim);font-weight:500}
+.bfight .bfinbun{display:inline-flex;align-items:center;min-height:2rem;padding:0 .75rem;border-radius:.5rem;border:1px solid rgba(var(--cm-acc),.45);background:rgba(var(--cm-acc),.1);color:rgb(var(--cm-acc));font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bfight .bfinbun.dim{color:var(--cm-dim);border-color:var(--cm-line);background:transparent;font-weight:600}
+.bfhp{display:inline-flex;align-items:center;gap:.25rem;min-height:1.375rem;padding:.0625rem .5rem;border-radius:.5rem;border:1px solid #38352d;background:#12110f;color:#f5f2e9;font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.bfhp i{font-style:normal;font-size:.6875rem;font-weight:700;color:#8d887d}
+[data-theme=light] .bfight{--cm-panel:#fff;--cm-in:#fff;--cm-line:#dfe5eb;--cm-line2:#c9d2dc;--cm-text:#172033;--cm-mute:#657487;--cm-dim:#8794a5;--cm-acc:240,84,36;--cm-ring:rgba(240,84,36,.2)}
+[data-theme=light] .bfight .bfin{box-shadow:none !important}
+[data-theme=light] .bfhp{background:#fff;border-color:#dfe5eb;color:#172033}
+[data-theme=light] .bfhp i{color:#8794a5}
+@media (max-width:768px){
+  html.is-mobile .bfight{flex-direction:column;align-items:stretch;gap:.5rem;padding:.625rem .625rem}
+  html.is-mobile .bfight .bfl{flex:1 1 auto;justify-content:space-between}
+  html.is-mobile .bfight .bfin,html.is-mobile .bfight .bfin[data-fdmg]{flex:1;width:auto !important;min-width:0;max-width:62%}
+  html.is-mobile .bfight .bfinbun{align-self:flex-start}
+  html.is-mobile .bfhp{font-size:.6875rem;padding:.0625rem .375rem}
+}
 </style>
 <script>
 (function(){function mob(){try{var ua=navigator.userAgent||'';if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Mobi/i.test(ua))return true;if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)return true;var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;var f=window.matchMedia&&matchMedia('(pointer: fine)').matches;if(c&&!f)return true;}catch(e){}return false;}var r=document.documentElement;if(mob()){r.classList.add('is-mobile');r.classList.remove('is-pc');}else{r.classList.add('is-pc');r.classList.remove('is-mobile');}})();
@@ -4411,6 +4440,10 @@ function calPinWats(wid,cid,wats){
     D.pin=D.pin||{}; const P=D.pin[wid]||(D.pin[wid]={}); P[cid]=Object.assign(P[cid]||{},wats); localStorage.setItem(k,JSON.stringify(D)); }catch(e){} }
 function histFillWats(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.wats) src[p.id]=p.wats; });
   (ex.perChar||[]).forEach(p=>{ if(p&&p.id&&src[p.id]) p.wats=Object.assign({},src[p.id],p.wats||{}); }); }
+/* b470: 전투 시간·총합 데미지를 지난 주 기록에 남김. 이미 있는 주는 빈 칸만 채움 */
+function histFillFights(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.fights) src[p.id]=p.fights; });
+  (ex.perChar||(ex.perChar=[])).forEach(p=>{ if(p&&p.id&&src[p.id]) p.fights=Object.assign({},src[p.id],p.fights||{}); });
+  (sum.perChar||[]).forEach(p=>{ if(!p||!p.id||!p.fights||ex.perChar.some(x=>x.id===p.id)) return; ex.perChar.push({id:p.id,name:p.name,meso:0,count:0,bosses:[],bvals:[],items:{},fights:p.fights}); }); }
 function resetCore(){
   const now={week:weekId(),day:dayId(),month:monthId()}; let changed=false; const msgs=[];
   if(S.period.week!==now.week){
@@ -4418,10 +4451,11 @@ function resetCore(){
     const sum=weekSummary(S.period.week);
     try{ (S.characters||[]).forEach(c=>{ if(c.wat&&Object.keys(c.wat).length) calPinWats(S.period.week,c.id,c.wat); }); }catch(e){}
     const ex=(S.history||[]).find(h=>h.week===S.period.week);
-    if(sum.cleared>0 && !ex) S.history.push(sum);
-    else if(ex) histFillWats(ex,sum);
+    const hasF=!!(sum.perChar||[]).some(p=>p.fights&&Object.keys(p.fights).length);
+    if((sum.cleared>0||hasF) && !ex) S.history.push(sum);
+    else if(ex){ histFillWats(ex,sum); histFillFights(ex,sum); }
     S.history.sort((a,b)=>a.week<b.week?-1:1);
-    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용
+    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; delete c.fight; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용 · b470: 전투 시간은 기록으로 넘기고 비움
     msgs.push('주간 보스가 초기화되었습니다 (지난 주 기록 저장됨)'); changed=true;
   }
   if(S.period.month!==now.month){
@@ -4568,8 +4602,10 @@ function weekSummary(wid){
   const perChar=a.per.map(p=>{
     const sp=charDrops(p.c,'weekly'), at=p.c.wat||{}, wats={};
     p.r.wlist.forEach(x=>{ if(at[x.slot]) wats[x.slot]=at[x.slot]; });
+    const fights=cleanFights(p.c.fight);
     return {id:p.c.id, name:p.c.name, job:p.c.job, world:p.c.world, meso:p.r.meso, count:p.r.wlist.length, bosses:p.r.wlist.map(bossTag), bvals:p.r.wlist.map(x=>x.counted?x.value:0),
       ...(Object.keys(wats).length?{wats}:{}),
+      ...(Object.keys(fights).length?{fights}:{}),
       items:cleanItems(sp.items), outcomes:cleanOut(sp.outcomes), ...(Object.keys(sp.revs).length?{revs:sp.revs}:{})};
   });
   return {week:wid, weeklyOnly:true, total:a.total, cleared:a.per.reduce((s,p)=>s+p.r.wlist.length,0), crystals:a.count, items:perChar.reduce((s,p)=>s+itemSum(p.items),0), perChar};
@@ -5824,11 +5860,176 @@ function weekLeftLines(cs){ let w=0,m=0,wn=0,mn=0; const VI=activeIds(); for(con
   return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',w,1)/* b230: 개수 표시 없음 */+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',m,1)/* b231: 개수 표시 없음 */; }
 function charLeftLines(c){ const o=leftOf(c); return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',o.w)+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',o.m); }
 function weekMonthly(a){ let n=0, meso=0; a.per.forEach(p=>p.r.mlist.filter(x=>x.counted&&p.c.monthly[x.slot]===S.period.week).forEach(x=>{ n++; meso+=x.value; })); return {n,meso}; }
-/* b266: 이번 주 현황 게이지 — 주간 결정석 개수만. 캐릭터마다 min(주간 한도, 켜 둔 주간 보스 수) 칸, 잡은 수 = min(한도, weeklyCount). 보이는(키 있는) 캐릭터만
- * 0~32.99% 빨강 · 33~65.99% 주황 · 66~99.99% 밝은 하늘 · 100% 빛나는 순금. X/Y = 7세그먼트(SVG) 디지털 글씨 */
-function weekGaugeData(cs){ const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
+/* b470: 전투 분석에서 읽은 전투 시간·총합 데미지. c.fight[보스id]={sec,dmg,at,src}. 주가 바뀌면 perChar.fights 로 남고 비워짐 */
+function fightParseTime(s){
+  s=String(s||'').trim(); if(!s) return null;
+  let m=s.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})\s*[:：]\s*(\d{1,2})/);
+  if(m){ const h=+m[1],mi=+m[2],se=+m[3]; return (h<24&&mi<60&&se<60)?h*3600+mi*60+se:null; }
+  m=s.match(/^(\d{1,3})\s*[:：]\s*(\d{1,2})$/);
+  if(m){ const mi=+m[1],se=+m[2]; return (se<60&&mi<600)?mi*60+se:null; }
+  m=s.match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?(?:\s*(\d+)\s*초)?/);
+  if(m&&/시간/.test(s)) return (+m[1])*3600+(+m[2]||0)*60+(+m[3]||0);
+  m=s.match(/(\d+)\s*분(?:\s*(\d+)\s*초)?/);
+  if(m) return (+m[1])*60+(+m[2]||0);
+  m=s.match(/(\d+)\s*초/);
+  if(m) return +m[1];
+  return null;
+}
+function fightParseDmg(s){
+  let raw=String(s||'').replace(/,/g,'');
+  raw=raw.replace(/(\d)\s+(경|조|억|만)/g,'$1$2');
+  if(!raw.trim()) return null;
+  const U={경:10000000000000000n,조:1000000000000n,억:100000000n,만:10000n};
+  let n=0n, any=false, m, re=/(\d+)\s*(경|조|억|만)/g;
+  while((m=re.exec(raw))){ n+=BigInt(m[1])*U[m[2]]; any=true; }
+  if(!any){ const t=raw.trim(); if(/^\d+$/.test(t)&&t.length<=24) n=BigInt(t); else return null; }
+  if(n<=0n) return null;
+  return n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):n.toString();
+}
+function dmgBig(v){
+  if(typeof v==='bigint') return v>0n?v:0n;
+  if(typeof v==='string'&&/^\d+$/.test(v)) return BigInt(v);
+  const n=Math.round(+v||0); return n>0?BigInt(n):0n;
+}
+function dmgStore(v){
+  const b=dmgBig(v); if(b<=0n) return 0;
+  return b<=BigInt(Number.MAX_SAFE_INTEGER)?Number(b):b.toString();
+}
+function fightFmtTime(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function fightDur(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  if(h) return h+'시간'+(m?(' '+m+'분'):'');
+  if(m) return m+'분'+(s?(' '+s+'초'):'');
+  return s+'초';
+}
+function fightFmtDmg(n){
+  let v; try{ v=dmgBig(n); }catch(e){ return ''; }
+  if(v<=0n) return '';
+  const GY=10000000000000000n, JO=1000000000000n, EK=100000000n, MAN=10000n;
+  const g=v/GY, jo=(v%GY)/JO, ek=(v%JO)/EK, man=(v%EK)/MAN, one=v%MAN, p=[];
+  if(g) p.push(g.toString()+'경'); if(jo) p.push(jo.toString()+'조'); if(ek) p.push(ek.toString()+'억');
+  if(man) p.push(man.toString()+'만'); if(one) p.push(one.toString());
+  return p.join(' ');
+}
+const hpText=fightFmtDmg;
+function cleanFights(m){
+  const o={};
+  for(const [k,v] of Object.entries(m||{})){
+    if(!v||!findBoss(k)) continue;
+    const sec=Math.round(+v.sec||0), dmg=dmgStore(v.dmg);
+    if(sec>0||dmgBig(dmg)>0n) o[k]={sec,dmg};
+  }
+  return o;
+}
+function fightSet(c,slot,patch){
+  if(!c||!findBoss(slot)) return;
+  c.fight=c.fight||{};
+  const cur=c.fight[slot]||{};
+  const sec=patch.sec!==undefined?patch.sec:(+cur.sec||0);
+  const dmg=patch.dmg!==undefined?patch.dmg:cur.dmg;
+  const Ssec=sec>0?Math.round(sec):0, Sdmg=dmgStore(dmg);
+  if(!(Ssec>0)&&!(dmgBig(Sdmg)>0n)){ delete c.fight[slot]; if(!Object.keys(c.fight).length) delete c.fight; return; }
+  c.fight[slot]={sec:Ssec,dmg:Sdmg,at:Date.now(),src:patch.src||cur.src||'manual'};
+}
+function fightLive(cid,slot,sec,dmg){
+  const c=(S.characters||[]).find(x=>x.id===cid); if(!c||!findBoss(slot)) return false;
+  const cur=(c.fight||{})[slot];
+  if(cur&&cur.sec===sec&&cur.dmg===dmg) return false;
+  recAuto(()=>{ fightSet(c,slot,{sec,dmg,src:'live'}); save(); });
+  try{ if(typeof tab!=='undefined'&&tab==='boss'&&typeof render==='function') render(); }catch(e){}
+  return true;
+}
+/* b471: 보스 체력. 나무위키 '보스 티어' 7. 체력 목록(2026-12-07 수정, 전 페이즈·부위를 합친 값).
+ * 1경 이상은 자바스크립트 안전 정수(약 9007조)를 넘으므로 숫자 문자로 둔다. 출처·어긋나는 값은 HANDOFF.md. */
+const BOSS_HP={
+  zakum:{chaos:'56700000000'},
+  pierre:{chaos:'80000000000'},
+  vonbon:{chaos:'100000000000'},
+  queen:{chaos:'140000000000'},
+  vellum:{chaos:'200000000000'},
+  magnus:{hard:'81960000000'},
+  papulatus:{chaos:'346248000000'},
+  lotus:{normal:'1073700000000',hard:'22800000000000',extreme:'1227200000000000'},
+  damien:{normal:'822000000000',hard:'24660000000000'},
+  slime:{normal:'3430000000000',chaos:'61740000000000'},
+  lucid:{easy:'8220000000000',normal:'16440000000000',hard:'87732000000000'},
+  will:{easy:'11272800000000',normal:'16909200000000',hard:'84546000000000'},
+  dusk:{normal:'17197000000000',chaos:'86000000000000'},
+  jinhilla:{normal:'61225500000000',hard:'122451000000000'},
+  dunkel:{normal:'17800000000000',hard:'108200000000000'},
+  blackmage:{hard:'165847500000000',extreme:'3257047000000000'},
+  seren:{normal:'141164100000000',hard:'327957000000000',extreme:'4392451000000000'},
+  kalos:{easy:'238476000000000',normal:'705408000000000',chaos:'3394776000000000',extreme:'14225728000000000'},
+  adversary:{easy:'386460000000000',normal:'1118700000000000',hard:'7085100000000000',extreme:'21818040000000000'},
+  kaling:{easy:'531085000000000',normal:'2254100000000000',hard:'6873300000000000',extreme:'28723860000000000'},
+  star:{normal:'2235840000000000',hard:'10023200000000000'},
+  limbo:{normal:'4368600000000000',hard:'8391600000000000',extreme:'45400000000000000'},
+  baldrix:{normal:'5621976000000000',hard:'12629784000000000',extreme:'53900000000000000'},
+  bellona:{easy:'779000000000000',normal:'4122000000000000',hard:'13716000000000000'},
+  jupiter:{normal:'6980800000000000',hard:'32000000000000000'}
+};
+function bossHpBig(b,diff){ const s=BOSS_HP[b?.id]?.[diff]; return s&&/^\d+$/.test(s)?BigInt(s):0n; }
+function bossDiffOf(c,b){ const cfg=c?.bosses?.[b.id]||{}; return b.diffs.includes(cfg.diff)?cfg.diff:b.diffs[0]; }
+function bossHpHtml(b,diff){
+  const hp=bossHpBig(b,diff); if(!(hp>0n)) return '';
+  const t=hpText(hp);
+  return `<span class="bfhp" title="${esc(`${b.name} ${D[diff]} 체력 ${t}. 나무위키 보스 티어 체력 목록(2026-12-07), 전 페이즈 합.`)}"><i>체력</i>${esc(t)}</span>`;
+}
+/* 인분 = 내 총합 데미지 ÷ (보스 체력 ÷ 파티 인원). 다른 캐릭터 기록은 쓰지 않음. 파티 1인은 인분을 내지 않음. */
+function fightInbun(c,b){
+  const slot=b.id, party=curParty(c,slot);
+  if(!(party>=2)) return null;
+  const hp=bossHpBig(b,bossDiffOf(c,b));
+  const d=dmgBig(c.fight&&c.fight[slot]&&c.fight[slot].dmg);
+  if(!(hp>0n)||!(d>0n)) return {party,hp,share:null};
+  const scaled=d*BigInt(party)*100n;
+  let q=scaled/hp; if((scaled%hp)*2n>=hp) q+=1n;
+  const s=q.toString().padStart(3,'0');
+  return {party,hp,share:s.slice(0,-2)+'.'+s.slice(-2)};
+}
+function fightInbunHtml(c,b){
+  if(curParty(c,b.id)<2) return '';
+  const ib=fightInbun(c,b); if(!ib) return '';
+  if(ib.share==null) return dmgBig((c.fight||{})[b.id]?.dmg)>0n?`<span class="bfinbun dim" title="${esc('이 난이도의 보스 체력을 확인하지 못해 인분을 계산하지 않아요')}">—인분</span>`:'';
+  return `<span class="bfinbun" title="${esc(`${ib.share}인분 = 내 총합 데미지 ÷ (보스 체력 ${hpText(ib.hp)} ÷ 파티 ${ib.party}인). 다른 캐릭터 기록은 쓰지 않습니다.`)}">${ib.share}인분</span>`;
+}
+function fightRowHtml(c,b){
+  const f=(c.fight||{})[b.id]||{}, solo=curParty(c,b.id)<2;
+  const tv=f.sec>0?fightFmtTime(f.sec):'', dv=!solo&&dmgBig(f.dmg)>0n?fightFmtDmg(f.dmg):'';
+  const dmg=solo?'':`<label class="bfl">총합 데미지 <input class="bfin" data-fdmg="${b.id}" value="${esc(dv)}" placeholder="예: 1조" aria-label="${esc(b.name)} 총합 데미지"></label>`;
+  return `<div class="bfight"><label class="bfl">전투 시간 <input class="bfin" data-ftime="${b.id}" value="${esc(tv)}" placeholder="00:00:00" inputmode="numeric" aria-label="${esc(b.name)} 전투 시간"></label>${dmg}${fightInbunHtml(c,b)}${(tv||dv)?`<button type="button" class="neonBtn nb-mute nb-sm" data-fclear="${b.id}">지우기</button>`:''}</div>`;
+}
+/* b266: 이번 주 현황 게이지. b470: 지난주 전투 시간이 등록 캐릭터의 보스마다 있으면 시간 비율, 하나라도 없으면 결정석 개수 */
+function weekTimeGauge(cs){
+  const wk=S.period&&S.period.week; if(!wk) return null;
+  const prev=dayAdd(wk,-7), h=(S.history||[]).find(x=>x.week===prev), VI=activeIds();
+  let done=0,total=0,seen=0;
+  for(const c of cs){
+    if(!charShown(c)||!VI.has(c.id)) continue;
+    const bosses=expectedAll(c); if(!bosses.length) continue;
+    seen++;
+    const pc=h&&(h.perChar||[]).find(p=>p.id===c.id), F=(pc&&pc.fights)||{};
+    for(const b of bosses){
+      const sec=+(F[b.slot]&&F[b.slot].sec)||0;
+      if(!(sec>0)) return null;
+      total+=sec; if(c.weekly&&c.weekly[b.slot]) done+=sec;
+    }
+  }
+  if(!seen||!(total>0)) return null;
+  return {done,total};
+}
+function weekGaugeData(cs){
+  const tm=weekTimeGauge(cs);
+  if(tm){ const pct=tm.done/tm.total*100; return {done:tm.done,total:tm.total,pct,mode:'time',cls:tm.total&&tm.done>=tm.total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)) continue; const d=Math.min(lim,weeklyCount(c)); done+=d; total+=Math.max(d,Math.min(lim,expectedAll(c).length)); }
-  const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const pct=total?done/total*100:0; return {done,total,pct,mode:'count',cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+function gaugeFrac(g){ return g&&g.mode==='time'?`${fightDur(g.done)}/${fightDur(g.total)}`:`${g.done}/${g.total}`; }
 const SEG7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
 const SEG7P={a:'2,1 8,1 7,2.6 3,2.6',b:'8.6,1.6 8.6,8.4 7.4,7.6 7.4,2.6',c:'8.6,9.6 8.6,16.4 7.4,15.4 7.4,10.4',d:'2,17 8,17 7,15.4 3,15.4',e:'1.4,9.6 2.6,10.4 2.6,15.4 1.4,16.4',f:'1.4,1.6 2.6,2.6 2.6,7.6 1.4,8.4',g:'2,9 3,8.2 7,8.2 8,9 7,9.8 3,9.8'};
 function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
@@ -5841,8 +6042,9 @@ function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
 function monthGaugeData(cs){ const VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)||!c.bosses?.blackmage?.enabled) continue; total++; if(c.monthly?.blackmage) done++; }
   const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-mred':pct>=66?'g-pink':pct>=33?'g-yel':'g-gray'}; }
-function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total;
-  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${lab} ${g.done}/${g.total} (${p}%)"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${g.done}/${g.total}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
+function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total, frac=gaugeFrac(g);
+  const tip=g.mode==='time'?`${lab} ${frac} (${p}%) · 지난주 전투 시간으로 계산`:`${lab} ${frac} (${p}%)${kind==='rpg-w'?' · 전투 시간이 비어 결정석 개수로 계산':''}`;
+  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gfmt="${g.mode==='time'?'time':'cnt'}" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${esc(tip)}"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${frac}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
 /* b278→b281: 게이지·진행 막대 카운팅 (대시보드 전체). 숫자 카운팅과 같은 1.2초 ease-out(1-(1-q)^3), 화면에 보일 때 시작.
  * b281: 상태를 DOM 이 아닌 키(data-gk)별로 보관 → 시작 직후 데이터·가격 불러오기로 다시 그려져도 새 요소에서 이어서 돎(b278 은 다시 그려지면 끝 값으로 튐).
  * 같은 값 재렌더 = 다시 안 돎, 값이 바뀌면 이전 값→새 값, 탭을 떠났다 오면(키가 화면에서 사라졌다 나타나면) 0→다시. 사용자 요청으로 Windows '애니메이션 효과 끔'(reduced-motion)에도 돎.
@@ -5856,7 +6058,7 @@ function gaPaint(el,w,n,end){
   const b=el.querySelector('.rpg-bar i,[data-gbar]'); if(b){ b.style.transition='none'; b.style.width=Math.max(0,Math.min(100,w)).toFixed(2)+'%'; }
   const y=el.dataset.gy, T=+el.dataset.gt||0;
   if(y==='rpg'){ const kind=el.classList.contains('rpg-m')?'rpg-m':'rpg-w', top=kind==='rpg-m'?'g-mred':'g-gold', k0=gaugeCls(kind,n,T), k=k0===top?(kind==='rpg-m'?'g-pink':'g-sky'):k0; GA_ALL.forEach(x=>el.classList.toggle(x,x===k));
-    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
+    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=el.dataset.gfmt==='time'?`${el.dataset.gl} ${fightDur(n)}/${fightDur(T)}`:`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
   else el.querySelectorAll('.gnum').forEach(t=>{ t.textContent=y==='pct'?n.toFixed(2)+'%':String(Math.floor(n)); });
   el.dataset.ganim='run'; }
 function gaTick(now){ GA_RAF=0; let live=0;
@@ -5876,7 +6078,7 @@ function gaScan(){ const now=new Set();
     if(GA_IO) GA_IO.observe(el); else { st.t0=performance.now(); gaRun(); } });
   GA_SEEN=now; }
 (()=>{ new MutationObserver(()=>gaScan()).observe(document.documentElement,{childList:true,subtree:true}); })(); // 그리기 전에(마이크로태스크) 0 으로 → 최종 값이 한 번 번쩍이지 않음
-function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
+function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도 예상','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
 // b269: 진행률 = 소수 둘째 자리 내림(58.333 → 58.33) → 100.00% 는 다 잡았을 때만
 const weekGaugePct = g => g.total&&g.done>=g.total?'100.00':Math.min(99.99,Math.floor(g.done*10000/(g.total||1))/100).toFixed(2);
 /* 보스 체크 탭 오른쪽 패널: 이번 주 수익 합계 · 캐릭터별 수익 (좁은 화면에서는 아래로 쌓임) */
@@ -5997,9 +6199,10 @@ function bossRow(c,b){
   }
   const clr=''; /* t603: 보스 카드 'N분 N초' 표시 제거 (S.clears 데이터는 보존) */ const ck=null, _clrOld=ck&&ck.sec>0?`<span class="clrtime${ck.est?' est':''}" title="최근 클리어 시간${ck.est?` (추정: ${ck.end==='상자'||!ck.n?'끝/시작 시각을 타이머로 못 잡음':ck.end})`:''}">${Math.floor(ck.sec/60)}분 ${ck.sec%60}초${ck.est?' (추정)':''}</span>`:''; /* t529 */
   return `<div class="boss ${done?'done':''}">${clr}
-    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${done?clearImg():''}
+    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${bossHpHtml(b,diff)}${done?clearImg():''}
       ${cr&&!cr.counted?'<span class="pill err">한도 초과</span>':''}</div>
       ${dropsHtml(b,diff,c)}
+      ${fightRowHtml(c,b)}
     </div>
     <div class="party">파티 <select data-party="${slot}" title="${pmax<CONFIG.MAX_PARTY?`${esc(b.name)} ${D[diff]}: 최대 ${pmax}인`:''}">${Array.from({length:pmax},(_,i)=>`<option ${party===i+1?'selected':''}>${i+1}</option>`).join('')}</select>인</div>
     <div class="price"><b>${meso(Math.floor(p/party))}</b>${party>1?`<br><span>(${meso(p)} ÷ ${party})</span>`:''}</div>
@@ -7593,6 +7796,7 @@ document.addEventListener('click',e=>{
   const dd=e.target.closest('[data-dropdec]'); if(dd){ e.stopPropagation(); changeDrop(dd.dataset.dropdec,-1); return; }
   const dm=e.target.closest('[data-dropmore]'); if(dm){ const id=dm.dataset.dropmore; dropOpen.has(id)?dropOpen.delete(id):dropOpen.add(id); render(); return; }
   const rr=e.target.closest('[data-rred]'); if(rr){ openRred(rr.dataset.rred); return; } // b229
+  const fc=e.target.closest('[data-fclear]'); if(fc){ const cc=activeChar(); if(!cc) return; pendStart(); fightSet(cc,fc.dataset.fclear,{sec:0,dmg:0,src:'manual'}); save(); render(); return; } // b470
   const dc=e.target.closest('[data-drop]'); if(dc){ changeDrop(dc.dataset.drop,+1); return; }
   if(e.target.closest('.drop.erda')) return; // 솔 에르다의 기운: 정보 표시 전용 (클릭해도 아무 일 없음)
   const svl=e.target.closest('[data-svlogin]'); if(svl){ const a=accById(svl.dataset.svlogin); if(a&&a.key) svLogin(a.key,a.id); return; }
@@ -7712,6 +7916,13 @@ document.addEventListener('keydown',e=>{ const dc=e.target.closest?.('[data-drop
 document.addEventListener('change',e=>{
   const t=e.target; const c=activeChar();
   if(t.dataset.party && c){ const s=t.dataset.party; pendStart(); c.bosses[s].party=parseInt(t.value)||1; clampParty(c,s); save(); render(); }
+  if((t.dataset.ftime||t.dataset.fdmg) && c){ const slot=t.dataset.ftime||t.dataset.fdmg, raw=String(t.value||'').trim();
+    if(t.dataset.ftime){ if(!raw){ pendStart(); fightSet(c,slot,{sec:0,src:'manual'}); save(); render(); return; }
+      const sec=fightParseTime(raw); if(sec==null){ toast('전투 시간은 00:02:54 처럼 적어 주세요'); render(); return; }
+      pendStart(); fightSet(c,slot,{sec,src:'manual'}); save(); render(); return; }
+    if(!raw){ pendStart(); fightSet(c,slot,{dmg:0,src:'manual'}); save(); render(); return; }
+    const dmg=fightParseDmg(raw); if(dmg==null){ toast('총합 데미지는 86조 1740억 처럼 적어 주세요'); render(); return; }
+    pendStart(); fightSet(c,slot,{dmg,src:'manual'}); save(); render(); return; }
   if(t.id==='impWorld') renderImportList();
   if(t.dataset.acclabel){ const a=accById(t.dataset.acclabel); if(a&&!t.value.trim()) return; /* b72: 비워 두면 예전 이름 유지 (빨간 글은 등록 버튼을 눌렀을 때만) */ if(a){ a.label=t.value.trim()||a.label; save(); render(); if(a.id===impAccId) $('#impTitle').textContent=`'${a.label}' 계정 캐릭터`; } }
 });
@@ -7750,7 +7961,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b469'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b472'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -12315,16 +12526,110 @@ function arTickW(){ if(AR_TK.w||AR_TK.off) return AR_TK.w; try{ const u=URL.crea
   AR_TK.w=new Worker(u); AR_TK.w.onmessage=e=>{ const f=AR_TK.f.get(e.data); if(f) try{ f(); }catch(err){ console.warn('[arTick]',err); } }; }catch(e){ AR_TK.off=true; AR_TK.w=null; } return AR_TK.w; }
 function arTick(fn,ms){ const w=arTickW(); if(!w) return setInterval(fn,ms); const id=1e6+(++AR_TK.n); AR_TK.f.set(id,fn); w.postMessage(['s',id,ms]); return id; }
 function arUntick(id){ if(!id) return; if(AR_TK.f.has(id)){ AR_TK.f.delete(id); try{ AR_TK.w.postMessage(['c',id]); }catch(e){} } else clearInterval(id); }
+/* b470: 전투 분석 창. 오른쪽(또는 옮겨 둔) BATTLE STATISTICS.
+ * 버튼이 빨강(측정종료)이면 측정 중이라 기록하지 않음. 연두(측정시작)이고 글자도 시작일 때만, 같은 전투 시간·총합 데미지가 두 번 맞으면 그 캐릭터의 보스 줄에 저장.
+ * 몬스터 처치·획득 경험치는 읽지 않음. OCR 은 전용 워커라 맵·닉 워커를 막지 않음. */
+function arBtPx(src){ const sw=src.videoWidth||src.width, sh=src.videoHeight||src.height; if(!sw||!sh) return null;
+  const cv=ARX.btCv||(ARX.btCv=document.createElement('canvas')); const sc=sh>1400?2:1; cv.width=Math.round(sw/sc); cv.height=Math.round(sh/sc);
+  const g=cv.getContext('2d',{willReadFrequently:true}); g.drawImage(src,0,0,cv.width,cv.height); return {cv,sc,w:cv.width,h:cv.height}; }
+function arBtCol(r,g,b){ if(g>=140&&b<110&&g>r+5&&g>b+60&&r>60&&r<230) return 'g'; if(r>=115&&r<=220&&g<85&&b>=40&&b<=160&&r>g+60&&r>b+15) return 'r'; return ''; }
+function arBtFind(src){ const P=arBtPx(src); if(!P) return []; const {w,h,sc}=P, d=P.cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data, k=h/1080, step=2;
+  const minW=180*k|0, maxW=340*k|0, rows=[];
+  const pix=(x,y)=>{ const i=(y*w+x)*4; return [d[i],d[i+1],d[i+2]]; };
+  for(let y=40*k|0;y<h-30*k;y+=step){ let x=0; while(x<w-40){ const p=pix(x,y), col=arBtCol(p[0],p[1],p[2]); if(!col){ x+=4; continue; }
+    let x0=x, last=x, gap=0, nb=0, nl=0, xx=x; while(xx<w&&gap<12){ const q=pix(Math.min(xx,w-1),y), c2=arBtCol(q[0],q[1],q[2]);
+      if(c2===col){ nb++; last=xx; gap=0; } else if(Math.min(q[0],q[1],q[2])>155||q[0]+q[1]+q[2]>500){ nl++; last=xx; gap=0; } else { gap+=step; if(gap>=12) break; } xx+=step; }
+    const width=last-x0; if(width>=minW&&width<=maxW&&nb>=(width/step)*0.35) rows.push({c:col,x0,x1:last,y,nb,nl}); x=width<=maxW?Math.max(x+6,last+4):x0+8; } }
+  const bands=[]; for(const r of rows){ let hit=null; for(const b of bands) if(b.c===r.c&&Math.abs((b.x0+b.x1)/2-(r.x0+r.x1)/2)<40&&r.y-b.y1>=0&&r.y-b.y1<=10){ hit=b; break; }
+    if(hit){ hit.y1=r.y; hit.x0=Math.min(hit.x0,r.x0); hit.x1=Math.max(hit.x1,r.x1); hit.n++; hit.nl+=r.nl; } else bands.push({c:r.c,x0:r.x0,x1:r.x1,y0:r.y,y1:r.y,n:1,nl:r.nl}); }
+  const out=[]; for(const b of bands){ const hh=b.y1-b.y0+step, ww=b.x1-b.x0; if(hh<(28*k|0)||hh>(58*k|0)||b.n<8||b.nl<2) continue;
+    const yA=b.y0-(140*k|0), yB=b.y0-(8*k|0); if(yA<0) continue; let dark=0, tot=0;
+    for(let yy=yA;yy<yB;yy+=3) for(let xx=b.x0+6;xx<b.x1-6;xx+=4){ if(xx<0||xx>=w) continue; tot++; const q=pix(xx,yy); if(Math.max(q[0],q[1],q[2])<96) dark++; }
+    const frac=tot?dark/tot:0; if(frac<0.55) continue;
+    out.push({c:b.c,x:Math.round(b.x0*sc),y:Math.round(b.y0*sc),w:Math.round(ww*sc),h:Math.round(hh*sc),sc:frac}); }
+  return out; }
+function arBtCrop(src,x,y,w,h,s){ const cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*s)); cv.height=Math.max(1,Math.round(h*s));
+  const g=cv.getContext('2d',{willReadFrequently:true}); g.imageSmoothingEnabled=true; g.drawImage(src,x,y,w,h,0,0,cv.width,cv.height); return cv; }
+function arBtInk(cv){ const g=cv.getContext('2d',{willReadFrequently:true}), im=g.getImageData(0,0,cv.width,cv.height), d=im.data;
+  for(let i=0;i<d.length;i+=4){ const o=Math.min(d[i],d[i+1],d[i+2])>165?0:255; d[i]=d[i+1]=d[i+2]=o; } g.putImageData(im,0,0); return cv; }
+function arBtWLoad(){ if(ARX.btWP) return ARX.btWP; ARX.btWP=arOcrLoad().then(()=>window.Tesseract?Tesseract.createWorker('kor',1,{workerPath:new URL('ocr/worker.min.js',location.href).href,corePath:new URL('ocr/',location.href).href,langPath:new URL('ocr',location.href).href,gzip:false,workerBlobURL:false}):null).then(w=>ARX.btW=w).catch(()=>{ ARX.btWP=null; }); return ARX.btWP; }
+async function arBtOcr(cv,thr){ await arBtWLoad(); const w=ARX.btW; if(!w) return ''; const g=cv.getContext('2d',{willReadFrequently:true}), im=g.getImageData(0,0,cv.width,cv.height), d=im.data;
+  if(!(thr<0)){ for(let i=0;i<d.length;i+=4){ const v=Math.max(d[i],d[i+1],d[i+2]), o=v>thr?0:255; d[i]=d[i+1]=d[i+2]=o; } g.putImageData(im,0,0); }
+  const pc=document.createElement('canvas'); pc.width=cv.width+24; pc.height=cv.height+24; const pg=pc.getContext('2d'); pg.fillStyle='#fff'; pg.fillRect(0,0,pc.width,pc.height); pg.drawImage(cv,12,12);
+  let to; try{ const r=await Promise.race([w.recognize(pc), new Promise((_,rej)=>{ to=setTimeout(()=>rej(new Error('bt timeout')),6000); })]); return (r?.data?.text||'').trim(); }
+  catch(e){ if(String(e).includes('bt timeout')&&ARX.btW===w){ ARX.btW=null; ARX.btWP=null; setTimeout(()=>{ try{ w.terminate?.(); }catch(_){} },50); } return ''; } finally{ clearTimeout(to); } }
+function arBtKind(t){ const s=String(t||'').replace(/\s+/g,''); if(/종료|종로/.test(s)) return 'stop'; if(/시작|측정/.test(s)) return 'start'; return ''; }
+function arBtParse(text){ const lines=String(text||'').replace(/([:：])\s*-/g,'$1').split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const tm=lines.join('\n').match(/(\d{1,2})\s*[:：]\s*(\d{2})\s*[:：]\s*(\d{2})/);
+  let time=null; if(tm){ const h=+tm[1],m=+tm[2],s=+tm[3]; if(h<24&&m<60&&s<60&&typeof fightFmtTime==='function') time=fightFmtTime(h*3600+m*60+s); }
+  let di=lines.findIndex(s=>/데미|대미|해미/.test(s)&&!/경험/.test(s)); let blob=di>=0?lines[di]+' '+(lines[di+1]&&!/경험|처치/.test(lines[di+1])?lines[di+1]:''):'';
+  if(!/[조억]/.test(blob)){ const cand=lines.find(s=>/[조억]/.test(s)&&!/경험|처치/.test(s)); if(cand) blob=cand; }
+  const dmg=/[조억만]/.test(blob)&&typeof fightParseDmg==='function'?fightParseDmg(blob):null;
+  return {time,dmg:dmg>0?dmg:null}; }
+function arBtNote(o){ const v=ARX.video, t=v&&isFinite(v.currentTime)?+v.currentTime.toFixed(2):0; (ARX.btLog=ARX.btLog||[]).push(Object.assign({t},o)); if(ARX.btLog.length>500) ARX.btLog.splice(0,ARX.btLog.length-400); }
+function arBtRemember(now){ const M=ARX.mapSt, boss=(M&&M.boss)||ARX.det.boss||''; if(!boss) return;
+  const kind=String((M&&M.kind)||''), on=kind.includes('b')||kind.includes('r')||ARX.det.boss===boss;
+  if(!on&&!(ARX.btLatch&&ARX.btLatch.boss===boss)) return;
+  ARX.btLatch={boss,diff:(M&&M.diff)||ARX.det.diff||'',cid:ARX.det.cid||(ARX.btLatch&&ARX.btLatch.cid)||'',t:now}; }
+function arBtTarget(){ const M=ARX.mapSt, kind=String((M&&M.kind)||'');
+  if(M&&M.boss&&(kind.includes('b')||kind.includes('r'))) return {boss:M.boss,diff:M.diff||'',cid:ARX.det.cid||''};
+  if(ARX.det.boss) return {boss:ARX.det.boss,diff:ARX.det.diff||'',cid:ARX.det.cid||''};
+  const L=ARX.btLatch; if(L&&Date.now()-L.t<180000) return L; return null; }
+/* 조 앞자리가 한 글자 빠진 읽기(386조→86조)는, 억 이하가 같고 조 숫자가 더 길며 그 끝과 같으면 더 온전한 값 */
+function arBtLongerJo(prev,next){ const U=1e12; if(!(next>prev)||Math.round(prev%U)!==Math.round(next%U)) return false; const a=String(Math.floor(prev/U)), b=String(Math.floor(next/U)); return b.length>a.length&&b.endsWith(a); }
+/* 파티 1인이면 총합 데미지는 저장하지 않음. 캐릭터·보스를 모르면 파티로 보고 데미지도 남김 */
+function arBtIsSolo(cid,boss){ try{ const c=(S.characters||[]).find(x=>x.id===cid); if(!c||!boss||typeof curParty!=='function') return false; return curParty(c,boss)<2; }catch(e){ return false; } }
+function arBtCommit(r){ const T=arBtTarget(); if(!T||!T.boss){ arBtNote({color:'g',why:'noboss',time:r.time,dmg:r.dmg}); return; }
+  const cid=ARX.det.cid||T.cid; if(!cid){ arBtNote({color:'g',why:'nocid',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
+  const solo=arBtIsSolo(cid,T.boss);
+  const sec=fightParseTime(r.time); const dmg=solo?0:r.dmg;
+  if(!(sec>0)||(!solo&&!(dmg>0))){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg,solo}); return; }
+  const key=T.boss+'|'+sec+'|'+dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=!solo&&bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg,solo}); return; } }
+  let ok=false; try{ ok=fightLive(cid,T.boss,sec,dmg); }catch(e){ ok=false; }
+  if(ok){ ARX.btWrote=key; if(solo) ARX.btSoloDone=T.boss; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
+  arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg,solo,saved:!!ok}); }
+async function arBtRead(src,hit,solo){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
+  if(kind!=='start') return {kind,btn};
+  const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph), vh=hit.y-y;
+  const text=await arBtOcr(arBtCrop(src,hit.x,y,hit.w,vh,3),145); const p=arBtParse(text);
+  if(solo&&p.time) return {kind,btn,text,time:p.time,dmg:null};
+  const vx=Math.round(hit.w*0.46), values=await arBtOcr(arBtCrop(src,hit.x+vx,y,hit.w-vx,vh,3),140); const pv=arBtParse(values);
+  const time=p.time||pv.time;
+  if(solo) return {kind,btn,text,time,dmg:null};
+  const dmg=(pv.dmg&&(!p.dmg||pv.dmg===p.dmg||arBtLongerJo(p.dmg,pv.dmg)))?pv.dmg:p.dmg;
+  return {kind,btn,text,time,dmg}; }
+function arBtWatch(src){ if(!src||ARX.cfg.btOff) return;
+  if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  const now=Date.now(); if(ARX.btBusy||now-(ARX.btT||0)<350) return;
+  let hits=[]; try{ hits=arBtFind(src); }catch(e){ return; } ARX.btT=now; if(!hits.length) return; arBtRemember(now);
+  if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; if(ARX.btSoloDone){ ARX.btSoloDone=''; ARX.btWrote=''; } ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
+  if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  ARX.btRedN=0; const hit=hits.filter(h=>h.c==='g').sort((a,b)=>b.sc-a.sc)[0]; if(!hit) return;
+  const Tg0=arBtTarget(), soloGuess=!!(Tg0&&arBtIsSolo(ARX.det.cid||Tg0.cid,Tg0.boss));
+  if(soloGuess&&typeof ARX.btPend==='string'&&ARX.btPend.startsWith('t|')){ ARX.btBusy=true;
+    const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph);
+    arBtOcr(arBtCrop(src,hit.x,y,hit.w,hit.y-y,3),145).then(text=>{ const time=arBtParse(text).time, want=String(ARX.btPend||'').slice(2); const Tg=arBtTarget(), solo=!!(Tg&&arBtIsSolo(ARX.det.cid||Tg.cid,Tg.boss));
+      if(!(solo&&want)){ arBtNote({color:'g',kind:'start',why:'ocr',text:String(text||'').slice(0,40),solo}); return; }
+      if(time&&time!==want){ ARX.btPend='t|'+time; arBtNote({color:'g',kind:'start',why:'wait',time,dmg:0,solo:true}); return; }
+      arBtCommit({time:want,dmg:null});
+    }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); return; }
+  ARX.btBusy=true;
+  arBtRead(src,hit,soloGuess).then(r=>{ if(!r) return; if(r.kind!=='start'){ ARX.btMode=r.kind==='stop'?'r':''; ARX.btPend=null; arBtNote({color:'g',kind:r.kind||'',why:'btn',btn:r.btn||''}); return; }
+    const Tg=arBtTarget(), solo=!!(Tg&&arBtIsSolo(ARX.det.cid||Tg.cid,Tg.boss));
+    if(!r.time||(!solo&&!(r.dmg>0))){ arBtNote({color:'g',kind:'start',why:'ocr',text:(r.text||'').slice(0,80),solo}); return; }
+    const key=solo?('t|'+r.time):(r.time+'|'+r.dmg); ARX.btMode='g'; if(ARX.btPend===key){ arBtCommit(r); ARX.btPend=null; } else { ARX.btPend=key; arBtNote({color:'g',kind:'start',why:'wait',time:r.time,dmg:solo?0:r.dmg,solo}); }
+  }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); }
 function arStart(v){ /* b385: reconnect/restart must own exactly one set of clocks. */
-  for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick']){arUntick(ARX[k]);ARX[k]=0;}
-  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
-  ARX.nprev=null; ARX.nameOk=false; arUntick(ARX.nTimer); ARX.mprev=null; ARX.mOther=0; ARX.nTimer=arTick(()=>{ if(ARX.video){ const sv=arSrc(); arNameWatch(sv); arMapWatch(sv); try{ arFightWatch(sv); }catch(e){} /* b433 */ /* b366: Worker 비트맵 */ try{ arPendFlush(); }catch(e){} } },100); /* t603: 0.1초 */
+  for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick','btTimer']){arUntick(ARX[k]);ARX[k]=0;}
+  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); ARX.btPend=null; ARX.btWrote=''; ARX.btMode=''; ARX.btLatch=null; ARX.btLog=[]; ARX.btBusy=false; ARX.btRedN=0; ARX.btSoloDone=''; try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
+  ARX.nprev=null; ARX.nameOk=false; arUntick(ARX.nTimer); ARX.mprev=null; ARX.mOther=0; ARX.nTimer=arTick(()=>{ if(ARX.video){ const sv=arSrc(); arNameWatch(sv); arMapWatch(sv); try{ arFightWatch(sv); }catch(e){} try{ arPendFlush(); }catch(e){} } },100); /* t603: 0.1초. 전투 분석은 아래 별도 시계라 맵 인식을 늦추지 않음 */
+  ARX.btTimer=arTick(()=>{ if(ARX.video){ try{ arBtWatch(arSrc()); }catch(e){} } },400);
   ARX.timer=arTick(()=>{ if(!ARX.video) return; const n=Date.now(); if(arBossState()!=='rew'&&n-(ARX.frT||0)<1000/Math.max(.5,ARX.cfg.fps)-20) return; ARX.frT=n; arFrame(arSrc()); },100); /* t603: 보상 맵(보상 인식 중)이면 0.1초마다, 아니면 설정 fps */
   if(ARX.cfg.watchFps>0){ if(v.requestVideoFrameCallback){ const loop=(now,meta)=>{ if(ARX.video!==v||ARX.startGen!==gen) return; ARX.rvfcT=performance.now(); arPf().frames++; if(arRewOn()){ arBannerWatch(v,meta); arAirWatch(v); } if(ARX.airHot&&!ARX.itemBusy){ const sh=v.videoHeight; if(sh) arItemStep(v,sh); } v.requestVideoFrameCallback(loop); }; v.requestVideoFrameCallback(loop); ARX.wTimer=arTick(()=>{ if(ARX.video!==v||performance.now()-(ARX.rvfcT||0)<250) return; if(arRewOn()){ arBannerWatch(v); arAirWatch(v); } if(ARX.airHot&&!ARX.itemBusy){ const sh=v.videoHeight; if(sh) arItemStep(v,sh); } },Math.round(1000/ARX.cfg.watchFps)); /* b359: 탭이 뒤로 가면 프레임 콜백이 멈춤 → 0.25초 넘게 안 오면 Worker 시계로 대신 */ } else ARX.wTimer=arTick(()=>{ if(ARX.video&&arRewOn()){ arBannerWatch(ARX.video); arAirWatch(ARX.video); } },Math.round(1000/ARX.cfg.watchFps)); }
   ARX.boxTimer=arTick(()=>{ if(ARX.video&&!ARX.boxBusy&&(ARX.cfg.boxAlways!==false||arRewMap(Date.now()))&&(!arBoxOk()||(ARX.rwl?.mapOnly&&!ARX.box))) arBoxStep(arSrc(),false).catch(()=>{}); },AR_BOX_REW_MS); /* t547: 보상 맵에선 프레임(1/fps)과 별도로 0.2초 */
   ARX.logTimer=arTick(()=>{ if(ARX.ocr&&ARX.video) arLogFrame(arSrc()); },Math.round(1000/Math.max(1,ARX.cfg.logFps)));
   ARX.pfTimer=arTick(()=>{ try{ arPerfPaint(); }catch(e){} },1000); arUntick(ARX.uiTick); ARX.uiTick=arTick(()=>{ try{ arPipLive(); }catch(e){} },200); /* b359: 다른 탭이어도 PIP 0.2초마다 갱신 */ arBtnPaint(); arPanel(true); }
-function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
+function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; ARX.btBusy=false; ARX.btSoloDone=''; arUntick(ARX.btTimer); ARX.btTimer=0; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
 function arBtnPaint(){ const b=$('#tabs [data-tab="auto"]'); if(b) b.classList.toggle('arlive',!!ARX.stream); arPanelPaint(); } // b294: 헤더 버튼 대신 탭에 초록 점
 /* 패널: 상태 · 인식 결과 · 수동 선택 · 영역 맞추기(미리보기 드래그) · OCR 미리보기 */
 let arRegionSel='item';

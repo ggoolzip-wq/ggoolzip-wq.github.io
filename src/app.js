@@ -904,6 +904,10 @@ function calPinWats(wid,cid,wats){
     D.pin=D.pin||{}; const P=D.pin[wid]||(D.pin[wid]={}); P[cid]=Object.assign(P[cid]||{},wats); localStorage.setItem(k,JSON.stringify(D)); }catch(e){} }
 function histFillWats(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.wats) src[p.id]=p.wats; });
   (ex.perChar||[]).forEach(p=>{ if(p&&p.id&&src[p.id]) p.wats=Object.assign({},src[p.id],p.wats||{}); }); }
+/* b470: 전투 시간·총합 데미지를 지난 주 기록에 남김. 이미 있는 주는 빈 칸만 채움 */
+function histFillFights(ex,sum){ const src={}; (sum.perChar||[]).forEach(p=>{ if(p&&p.id&&p.fights) src[p.id]=p.fights; });
+  (ex.perChar||(ex.perChar=[])).forEach(p=>{ if(p&&p.id&&src[p.id]) p.fights=Object.assign({},src[p.id],p.fights||{}); });
+  (sum.perChar||[]).forEach(p=>{ if(!p||!p.id||!p.fights||ex.perChar.some(x=>x.id===p.id)) return; ex.perChar.push({id:p.id,name:p.name,meso:0,count:0,bosses:[],bvals:[],items:{},fights:p.fights}); }); }
 function resetCore(){
   const now={week:weekId(),day:dayId(),month:monthId()}; let changed=false; const msgs=[];
   if(S.period.week!==now.week){
@@ -911,10 +915,11 @@ function resetCore(){
     const sum=weekSummary(S.period.week);
     try{ (S.characters||[]).forEach(c=>{ if(c.wat&&Object.keys(c.wat).length) calPinWats(S.period.week,c.id,c.wat); }); }catch(e){}
     const ex=(S.history||[]).find(h=>h.week===S.period.week);
-    if(sum.cleared>0 && !ex) S.history.push(sum);
-    else if(ex) histFillWats(ex,sum);
+    const hasF=!!(sum.perChar||[]).some(p=>p.fights&&Object.keys(p.fights).length);
+    if((sum.cleared>0||hasF) && !ex) S.history.push(sum);
+    else if(ex){ histFillWats(ex,sum); histFillFights(ex,sum); }
     S.history.sort((a,b)=>a.week<b.week?-1:1);
-    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용
+    S.characters.forEach(c=>{c.weekly={}; c.wat={}; c.drops={}; c.dropOut={}; delete c.dmode; delete c.drev; delete c.fight; for(const k in c.auto) if(findBoss(k)?.type==='weekly') delete c.auto[k]; bossNextApply(c);}); // b241: 대기 중 스케줄러 변경 적용 · b470: 전투 시간은 기록으로 넘기고 비움
     msgs.push('주간 보스가 초기화되었습니다 (지난 주 기록 저장됨)'); changed=true;
   }
   if(S.period.month!==now.month){
@@ -1061,8 +1066,10 @@ function weekSummary(wid){
   const perChar=a.per.map(p=>{
     const sp=charDrops(p.c,'weekly'), at=p.c.wat||{}, wats={};
     p.r.wlist.forEach(x=>{ if(at[x.slot]) wats[x.slot]=at[x.slot]; });
+    const fights=cleanFights(p.c.fight);
     return {id:p.c.id, name:p.c.name, job:p.c.job, world:p.c.world, meso:p.r.meso, count:p.r.wlist.length, bosses:p.r.wlist.map(bossTag), bvals:p.r.wlist.map(x=>x.counted?x.value:0),
       ...(Object.keys(wats).length?{wats}:{}),
+      ...(Object.keys(fights).length?{fights}:{}),
       items:cleanItems(sp.items), outcomes:cleanOut(sp.outcomes), ...(Object.keys(sp.revs).length?{revs:sp.revs}:{})};
   });
   return {week:wid, weeklyOnly:true, total:a.total, cleared:a.per.reduce((s,p)=>s+p.r.wlist.length,0), crystals:a.count, items:perChar.reduce((s,p)=>s+itemSum(p.items),0), perChar};
@@ -2317,11 +2324,176 @@ function weekLeftLines(cs){ let w=0,m=0,wn=0,mn=0; const VI=activeIds(); for(con
   return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',w,1)/* b230: 개수 표시 없음 */+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',m,1)/* b231: 개수 표시 없음 */; }
 function charLeftLines(c){ const o=leftOf(c); return leftLine('rl-w',miniIcon('ipc'),'이번 주 남은 결정석',o.w)+leftLine('rl-m',miniIcon('ipcm'),'검마 남은 결정석',o.m); }
 function weekMonthly(a){ let n=0, meso=0; a.per.forEach(p=>p.r.mlist.filter(x=>x.counted&&p.c.monthly[x.slot]===S.period.week).forEach(x=>{ n++; meso+=x.value; })); return {n,meso}; }
-/* b266: 이번 주 현황 게이지 — 주간 결정석 개수만. 캐릭터마다 min(주간 한도, 켜 둔 주간 보스 수) 칸, 잡은 수 = min(한도, weeklyCount). 보이는(키 있는) 캐릭터만
- * 0~32.99% 빨강 · 33~65.99% 주황 · 66~99.99% 밝은 하늘 · 100% 빛나는 순금. X/Y = 7세그먼트(SVG) 디지털 글씨 */
-function weekGaugeData(cs){ const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
+/* b470: 전투 분석에서 읽은 전투 시간·총합 데미지. c.fight[보스id]={sec,dmg,at,src}. 주가 바뀌면 perChar.fights 로 남고 비워짐 */
+function fightParseTime(s){
+  s=String(s||'').trim(); if(!s) return null;
+  let m=s.match(/(\d{1,2})\s*[:：]\s*(\d{1,2})\s*[:：]\s*(\d{1,2})/);
+  if(m){ const h=+m[1],mi=+m[2],se=+m[3]; return (h<24&&mi<60&&se<60)?h*3600+mi*60+se:null; }
+  m=s.match(/^(\d{1,3})\s*[:：]\s*(\d{1,2})$/);
+  if(m){ const mi=+m[1],se=+m[2]; return (se<60&&mi<600)?mi*60+se:null; }
+  m=s.match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?(?:\s*(\d+)\s*초)?/);
+  if(m&&/시간/.test(s)) return (+m[1])*3600+(+m[2]||0)*60+(+m[3]||0);
+  m=s.match(/(\d+)\s*분(?:\s*(\d+)\s*초)?/);
+  if(m) return (+m[1])*60+(+m[2]||0);
+  m=s.match(/(\d+)\s*초/);
+  if(m) return +m[1];
+  return null;
+}
+function fightParseDmg(s){
+  let raw=String(s||'').replace(/,/g,'');
+  raw=raw.replace(/(\d)\s+(경|조|억|만)/g,'$1$2');
+  if(!raw.trim()) return null;
+  const U={경:10000000000000000n,조:1000000000000n,억:100000000n,만:10000n};
+  let n=0n, any=false, m, re=/(\d+)\s*(경|조|억|만)/g;
+  while((m=re.exec(raw))){ n+=BigInt(m[1])*U[m[2]]; any=true; }
+  if(!any){ const t=raw.trim(); if(/^\d+$/.test(t)&&t.length<=24) n=BigInt(t); else return null; }
+  if(n<=0n) return null;
+  return n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):n.toString();
+}
+function dmgBig(v){
+  if(typeof v==='bigint') return v>0n?v:0n;
+  if(typeof v==='string'&&/^\d+$/.test(v)) return BigInt(v);
+  const n=Math.round(+v||0); return n>0?BigInt(n):0n;
+}
+function dmgStore(v){
+  const b=dmgBig(v); if(b<=0n) return 0;
+  return b<=BigInt(Number.MAX_SAFE_INTEGER)?Number(b):b.toString();
+}
+function fightFmtTime(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function fightDur(sec){
+  sec=Math.max(0,Math.round(+sec||0));
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  if(h) return h+'시간'+(m?(' '+m+'분'):'');
+  if(m) return m+'분'+(s?(' '+s+'초'):'');
+  return s+'초';
+}
+function fightFmtDmg(n){
+  let v; try{ v=dmgBig(n); }catch(e){ return ''; }
+  if(v<=0n) return '';
+  const GY=10000000000000000n, JO=1000000000000n, EK=100000000n, MAN=10000n;
+  const g=v/GY, jo=(v%GY)/JO, ek=(v%JO)/EK, man=(v%EK)/MAN, one=v%MAN, p=[];
+  if(g) p.push(g.toString()+'경'); if(jo) p.push(jo.toString()+'조'); if(ek) p.push(ek.toString()+'억');
+  if(man) p.push(man.toString()+'만'); if(one) p.push(one.toString());
+  return p.join(' ');
+}
+const hpText=fightFmtDmg;
+function cleanFights(m){
+  const o={};
+  for(const [k,v] of Object.entries(m||{})){
+    if(!v||!findBoss(k)) continue;
+    const sec=Math.round(+v.sec||0), dmg=dmgStore(v.dmg);
+    if(sec>0||dmgBig(dmg)>0n) o[k]={sec,dmg};
+  }
+  return o;
+}
+function fightSet(c,slot,patch){
+  if(!c||!findBoss(slot)) return;
+  c.fight=c.fight||{};
+  const cur=c.fight[slot]||{};
+  const sec=patch.sec!==undefined?patch.sec:(+cur.sec||0);
+  const dmg=patch.dmg!==undefined?patch.dmg:cur.dmg;
+  const Ssec=sec>0?Math.round(sec):0, Sdmg=dmgStore(dmg);
+  if(!(Ssec>0)&&!(dmgBig(Sdmg)>0n)){ delete c.fight[slot]; if(!Object.keys(c.fight).length) delete c.fight; return; }
+  c.fight[slot]={sec:Ssec,dmg:Sdmg,at:Date.now(),src:patch.src||cur.src||'manual'};
+}
+function fightLive(cid,slot,sec,dmg){
+  const c=(S.characters||[]).find(x=>x.id===cid); if(!c||!findBoss(slot)) return false;
+  const cur=(c.fight||{})[slot];
+  if(cur&&cur.sec===sec&&cur.dmg===dmg) return false;
+  recAuto(()=>{ fightSet(c,slot,{sec,dmg,src:'live'}); save(); });
+  try{ if(typeof tab!=='undefined'&&tab==='boss'&&typeof render==='function') render(); }catch(e){}
+  return true;
+}
+/* b471: 보스 체력. 나무위키 '보스 티어' 7. 체력 목록(2026-12-07 수정, 전 페이즈·부위를 합친 값).
+ * 1경 이상은 자바스크립트 안전 정수(약 9007조)를 넘으므로 숫자 문자로 둔다. 출처·어긋나는 값은 HANDOFF.md. */
+const BOSS_HP={
+  zakum:{chaos:'56700000000'},
+  pierre:{chaos:'80000000000'},
+  vonbon:{chaos:'100000000000'},
+  queen:{chaos:'140000000000'},
+  vellum:{chaos:'200000000000'},
+  magnus:{hard:'81960000000'},
+  papulatus:{chaos:'346248000000'},
+  lotus:{normal:'1073700000000',hard:'22800000000000',extreme:'1227200000000000'},
+  damien:{normal:'822000000000',hard:'24660000000000'},
+  slime:{normal:'3430000000000',chaos:'61740000000000'},
+  lucid:{easy:'8220000000000',normal:'16440000000000',hard:'87732000000000'},
+  will:{easy:'11272800000000',normal:'16909200000000',hard:'84546000000000'},
+  dusk:{normal:'17197000000000',chaos:'86000000000000'},
+  jinhilla:{normal:'61225500000000',hard:'122451000000000'},
+  dunkel:{normal:'17800000000000',hard:'108200000000000'},
+  blackmage:{hard:'165847500000000',extreme:'3257047000000000'},
+  seren:{normal:'141164100000000',hard:'327957000000000',extreme:'4392451000000000'},
+  kalos:{easy:'238476000000000',normal:'705408000000000',chaos:'3394776000000000',extreme:'14225728000000000'},
+  adversary:{easy:'386460000000000',normal:'1118700000000000',hard:'7085100000000000',extreme:'21818040000000000'},
+  kaling:{easy:'531085000000000',normal:'2254100000000000',hard:'6873300000000000',extreme:'28723860000000000'},
+  star:{normal:'2235840000000000',hard:'10023200000000000'},
+  limbo:{normal:'4368600000000000',hard:'8391600000000000',extreme:'45400000000000000'},
+  baldrix:{normal:'5621976000000000',hard:'12629784000000000',extreme:'53900000000000000'},
+  bellona:{easy:'779000000000000',normal:'4122000000000000',hard:'13716000000000000'},
+  jupiter:{normal:'6980800000000000',hard:'32000000000000000'}
+};
+function bossHpBig(b,diff){ const s=BOSS_HP[b?.id]?.[diff]; return s&&/^\d+$/.test(s)?BigInt(s):0n; }
+function bossDiffOf(c,b){ const cfg=c?.bosses?.[b.id]||{}; return b.diffs.includes(cfg.diff)?cfg.diff:b.diffs[0]; }
+function bossHpHtml(b,diff){
+  const hp=bossHpBig(b,diff); if(!(hp>0n)) return '';
+  const t=hpText(hp);
+  return `<span class="bfhp" title="${esc(`${b.name} ${D[diff]} 체력 ${t}. 나무위키 보스 티어 체력 목록(2026-12-07), 전 페이즈 합.`)}"><i>체력</i>${esc(t)}</span>`;
+}
+/* 인분 = 내 총합 데미지 ÷ (보스 체력 ÷ 파티 인원). 다른 캐릭터 기록은 쓰지 않음. 파티 1인은 인분을 내지 않음. */
+function fightInbun(c,b){
+  const slot=b.id, party=curParty(c,slot);
+  if(!(party>=2)) return null;
+  const hp=bossHpBig(b,bossDiffOf(c,b));
+  const d=dmgBig(c.fight&&c.fight[slot]&&c.fight[slot].dmg);
+  if(!(hp>0n)||!(d>0n)) return {party,hp,share:null};
+  const scaled=d*BigInt(party)*100n;
+  let q=scaled/hp; if((scaled%hp)*2n>=hp) q+=1n;
+  const s=q.toString().padStart(3,'0');
+  return {party,hp,share:s.slice(0,-2)+'.'+s.slice(-2)};
+}
+function fightInbunHtml(c,b){
+  if(curParty(c,b.id)<2) return '';
+  const ib=fightInbun(c,b); if(!ib) return '';
+  if(ib.share==null) return dmgBig((c.fight||{})[b.id]?.dmg)>0n?`<span class="bfinbun dim" title="${esc('이 난이도의 보스 체력을 확인하지 못해 인분을 계산하지 않아요')}">—인분</span>`:'';
+  return `<span class="bfinbun" title="${esc(`${ib.share}인분 = 내 총합 데미지 ÷ (보스 체력 ${hpText(ib.hp)} ÷ 파티 ${ib.party}인). 다른 캐릭터 기록은 쓰지 않습니다.`)}">${ib.share}인분</span>`;
+}
+function fightRowHtml(c,b){
+  const f=(c.fight||{})[b.id]||{}, solo=curParty(c,b.id)<2;
+  const tv=f.sec>0?fightFmtTime(f.sec):'', dv=!solo&&dmgBig(f.dmg)>0n?fightFmtDmg(f.dmg):'';
+  const dmg=solo?'':`<label class="bfl">총합 데미지 <input class="bfin" data-fdmg="${b.id}" value="${esc(dv)}" placeholder="예: 1조" aria-label="${esc(b.name)} 총합 데미지"></label>`;
+  return `<div class="bfight"><label class="bfl">전투 시간 <input class="bfin" data-ftime="${b.id}" value="${esc(tv)}" placeholder="00:00:00" inputmode="numeric" aria-label="${esc(b.name)} 전투 시간"></label>${dmg}${fightInbunHtml(c,b)}${(tv||dv)?`<button type="button" class="neonBtn nb-mute nb-sm" data-fclear="${b.id}">지우기</button>`:''}</div>`;
+}
+/* b266: 이번 주 현황 게이지. b470: 지난주 전투 시간이 등록 캐릭터의 보스마다 있으면 시간 비율, 하나라도 없으면 결정석 개수 */
+function weekTimeGauge(cs){
+  const wk=S.period&&S.period.week; if(!wk) return null;
+  const prev=dayAdd(wk,-7), h=(S.history||[]).find(x=>x.week===prev), VI=activeIds();
+  let done=0,total=0,seen=0;
+  for(const c of cs){
+    if(!charShown(c)||!VI.has(c.id)) continue;
+    const bosses=expectedAll(c); if(!bosses.length) continue;
+    seen++;
+    const pc=h&&(h.perChar||[]).find(p=>p.id===c.id), F=(pc&&pc.fights)||{};
+    for(const b of bosses){
+      const sec=+(F[b.slot]&&F[b.slot].sec)||0;
+      if(!(sec>0)) return null;
+      total+=sec; if(c.weekly&&c.weekly[b.slot]) done+=sec;
+    }
+  }
+  if(!seen||!(total>0)) return null;
+  return {done,total};
+}
+function weekGaugeData(cs){
+  const tm=weekTimeGauge(cs);
+  if(tm){ const pct=tm.done/tm.total*100; return {done:tm.done,total:tm.total,pct,mode:'time',cls:tm.total&&tm.done>=tm.total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const lim=S.settings.weeklyLimit, VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)) continue; const d=Math.min(lim,weeklyCount(c)); done+=d; total+=Math.max(d,Math.min(lim,expectedAll(c).length)); }
-  const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+  const pct=total?done/total*100:0; return {done,total,pct,mode:'count',cls:total&&done>=total?'g-gold':pct>=66?'g-sky':pct>=33?'g-org':'g-red'}; }
+function gaugeFrac(g){ return g&&g.mode==='time'?`${fightDur(g.done)}/${fightDur(g.total)}`:`${g.done}/${g.total}`; }
 const SEG7={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
 const SEG7P={a:'2,1 8,1 7,2.6 3,2.6',b:'8.6,1.6 8.6,8.4 7.4,7.6 7.4,2.6',c:'8.6,9.6 8.6,16.4 7.4,15.4 7.4,10.4',d:'2,17 8,17 7,15.4 3,15.4',e:'1.4,9.6 2.6,10.4 2.6,15.4 1.4,16.4',f:'1.4,1.6 2.6,2.6 2.6,7.6 1.4,8.4',g:'2,9 3,8.2 7,8.2 8,9 7,9.8 3,9.8'};
 function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
@@ -2334,8 +2506,9 @@ function seg7(str,h=22){ let x=0; const g=[...String(str)].map(ch=>{ let o='';
 function monthGaugeData(cs){ const VI=activeIds(); let done=0,total=0;
   for(const c of cs){ if(!charShown(c)||!VI.has(c.id)||!c.bosses?.blackmage?.enabled) continue; total++; if(c.monthly?.blackmage) done++; }
   const pct=total?done/total*100:0; return {done,total,pct,cls:total&&done>=total?'g-mred':pct>=66?'g-pink':pct>=33?'g-yel':'g-gray'}; }
-function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total;
-  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${lab} ${g.done}/${g.total} (${p}%)"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${g.done}/${g.total}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
+function gaugeHtml(g,lab,kind){ const p=weekGaugePct(g), full=g.total&&g.done>=g.total, frac=gaugeFrac(g);
+  const tip=g.mode==='time'?`${lab} ${frac} (${p}%) · 지난주 전투 시간으로 계산`:`${lab} ${frac} (${p}%)${kind==='rpg-w'?' · 전투 시간이 비어 결정석 개수로 계산':''}`;
+  return `<div class="rp-gauge ${kind} ${g.cls}" data-pct="${g.pct.toFixed(2)}" data-gk="${kind}" data-gy="rpg" data-gfmt="${g.mode==='time'?'time':'cnt'}" data-gw="${Math.min(100,g.pct).toFixed(2)}" data-gn="${g.done}" data-gt="${g.total}" data-gl="${esc(lab)}" title="${esc(tip)}"><div class="rpg-col"><div class="rpg-bar"><i style="width:${Math.min(100,g.pct).toFixed(2)}%"></i></div><span class="rpg-xy">${lab} ${frac}</span></div><span class="rpg-num"><span class="tsmn rpg-t">${p}%</span><span class="tsmn rpg-ing">${full?'<span class="rpg-j">완</span>료':'진행중'}</span></span></div>`; }
 /* b278→b281: 게이지·진행 막대 카운팅 (대시보드 전체). 숫자 카운팅과 같은 1.2초 ease-out(1-(1-q)^3), 화면에 보일 때 시작.
  * b281: 상태를 DOM 이 아닌 키(data-gk)별로 보관 → 시작 직후 데이터·가격 불러오기로 다시 그려져도 새 요소에서 이어서 돎(b278 은 다시 그려지면 끝 값으로 튐).
  * 같은 값 재렌더 = 다시 안 돎, 값이 바뀌면 이전 값→새 값, 탭을 떠났다 오면(키가 화면에서 사라졌다 나타나면) 0→다시. 사용자 요청으로 Windows '애니메이션 효과 끔'(reduced-motion)에도 돎.
@@ -2349,7 +2522,7 @@ function gaPaint(el,w,n,end){
   const b=el.querySelector('.rpg-bar i,[data-gbar]'); if(b){ b.style.transition='none'; b.style.width=Math.max(0,Math.min(100,w)).toFixed(2)+'%'; }
   const y=el.dataset.gy, T=+el.dataset.gt||0;
   if(y==='rpg'){ const kind=el.classList.contains('rpg-m')?'rpg-m':'rpg-w', top=kind==='rpg-m'?'g-mred':'g-gold', k0=gaugeCls(kind,n,T), k=k0===top?(kind==='rpg-m'?'g-pink':'g-sky'):k0; GA_ALL.forEach(x=>el.classList.toggle(x,x===k));
-    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
+    el.querySelector('.rpg-t').textContent=Math.min(99.99,Math.floor(n*10000/(T||1))/100).toFixed(2)+'%'; el.querySelector('.rpg-ing').textContent='진행중'; el.querySelector('.rpg-xy').textContent=el.dataset.gfmt==='time'?`${el.dataset.gl} ${fightDur(n)}/${fightDur(T)}`:`${el.dataset.gl} ${Math.floor(n)}/${T}`; }
   else el.querySelectorAll('.gnum').forEach(t=>{ t.textContent=y==='pct'?n.toFixed(2)+'%':String(Math.floor(n)); });
   el.dataset.ganim='run'; }
 function gaTick(now){ GA_RAF=0; let live=0;
@@ -2369,7 +2542,7 @@ function gaScan(){ const now=new Set();
     if(GA_IO) GA_IO.observe(el); else { st.t0=performance.now(); gaRun(); } });
   GA_SEEN=now; }
 (()=>{ new MutationObserver(()=>gaScan()).observe(document.documentElement,{childList:true,subtree:true}); })(); // 그리기 전에(마이크로태스크) 0 으로 → 최종 값이 한 번 번쩍이지 않음
-function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
+function weekGauge(cs){ const g=weekGaugeData(cs), m=monthGaugeData(cs); return (g.total?gaugeHtml(g,'이번 주 결정석 진행도 예상','rpg-w'):'')+(m.total?gaugeHtml(m,'이번 달 검마 진행도','rpg-m'):''); }
 // b269: 진행률 = 소수 둘째 자리 내림(58.333 → 58.33) → 100.00% 는 다 잡았을 때만
 const weekGaugePct = g => g.total&&g.done>=g.total?'100.00':Math.min(99.99,Math.floor(g.done*10000/(g.total||1))/100).toFixed(2);
 /* 보스 체크 탭 오른쪽 패널: 이번 주 수익 합계 · 캐릭터별 수익 (좁은 화면에서는 아래로 쌓임) */
@@ -2490,9 +2663,10 @@ function bossRow(c,b){
   }
   const clr=''; /* t603: 보스 카드 'N분 N초' 표시 제거 (S.clears 데이터는 보존) */ const ck=null, _clrOld=ck&&ck.sec>0?`<span class="clrtime${ck.est?' est':''}" title="최근 클리어 시간${ck.est?` (추정: ${ck.end==='상자'||!ck.n?'끝/시작 시각을 타이머로 못 잡음':ck.end})`:''}">${Math.floor(ck.sec/60)}분 ${ck.sec%60}초${ck.est?' (추정)':''}</span>`:''; /* t529 */
   return `<div class="boss ${done?'done':''}">${clr}
-    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${done?clearImg():''}
+    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${bossHpHtml(b,diff)}${done?clearImg():''}
       ${cr&&!cr.counted?'<span class="pill err">한도 초과</span>':''}</div>
       ${dropsHtml(b,diff,c)}
+      ${fightRowHtml(c,b)}
     </div>
     <div class="party">파티 <select data-party="${slot}" title="${pmax<CONFIG.MAX_PARTY?`${esc(b.name)} ${D[diff]}: 최대 ${pmax}인`:''}">${Array.from({length:pmax},(_,i)=>`<option ${party===i+1?'selected':''}>${i+1}</option>`).join('')}</select>인</div>
     <div class="price"><b>${meso(Math.floor(p/party))}</b>${party>1?`<br><span>(${meso(p)} ÷ ${party})</span>`:''}</div>
@@ -4086,6 +4260,7 @@ document.addEventListener('click',e=>{
   const dd=e.target.closest('[data-dropdec]'); if(dd){ e.stopPropagation(); changeDrop(dd.dataset.dropdec,-1); return; }
   const dm=e.target.closest('[data-dropmore]'); if(dm){ const id=dm.dataset.dropmore; dropOpen.has(id)?dropOpen.delete(id):dropOpen.add(id); render(); return; }
   const rr=e.target.closest('[data-rred]'); if(rr){ openRred(rr.dataset.rred); return; } // b229
+  const fc=e.target.closest('[data-fclear]'); if(fc){ const cc=activeChar(); if(!cc) return; pendStart(); fightSet(cc,fc.dataset.fclear,{sec:0,dmg:0,src:'manual'}); save(); render(); return; } // b470
   const dc=e.target.closest('[data-drop]'); if(dc){ changeDrop(dc.dataset.drop,+1); return; }
   if(e.target.closest('.drop.erda')) return; // 솔 에르다의 기운: 정보 표시 전용 (클릭해도 아무 일 없음)
   const svl=e.target.closest('[data-svlogin]'); if(svl){ const a=accById(svl.dataset.svlogin); if(a&&a.key) svLogin(a.key,a.id); return; }
@@ -4205,6 +4380,13 @@ document.addEventListener('keydown',e=>{ const dc=e.target.closest?.('[data-drop
 document.addEventListener('change',e=>{
   const t=e.target; const c=activeChar();
   if(t.dataset.party && c){ const s=t.dataset.party; pendStart(); c.bosses[s].party=parseInt(t.value)||1; clampParty(c,s); save(); render(); }
+  if((t.dataset.ftime||t.dataset.fdmg) && c){ const slot=t.dataset.ftime||t.dataset.fdmg, raw=String(t.value||'').trim();
+    if(t.dataset.ftime){ if(!raw){ pendStart(); fightSet(c,slot,{sec:0,src:'manual'}); save(); render(); return; }
+      const sec=fightParseTime(raw); if(sec==null){ toast('전투 시간은 00:02:54 처럼 적어 주세요'); render(); return; }
+      pendStart(); fightSet(c,slot,{sec,src:'manual'}); save(); render(); return; }
+    if(!raw){ pendStart(); fightSet(c,slot,{dmg:0,src:'manual'}); save(); render(); return; }
+    const dmg=fightParseDmg(raw); if(dmg==null){ toast('총합 데미지는 86조 1740억 처럼 적어 주세요'); render(); return; }
+    pendStart(); fightSet(c,slot,{dmg,src:'manual'}); save(); render(); return; }
   if(t.id==='impWorld') renderImportList();
   if(t.dataset.acclabel){ const a=accById(t.dataset.acclabel); if(a&&!t.value.trim()) return; /* b72: 비워 두면 예전 이름 유지 (빨간 글은 등록 버튼을 눌렀을 때만) */ if(a){ a.label=t.value.trim()||a.label; save(); render(); if(a.id===impAccId) $('#impTitle').textContent=`'${a.label}' 계정 캐릭터`; } }
 });
@@ -4243,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b469'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b472'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
