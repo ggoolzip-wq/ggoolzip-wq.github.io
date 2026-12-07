@@ -1502,8 +1502,9 @@ function arBtWLoad(){ if(ARX.btWP) return ARX.btWP; ARX.btWP=arOcrLoad().then(()
 async function arBtOcr(cv,thr){ await arBtWLoad(); const w=ARX.btW; if(!w) return ''; const g=cv.getContext('2d',{willReadFrequently:true}), im=g.getImageData(0,0,cv.width,cv.height), d=im.data;
   if(!(thr<0)){ for(let i=0;i<d.length;i+=4){ const v=Math.max(d[i],d[i+1],d[i+2]), o=v>thr?0:255; d[i]=d[i+1]=d[i+2]=o; } g.putImageData(im,0,0); }
   const pc=document.createElement('canvas'); pc.width=cv.width+24; pc.height=cv.height+24; const pg=pc.getContext('2d'); pg.fillStyle='#fff'; pg.fillRect(0,0,pc.width,pc.height); pg.drawImage(cv,12,12);
-  try{ const r=await w.recognize(pc); return (r?.data?.text||'').trim(); }catch(e){ return ''; } }
-function arBtKind(t){ const s=String(t||'').replace(/\s+/g,''); if(/종료|종로/.test(s)) return 'stop'; if(/시작/.test(s)) return 'start'; return ''; }
+  let to; try{ const r=await Promise.race([w.recognize(pc), new Promise((_,rej)=>{ to=setTimeout(()=>rej(new Error('bt timeout')),6000); })]); return (r?.data?.text||'').trim(); }
+  catch(e){ if(String(e).includes('bt timeout')&&ARX.btW===w){ ARX.btW=null; ARX.btWP=null; setTimeout(()=>{ try{ w.terminate?.(); }catch(_){} },50); } return ''; } finally{ clearTimeout(to); } }
+function arBtKind(t){ const s=String(t||'').replace(/\s+/g,''); if(/종료|종로/.test(s)) return 'stop'; if(/시작|측정/.test(s)) return 'start'; return ''; }
 function arBtParse(text){ const lines=String(text||'').replace(/([:：])\s*-/g,'$1').split(/\n/).map(s=>s.trim()).filter(Boolean);
   const tm=lines.join('\n').match(/(\d{1,2})\s*[:：]\s*(\d{2})\s*[:：]\s*(\d{2})/);
   let time=null; if(tm){ const h=+tm[1],m=+tm[2],s=+tm[3]; if(h<24&&m<60&&s<60&&typeof fightFmtTime==='function') time=fightFmtTime(h*3600+m*60+s); }
@@ -1531,34 +1532,50 @@ function arBtCommit(r){ const T=arBtTarget(); if(!T||!T.boss){ arBtNote({color:'
   if(!(sec>0)||(!solo&&!(dmg>0))){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg,solo}); return; }
   const key=T.boss+'|'+sec+'|'+dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=!solo&&bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg,solo}); return; } }
   let ok=false; try{ ok=fightLive(cid,T.boss,sec,dmg); }catch(e){ ok=false; }
-  if(ok){ ARX.btWrote=key; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
+  if(ok){ ARX.btWrote=key; if(solo) ARX.btSoloDone=T.boss; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
   arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg,solo,saved:!!ok}); }
-async function arBtRead(src,hit){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
-  if(kind!=='start') return {kind,btn}; const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph), vh=hit.y-y;
+async function arBtRead(src,hit,solo){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
+  if(kind!=='start') return {kind,btn};
+  const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph), vh=hit.y-y;
   const text=await arBtOcr(arBtCrop(src,hit.x,y,hit.w,vh,3),145); const p=arBtParse(text);
+  if(solo&&p.time) return {kind,btn,text,time:p.time,dmg:null};
   const vx=Math.round(hit.w*0.46), values=await arBtOcr(arBtCrop(src,hit.x+vx,y,hit.w-vx,vh,3),140); const pv=arBtParse(values);
   const time=p.time||pv.time;
+  if(solo) return {kind,btn,text,time,dmg:null};
   const dmg=(pv.dmg&&(!p.dmg||pv.dmg===p.dmg||arBtLongerJo(p.dmg,pv.dmg)))?pv.dmg:p.dmg;
   return {kind,btn,text,time,dmg}; }
-function arBtWatch(src){ if(!src||ARX.cfg.btOff) return; const now=Date.now(); if(ARX.btBusy||now-(ARX.btT||0)<800) return;
+function arBtWatch(src){ if(!src||ARX.cfg.btOff) return;
+  if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  const now=Date.now(); if(ARX.btBusy||now-(ARX.btT||0)<350) return;
   let hits=[]; try{ hits=arBtFind(src); }catch(e){ return; } ARX.btT=now; if(!hits.length) return; arBtRemember(now);
-  if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
-  ARX.btRedN=0; const hit=hits.filter(h=>h.c==='g').sort((a,b)=>b.sc-a.sc)[0]; if(!hit) return; ARX.btBusy=true;
-  arBtRead(src,hit).then(r=>{ if(!r) return; if(r.kind!=='start'){ ARX.btMode=r.kind==='stop'?'r':''; ARX.btPend=null; arBtNote({color:'g',kind:r.kind||'',why:'btn',btn:r.btn||''}); return; }
+  if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; if(ARX.btSoloDone){ ARX.btSoloDone=''; ARX.btWrote=''; } ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
+  if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  ARX.btRedN=0; const hit=hits.filter(h=>h.c==='g').sort((a,b)=>b.sc-a.sc)[0]; if(!hit) return;
+  const Tg0=arBtTarget(), soloGuess=!!(Tg0&&arBtIsSolo(ARX.det.cid||Tg0.cid,Tg0.boss));
+  if(soloGuess&&typeof ARX.btPend==='string'&&ARX.btPend.startsWith('t|')){ ARX.btBusy=true;
+    const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph);
+    arBtOcr(arBtCrop(src,hit.x,y,hit.w,hit.y-y,3),145).then(text=>{ const time=arBtParse(text).time, want=String(ARX.btPend||'').slice(2); const Tg=arBtTarget(), solo=!!(Tg&&arBtIsSolo(ARX.det.cid||Tg.cid,Tg.boss));
+      if(!(solo&&want)){ arBtNote({color:'g',kind:'start',why:'ocr',text:String(text||'').slice(0,40),solo}); return; }
+      if(time&&time!==want){ ARX.btPend='t|'+time; arBtNote({color:'g',kind:'start',why:'wait',time,dmg:0,solo:true}); return; }
+      arBtCommit({time:want,dmg:null});
+    }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); return; }
+  ARX.btBusy=true;
+  arBtRead(src,hit,soloGuess).then(r=>{ if(!r) return; if(r.kind!=='start'){ ARX.btMode=r.kind==='stop'?'r':''; ARX.btPend=null; arBtNote({color:'g',kind:r.kind||'',why:'btn',btn:r.btn||''}); return; }
     const Tg=arBtTarget(), solo=!!(Tg&&arBtIsSolo(ARX.det.cid||Tg.cid,Tg.boss));
     if(!r.time||(!solo&&!(r.dmg>0))){ arBtNote({color:'g',kind:'start',why:'ocr',text:(r.text||'').slice(0,80),solo}); return; }
     const key=solo?('t|'+r.time):(r.time+'|'+r.dmg); ARX.btMode='g'; if(ARX.btPend===key){ arBtCommit(r); ARX.btPend=null; } else { ARX.btPend=key; arBtNote({color:'g',kind:'start',why:'wait',time:r.time,dmg:solo?0:r.dmg,solo}); }
   }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); }
 function arStart(v){ /* b385: reconnect/restart must own exactly one set of clocks. */
-  for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick']){arUntick(ARX[k]);ARX[k]=0;}
-  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); ARX.btPend=null; ARX.btWrote=''; ARX.btMode=''; ARX.btLatch=null; ARX.btLog=[]; ARX.btBusy=false; ARX.btRedN=0; try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
-  ARX.nprev=null; ARX.nameOk=false; arUntick(ARX.nTimer); ARX.mprev=null; ARX.mOther=0; ARX.nTimer=arTick(()=>{ if(ARX.video){ const sv=arSrc(); arNameWatch(sv); arMapWatch(sv); try{ arFightWatch(sv); }catch(e){} try{ arBtWatch(sv); }catch(e){} /* b470 */ try{ arPendFlush(); }catch(e){} } },100); /* t603: 0.1초 */
+  for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick','btTimer']){arUntick(ARX[k]);ARX[k]=0;}
+  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); ARX.btPend=null; ARX.btWrote=''; ARX.btMode=''; ARX.btLatch=null; ARX.btLog=[]; ARX.btBusy=false; ARX.btRedN=0; ARX.btSoloDone=''; try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
+  ARX.nprev=null; ARX.nameOk=false; arUntick(ARX.nTimer); ARX.mprev=null; ARX.mOther=0; ARX.nTimer=arTick(()=>{ if(ARX.video){ const sv=arSrc(); arNameWatch(sv); arMapWatch(sv); try{ arFightWatch(sv); }catch(e){} try{ arPendFlush(); }catch(e){} } },100); /* t603: 0.1초. 전투 분석은 아래 별도 시계라 맵 인식을 늦추지 않음 */
+  ARX.btTimer=arTick(()=>{ if(ARX.video){ try{ arBtWatch(arSrc()); }catch(e){} } },400);
   ARX.timer=arTick(()=>{ if(!ARX.video) return; const n=Date.now(); if(arBossState()!=='rew'&&n-(ARX.frT||0)<1000/Math.max(.5,ARX.cfg.fps)-20) return; ARX.frT=n; arFrame(arSrc()); },100); /* t603: 보상 맵(보상 인식 중)이면 0.1초마다, 아니면 설정 fps */
   if(ARX.cfg.watchFps>0){ if(v.requestVideoFrameCallback){ const loop=(now,meta)=>{ if(ARX.video!==v||ARX.startGen!==gen) return; ARX.rvfcT=performance.now(); arPf().frames++; if(arRewOn()){ arBannerWatch(v,meta); arAirWatch(v); } if(ARX.airHot&&!ARX.itemBusy){ const sh=v.videoHeight; if(sh) arItemStep(v,sh); } v.requestVideoFrameCallback(loop); }; v.requestVideoFrameCallback(loop); ARX.wTimer=arTick(()=>{ if(ARX.video!==v||performance.now()-(ARX.rvfcT||0)<250) return; if(arRewOn()){ arBannerWatch(v); arAirWatch(v); } if(ARX.airHot&&!ARX.itemBusy){ const sh=v.videoHeight; if(sh) arItemStep(v,sh); } },Math.round(1000/ARX.cfg.watchFps)); /* b359: 탭이 뒤로 가면 프레임 콜백이 멈춤 → 0.25초 넘게 안 오면 Worker 시계로 대신 */ } else ARX.wTimer=arTick(()=>{ if(ARX.video&&arRewOn()){ arBannerWatch(ARX.video); arAirWatch(ARX.video); } },Math.round(1000/ARX.cfg.watchFps)); }
   ARX.boxTimer=arTick(()=>{ if(ARX.video&&!ARX.boxBusy&&(ARX.cfg.boxAlways!==false||arRewMap(Date.now()))&&(!arBoxOk()||(ARX.rwl?.mapOnly&&!ARX.box))) arBoxStep(arSrc(),false).catch(()=>{}); },AR_BOX_REW_MS); /* t547: 보상 맵에선 프레임(1/fps)과 별도로 0.2초 */
   ARX.logTimer=arTick(()=>{ if(ARX.ocr&&ARX.video) arLogFrame(arSrc()); },Math.round(1000/Math.max(1,ARX.cfg.logFps)));
   ARX.pfTimer=arTick(()=>{ try{ arPerfPaint(); }catch(e){} },1000); arUntick(ARX.uiTick); ARX.uiTick=arTick(()=>{ try{ arPipLive(); }catch(e){} },200); /* b359: 다른 탭이어도 PIP 0.2초마다 갱신 */ arBtnPaint(); arPanel(true); }
-function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; ARX.btBusy=false; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
+function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; ARX.btBusy=false; ARX.btSoloDone=''; arUntick(ARX.btTimer); ARX.btTimer=0; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
 function arBtnPaint(){ const b=$('#tabs [data-tab="auto"]'); if(b) b.classList.toggle('arlive',!!ARX.stream); arPanelPaint(); } // b294: 헤더 버튼 대신 탭에 초록 점
 /* 패널: 상태 · 인식 결과 · 수동 선택 · 영역 맞추기(미리보기 드래그) · OCR 미리보기 */
 let arRegionSel='item';
