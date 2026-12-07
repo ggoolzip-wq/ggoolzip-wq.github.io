@@ -1520,16 +1520,22 @@ function arBtTarget(){ const M=ARX.mapSt, kind=String((M&&M.kind)||'');
   if(M&&M.boss&&(kind.includes('b')||kind.includes('r'))) return {boss:M.boss,diff:M.diff||'',cid:ARX.det.cid||''};
   if(ARX.det.boss) return {boss:ARX.det.boss,diff:ARX.det.diff||'',cid:ARX.det.cid||''};
   const L=ARX.btLatch; if(L&&Date.now()-L.t<180000) return L; return null; }
+/* 조 앞자리가 한 글자 빠진 읽기(386조→86조)는, 억 이하가 같고 조 숫자가 더 길며 그 끝과 같으면 더 온전한 값 */
+function arBtLongerJo(prev,next){ const U=1e12; if(!(next>prev)||Math.round(prev%U)!==Math.round(next%U)) return false; const a=String(Math.floor(prev/U)), b=String(Math.floor(next/U)); return b.length>a.length&&b.endsWith(a); }
 function arBtCommit(r){ const T=arBtTarget(); if(!T||!T.boss){ arBtNote({color:'g',why:'noboss',time:r.time,dmg:r.dmg}); return; }
   const cid=ARX.det.cid||T.cid; if(!cid){ arBtNote({color:'g',why:'nocid',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
   const sec=fightParseTime(r.time); if(!(sec>0)||!(r.dmg>0)){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
-  const key=T.boss+'|'+sec+'|'+r.dmg; if(ARX.btWrote){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
+  const key=T.boss+'|'+sec+'|'+r.dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],r.dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg:r.dmg}); return; } }
   let ok=false; try{ ok=fightLive(cid,T.boss,sec,r.dmg); }catch(e){ ok=false; }
   if(ok){ ARX.btWrote=key; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time} ${fightFmtDmg(r.dmg)}`); }catch(e){} }
   arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg:r.dmg,saved:!!ok}); }
 async function arBtRead(src,hit){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
-  if(kind!=='start') return {kind,btn}; const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph);
-  const text=await arBtOcr(arBtCrop(src,hit.x,y,hit.w,hit.y-y,3),145); const p=arBtParse(text); return {kind,btn,text,time:p.time,dmg:p.dmg}; }
+  if(kind!=='start') return {kind,btn}; const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph), vh=hit.y-y;
+  const text=await arBtOcr(arBtCrop(src,hit.x,y,hit.w,vh,3),145); const p=arBtParse(text);
+  const vx=Math.round(hit.w*0.46), values=await arBtOcr(arBtCrop(src,hit.x+vx,y,hit.w-vx,vh,3),140); const pv=arBtParse(values);
+  const time=p.time||pv.time;
+  const dmg=(pv.dmg&&(!p.dmg||pv.dmg===p.dmg||arBtLongerJo(p.dmg,pv.dmg)))?pv.dmg:p.dmg;
+  return {kind,btn,text,time,dmg}; }
 function arBtWatch(src){ if(!src||ARX.cfg.btOff) return; const now=Date.now(); if(ARX.btBusy||now-(ARX.btT||0)<800) return;
   let hits=[]; try{ hits=arBtFind(src); }catch(e){ return; } ARX.btT=now; if(!hits.length) return; arBtRemember(now);
   if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }

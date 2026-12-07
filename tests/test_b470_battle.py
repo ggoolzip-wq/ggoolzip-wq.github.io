@@ -23,7 +23,14 @@ VIDS = [
     ('boss_3_fc79.mp4', 'lotus', '스우', '00:00:53', 23*10**12 + 1196*10**8),
     ('boss_4_481d.mp4', 'blackmage', '검은 마법사', '00:05:56', 171*10**12 + 6633*10**8),
     ('boss_5_f63d.mp4', 'kalos', '감시자 칼로스', '00:07:51', 242*10**12 + 4221*10**8),
+    ('boss_6_de03.mp4', 'adversary', '최초의 대적자', '00:10:36', 386*10**12 + 5960*10**8),
+    ('boss_7_d49f.mp4', 'will', '윌', '00:03:25', 103*10**12 + 6375*10**8),
+    ('boss_8_5b11.mp4', 'dunkel', '듄켈', '00:02:06', 110*10**12 + 2009*10**8),
+    ('boss_9_d3c1.mp4', 'damien', '데미안', '00:00:36', 24*10**12 + 8741*10**8),
 ]
+_only = [x for x in os.environ.get('B470_ONLY','').split(',') if x]
+if _only:
+    VIDS = [v for v in VIDS if any(x in v[0] for x in _only)]
 
 class H(SimpleHTTPRequestHandler):
     def translate_path(self, path):
