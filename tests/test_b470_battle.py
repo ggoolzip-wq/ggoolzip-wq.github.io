@@ -45,7 +45,7 @@ SETUP = """() => {
   const all = {};
   for (const b of BOSSES) {
     const d = b.diffs.includes('chaos') ? 'chaos' : (b.diffs.includes('hard') ? 'hard' : b.diffs[0]);
-    all[b.id] = {enabled:true, party:1, diff:d};
+    all[b.id] = {enabled:true, party:6, diff:d};
   }
   const mk = (id,n) => ({
     id, name:n, level:280, job:'', world:'스카니아', ocid:'', accId:'', image:'',
@@ -123,7 +123,7 @@ def ui(browser):
         const bosses={};
         for (const b of BOSSES) if (['dusk','lucid','lotus','blackmage','kalos','slime'].includes(b.id)) {
           const d=b.id==='dusk'?'chaos':b.id==='kalos'?'easy':b.id==='slime'?'chaos':(b.diffs.includes('hard')? 'hard':b.diffs[0]);
-          bosses[b.id]={enabled:true, party:b.id==='dusk'?6:1, diff:d};
+          bosses[b.id]={enabled:true, party:b.id==='dusk'?6:(b.id==='slime'?2:1), diff:d};
         }
         return {id,name,level:280,job:'',world:'스카니아',ocid:'',accId:'',image:'',bosses,weekly:{},monthly:{},mdate:{},auto:{},drops:{},sync:{},fight:{}};
       };
@@ -149,14 +149,27 @@ def ui(browser):
     g=pg.evaluate("""() => {
       const el=document.querySelector('.rp-gauge.rpg-w');
       const ib=[...document.querySelectorAll('.bfinbun')].map(e=>e.textContent);
-      return {mode:weekGaugeData(activeChars()).mode, xy:el&&el.querySelector('.rpg-xy').textContent, title:el&&el.getAttribute('title'), inbun:ib, build:document.documentElement.dataset.build};
+      const row=id=>[...document.querySelectorAll('.boss')].find(e=>e.querySelector('[data-ftime="'+id+'"]'));
+      const dusk=row('dusk'), luc=row('lucid');
+      const di=dusk&&dusk.querySelector('.dimg'), hp=dusk&&dusk.querySelector('.bfhp');
+      const inp=dusk&&dusk.querySelector('input[data-ftime]');
+      const card=inp&&inp.closest('.bfight');
+      const cs=card&&getComputedStyle(card), ci=inp&&getComputedStyle(inp);
+      return {mode:weekGaugeData(activeChars()).mode, xy:el&&el.querySelector('.rpg-xy').textContent, title:el&&el.getAttribute('title'), inbun:ib, build:document.documentElement.dataset.build,
+        duskHp:hp&&hp.textContent, hpAfterDiff:!!(di&&hp&&(di.compareDocumentPosition(hp)&Node.DOCUMENT_POSITION_FOLLOWING)),
+        duskDmg:!!(dusk&&dusk.querySelector('[data-fdmg]')), lucDmg:!!(luc&&luc.querySelector('[data-fdmg]')), lucInbun:!!(luc&&luc.querySelector('.bfinbun')), lucTime:!!(luc&&luc.querySelector('[data-ftime]')), lucHp:luc&&luc.querySelector('.bfhp')&&luc.querySelector('.bfhp').textContent,
+        cardBorder:cs&&cs.borderTopWidth, cardRadius:cs&&cs.borderTopLeftRadius, inAlign:ci&&ci.textAlign, inWeight:ci&&ci.fontWeight, inRadius:ci&&ci.borderTopLeftRadius};
     }""")
     print('GAUGE', g, flush=True)
     check('진행도 라벨 예상', g['xy'] and g['xy'].startswith('이번 주 결정석 진행도 예상'))
     check('지난주 시간으로 계산', g['mode']=='time' and '지난주 전투 시간' in (g['title'] or ''))
-    check('인분 표시', any(x.startswith('인분 ') and x!='인분 —' for x in g['inbun']), str(g['inbun']))
+    check('인분 표기 6.01인분', '6.01인분' in g['inbun'], str(g['inbun']))
+    check('체력은 난이도 그림 바로 뒤', g['hpAfterDiff'] and g['duskHp']=='체력86조', str(g['duskHp']))
+    check('파티 줄은 데미지 칸', g['duskDmg'])
+    check('솔로 줄은 시간만', g['lucTime'] and not g['lucDmg'] and not g['lucInbun'] and (g['lucHp'] or '').endswith('87조 7320억'), str(g['lucHp']))
+    check('입력 카드 틀', g['cardBorder']=='1px' and g['inAlign']=='right' and str(g['inWeight']) in ('800','bold') and g['cardRadius'] not in (None,'0px'), str({k:g[k] for k in ('cardBorder','cardRadius','inAlign','inWeight','inRadius')}))
     # scroll the dusk row into view
-    pg.evaluate("""() => { const row=[...document.querySelectorAll('.boss')].find(e=>e.innerText.includes('더스크')); row&&row.scrollIntoView({block:'center'}); }""")
+    pg.evaluate("""() => { const row=[...document.querySelectorAll('.boss')].find(e=>e.querySelector('[data-ftime="lucid"]')); row&&row.scrollIntoView({block:'start'}); }""")
     pg.wait_for_timeout(200)
     pg.screenshot(path=os.path.join(OUT,'pc_table_times.png'))
     pg.evaluate("() => { bossFilter='monthly'; render(); }")
@@ -199,6 +212,23 @@ def ui(browser):
     g2=pg.evaluate("""() => { const el=document.querySelector('.rp-gauge.rpg-w'); return {mode:weekGaugeData(activeChars()).mode, xy:el&&el.querySelector('.rpg-xy').textContent, title:el&&el.getAttribute('title')}; }""")
     print('FALLBACK', g2, flush=True)
     check('시간 하나 없으면 개수로 되돌림', g2['mode']=='count' and '결정석 개수' in (g2['title'] or '') and (g2['xy'] or '').startswith('이번 주 결정석 진행도 예상'))
+    solo=pg.evaluate("""() => {
+      const c=S.characters.find(x=>x.id==='c0');
+      c.bosses.will=c.bosses.will||{enabled:true,party:1,diff:'hard'};
+      c.bosses.will.party=1; c.bosses.will.diff='hard';
+      delete c.fight.will; ARX.btWrote='';
+      ARX.det.cid=c.id; ARX.det.boss='will'; ARX.mapSt={boss:'will',diff:'hard',kind:'r'};
+      arBtCommit({time:'00:03:25', dmg:103637500000000});
+      const one=Object.assign({}, c.fight.will||{});
+      c.bosses.dusk.party=6; delete c.fight.dusk; ARX.btWrote='';
+      ARX.det.boss='dusk'; ARX.mapSt={boss:'dusk',diff:'chaos',kind:'r'};
+      arBtCommit({time:'00:02:54', dmg:86174000000000});
+      const six=Object.assign({}, c.fight.dusk||{});
+      return {one, six, solo:arBtIsSolo(c.id,'will')};
+    }""")
+    print('SOLOREC', solo, flush=True)
+    check('솔로 인식은 시간만', solo.get('solo') and solo.get('one',{}).get('sec')==205 and not solo.get('one',{}).get('dmg'), str(solo))
+    check('파티 인식은 데미지도', solo.get('six',{}).get('sec')==174 and solo.get('six',{}).get('dmg')==86174000000000, str(solo))
     pg.evaluate("() => document.querySelector('.rp-gauge.rpg-w').scrollIntoView({block:'center'})")
     pg.wait_for_timeout(1600)
     pg.screenshot(path=os.path.join(OUT,'pc_gauge_fallback.png'))
@@ -213,7 +243,7 @@ def ui(browser):
     mo.wait_for_timeout(300)
     mob=mo.evaluate("() => document.documentElement.classList.contains('is-mobile')")
     check('모바일 레이아웃 클래스', mob)
-    mo.evaluate("""() => { const row=[...document.querySelectorAll('.boss')].find(e=>e.querySelector('[data-ftime="dusk"]')); row&&row.scrollIntoView({block:'center'}); }""")
+    mo.evaluate("""() => { const row=[...document.querySelectorAll('.boss')].find(e=>e.querySelector('[data-ftime="lucid"]')); row&&row.scrollIntoView({block:'start'}); }""")
     mo.wait_for_timeout(200)
     mo.screenshot(path=os.path.join(OUT,'mo_table_times.png'))
     mo.close()

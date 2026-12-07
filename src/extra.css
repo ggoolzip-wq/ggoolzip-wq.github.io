@@ -3187,16 +3187,31 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile #chalExpModal #cxResult .cxt td,html.is-mobile #chalExpModal #cxResult .cxt th{padding:.4375rem .375rem}
 }
 
-/* b470: 보스 드랍 줄의 전투 시간·총합 데미지·인분. PC 배치. 입력칸은 버튼이 아니라 칸 */
-.bfight{display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem 0.75rem;margin-top:0.375rem}
-.bfight .bfl{display:inline-flex;align-items:center;gap:0.3125rem;font-size:0.75rem;color:var(--muted);white-space:nowrap}
-.bfight .bfin{width:6.75rem;padding:0.125rem 0.375rem;border-radius:0.375rem;border:1px solid var(--line);background:var(--panel);color:var(--text);font-variant-numeric:tabular-nums}
-.bfight .bfin[data-fdmg]{width:9.25rem}
-.bfight .bfinbun{font-size:0.75rem;font-weight:800;color:#7ff6ff;text-shadow:0 0 0.375rem rgba(0,229,255,.45)}
-.bfight .bfinbun.dim{color:var(--muted);font-weight:600;text-shadow:none}
-[data-theme=light] .bfight .bfinbun{color:#0077a8;text-shadow:none}
+/* b471: 전투 시간·총합 데미지·인분·체력. 틀은 챌섭 시세·챌섭 경험치 입력 카드와 같음(따뜻한 검정, 1px 테두리, 8px 칸, 주황 포커스). PC 배치. */
+.bfight{
+  --cm-panel:#201e19;--cm-in:#12110f;--cm-line:#38352d;--cm-line2:#4a463b;
+  --cm-text:#f5f2e9;--cm-mute:#b7b2a7;--cm-dim:#8d887d;--cm-acc:255,116,41;--cm-ring:rgba(255,116,41,.24);
+  display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-top:.5rem;
+  padding:.625rem .75rem;background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem}
+.bfight .bfl{display:inline-flex;align-items:center;gap:.5rem;margin:0;font-size:.8125rem;font-weight:700;color:var(--cm-mute);white-space:nowrap}
+.bfight .bfin{width:7.25rem !important;min-height:2rem;padding:.3125rem .625rem !important;background:var(--cm-in) !important;color:var(--cm-text) !important;border:1px solid var(--cm-line) !important;border-radius:.5rem !important;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-align:right;box-shadow:inset 0 1px 2px rgba(0,0,0,.18) !important}
+.bfight .bfin[data-fdmg]{width:10.75rem !important}
+.bfight .bfin:hover{border-color:var(--cm-line2) !important}
+.bfight .bfin:focus{outline:none;border-color:rgb(var(--cm-acc)) !important;box-shadow:0 0 0 .1875rem var(--cm-ring) !important}
+.bfight .bfin:not(:placeholder-shown){border-color:rgba(var(--cm-acc),.38) !important;background:linear-gradient(0deg,rgba(var(--cm-acc),.06),rgba(var(--cm-acc),.06)),var(--cm-in) !important}
+.bfight .bfin::placeholder{color:var(--cm-dim);font-weight:500}
+.bfight .bfinbun{display:inline-flex;align-items:center;min-height:2rem;padding:0 .75rem;border-radius:.5rem;border:1px solid rgba(var(--cm-acc),.45);background:rgba(var(--cm-acc),.1);color:rgb(var(--cm-acc));font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.bfight .bfinbun.dim{color:var(--cm-dim);border-color:var(--cm-line);background:transparent;font-weight:600}
+.bfhp{display:inline-flex;align-items:center;gap:.25rem;min-height:1.375rem;padding:.0625rem .5rem;border-radius:.5rem;border:1px solid #38352d;background:#12110f;color:#f5f2e9;font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.bfhp i{font-style:normal;font-size:.6875rem;font-weight:700;color:#8d887d}
+[data-theme=light] .bfight{--cm-panel:#fff;--cm-in:#fff;--cm-line:#dfe5eb;--cm-line2:#c9d2dc;--cm-text:#172033;--cm-mute:#657487;--cm-dim:#8794a5;--cm-acc:240,84,36;--cm-ring:rgba(240,84,36,.2)}
+[data-theme=light] .bfight .bfin{box-shadow:none !important}
+[data-theme=light] .bfhp{background:#fff;border-color:#dfe5eb;color:#172033}
+[data-theme=light] .bfhp i{color:#8794a5}
 @media (max-width:768px){
-  html.is-mobile .bfight{gap:0.25rem 0.5rem}
-  html.is-mobile .bfight .bfl{flex:1 1 100%}
-  html.is-mobile .bfight .bfin,html.is-mobile .bfight .bfin[data-fdmg]{flex:1;width:auto;min-width:0}
+  html.is-mobile .bfight{flex-direction:column;align-items:stretch;gap:.5rem;padding:.625rem .625rem}
+  html.is-mobile .bfight .bfl{flex:1 1 auto;justify-content:space-between}
+  html.is-mobile .bfight .bfin,html.is-mobile .bfight .bfin[data-fdmg]{flex:1;width:auto !important;min-width:0;max-width:62%}
+  html.is-mobile .bfight .bfinbun{align-self:flex-start}
+  html.is-mobile .bfhp{font-size:.6875rem;padding:.0625rem .375rem}
 }

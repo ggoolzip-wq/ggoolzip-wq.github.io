@@ -2341,13 +2341,23 @@ function fightParseTime(s){
 }
 function fightParseDmg(s){
   let raw=String(s||'').replace(/,/g,'');
-  raw=raw.replace(/(\d)\s+(조|억|만)/g,'$1$2');
+  raw=raw.replace(/(\d)\s+(경|조|억|만)/g,'$1$2');
   if(!raw.trim()) return null;
-  let n=0, any=false, m, re=/(\d+)\s*(조|억|만)/g;
-  while((m=re.exec(raw))){ n+=(+m[1])*(m[2]==='조'?1e12:m[2]==='억'?1e8:1e4); any=true; }
-  if(any) return n;
-  if(/^\d+$/.test(raw)&&raw.length<=16) return +raw;
-  return null;
+  const U={경:10000000000000000n,조:1000000000000n,억:100000000n,만:10000n};
+  let n=0n, any=false, m, re=/(\d+)\s*(경|조|억|만)/g;
+  while((m=re.exec(raw))){ n+=BigInt(m[1])*U[m[2]]; any=true; }
+  if(!any){ const t=raw.trim(); if(/^\d+$/.test(t)&&t.length<=24) n=BigInt(t); else return null; }
+  if(n<=0n) return null;
+  return n<=BigInt(Number.MAX_SAFE_INTEGER)?Number(n):n.toString();
+}
+function dmgBig(v){
+  if(typeof v==='bigint') return v>0n?v:0n;
+  if(typeof v==='string'&&/^\d+$/.test(v)) return BigInt(v);
+  const n=Math.round(+v||0); return n>0?BigInt(n):0n;
+}
+function dmgStore(v){
+  const b=dmgBig(v); if(b<=0n) return 0;
+  return b<=BigInt(Number.MAX_SAFE_INTEGER)?Number(b):b.toString();
 }
 function fightFmtTime(sec){
   sec=Math.max(0,Math.round(+sec||0));
@@ -2362,17 +2372,21 @@ function fightDur(sec){
   return s+'초';
 }
 function fightFmtDmg(n){
-  n=Math.round(+n||0); if(!(n>0)) return '';
-  const jo=Math.floor(n/1e12), eok=Math.floor((n%1e12)/1e8), man=Math.floor((n%1e8)/1e4), one=n%1e4;
-  const p=[]; if(jo) p.push(jo+'조'); if(eok) p.push(eok+'억'); if(man) p.push(man+'만'); if(one) p.push(String(one));
+  let v; try{ v=dmgBig(n); }catch(e){ return ''; }
+  if(v<=0n) return '';
+  const GY=10000000000000000n, JO=1000000000000n, EK=100000000n, MAN=10000n;
+  const g=v/GY, jo=(v%GY)/JO, ek=(v%JO)/EK, man=(v%EK)/MAN, one=v%MAN, p=[];
+  if(g) p.push(g.toString()+'경'); if(jo) p.push(jo.toString()+'조'); if(ek) p.push(ek.toString()+'억');
+  if(man) p.push(man.toString()+'만'); if(one) p.push(one.toString());
   return p.join(' ');
 }
+const hpText=fightFmtDmg;
 function cleanFights(m){
   const o={};
   for(const [k,v] of Object.entries(m||{})){
     if(!v||!findBoss(k)) continue;
-    const sec=Math.round(+v.sec||0), dmg=Math.round(+v.dmg||0);
-    if(sec>0||dmg>0) o[k]={sec,dmg};
+    const sec=Math.round(+v.sec||0), dmg=dmgStore(v.dmg);
+    if(sec>0||dmgBig(dmg)>0n) o[k]={sec,dmg};
   }
   return o;
 }
@@ -2381,9 +2395,9 @@ function fightSet(c,slot,patch){
   c.fight=c.fight||{};
   const cur=c.fight[slot]||{};
   const sec=patch.sec!==undefined?patch.sec:(+cur.sec||0);
-  const dmg=patch.dmg!==undefined?patch.dmg:(+cur.dmg||0);
-  const Ssec=sec>0?Math.round(sec):0, Sdmg=dmg>0?Math.round(dmg):0;
-  if(!(Ssec>0)&&!(Sdmg>0)){ delete c.fight[slot]; if(!Object.keys(c.fight).length) delete c.fight; return; }
+  const dmg=patch.dmg!==undefined?patch.dmg:cur.dmg;
+  const Ssec=sec>0?Math.round(sec):0, Sdmg=dmgStore(dmg);
+  if(!(Ssec>0)&&!(dmgBig(Sdmg)>0n)){ delete c.fight[slot]; if(!Object.keys(c.fight).length) delete c.fight; return; }
   c.fight[slot]={sec:Ssec,dmg:Sdmg,at:Date.now(),src:patch.src||cur.src||'manual'};
 }
 function fightLive(cid,slot,sec,dmg){
@@ -2394,32 +2408,65 @@ function fightLive(cid,slot,sec,dmg){
   try{ if(typeof tab!=='undefined'&&tab==='boss'&&typeof render==='function') render(); }catch(e){}
   return true;
 }
-/* 인분 = 내 총합 데미지 × 파티 인원 ÷ 이번 주 같은 보스에 데미지가 기록된 캐릭터들의 데미지 합.
- * 파티 2인 이상이고 데미지 기록이 2명 이상일 때만 숫자. 전투 시간은 판의 길이라 인분에 넣지 않음. */
-function fightInbun(c,slot){
-  const party=curParty(c,slot);
+/* b471: 보스 체력. 나무위키 '보스 티어' 7. 체력 목록(2026-12-07 수정, 전 페이즈·부위를 합친 값).
+ * 1경 이상은 자바스크립트 안전 정수(약 9007조)를 넘으므로 숫자 문자로 둔다. 출처·어긋나는 값은 HANDOFF.md. */
+const BOSS_HP={
+  zakum:{chaos:'56700000000'},
+  pierre:{chaos:'80000000000'},
+  vonbon:{chaos:'100000000000'},
+  queen:{chaos:'140000000000'},
+  vellum:{chaos:'200000000000'},
+  magnus:{hard:'81960000000'},
+  papulatus:{chaos:'346248000000'},
+  lotus:{normal:'1073700000000',hard:'22800000000000',extreme:'1227200000000000'},
+  damien:{normal:'822000000000',hard:'24660000000000'},
+  slime:{normal:'3430000000000',chaos:'61740000000000'},
+  lucid:{easy:'8220000000000',normal:'16440000000000',hard:'87732000000000'},
+  will:{easy:'11272800000000',normal:'16909200000000',hard:'84546000000000'},
+  dusk:{normal:'17197000000000',chaos:'86000000000000'},
+  jinhilla:{normal:'61225500000000',hard:'122451000000000'},
+  dunkel:{normal:'17800000000000',hard:'108200000000000'},
+  blackmage:{hard:'165847500000000',extreme:'3257047000000000'},
+  seren:{normal:'141164100000000',hard:'327957000000000',extreme:'4392451000000000'},
+  kalos:{easy:'238476000000000',normal:'705408000000000',chaos:'3394776000000000',extreme:'14225728000000000'},
+  adversary:{easy:'386460000000000',normal:'1118700000000000',hard:'7085100000000000',extreme:'21818040000000000'},
+  kaling:{easy:'531085000000000',normal:'2254100000000000',hard:'6873300000000000',extreme:'28723860000000000'},
+  star:{normal:'2235840000000000',hard:'10023200000000000'},
+  limbo:{normal:'4368600000000000',hard:'8391600000000000',extreme:'45400000000000000'},
+  baldrix:{normal:'5621976000000000',hard:'12629784000000000',extreme:'53900000000000000'},
+  bellona:{easy:'779000000000000',normal:'4122000000000000',hard:'13716000000000000'},
+  jupiter:{normal:'6980800000000000',hard:'32000000000000000'}
+};
+function bossHpBig(b,diff){ const s=BOSS_HP[b?.id]?.[diff]; return s&&/^\d+$/.test(s)?BigInt(s):0n; }
+function bossDiffOf(c,b){ const cfg=c?.bosses?.[b.id]||{}; return b.diffs.includes(cfg.diff)?cfg.diff:b.diffs[0]; }
+function bossHpHtml(b,diff){
+  const hp=bossHpBig(b,diff); if(!(hp>0n)) return '';
+  const t=hpText(hp);
+  return `<span class="bfhp" title="${esc(`${b.name} ${D[diff]} 체력 ${t}. 나무위키 보스 티어 체력 목록(2026-12-07), 전 페이즈 합.`)}"><i>체력</i>${esc(t)}</span>`;
+}
+/* 인분 = 내 총합 데미지 ÷ (보스 체력 ÷ 파티 인원). 다른 캐릭터 기록은 쓰지 않음. 파티 1인은 인분을 내지 않음. */
+function fightInbun(c,b){
+  const slot=b.id, party=curParty(c,slot);
   if(!(party>=2)) return null;
-  const mine=c.fight&&c.fight[slot];
-  const rows=[];
-  for(const x of S.characters){
-    if(!charShown(x)) continue;
-    const f=x.fight&&x.fight[slot];
-    if(f&&+f.dmg>0&&curParty(x,slot)>=2) rows.push(+f.dmg);
-  }
-  const mineD=mine&&+mine.dmg>0?+mine.dmg:0;
-  if(rows.length<2||!(mineD>0)) return {party,n:rows.length,share:null};
-  const sum=rows.reduce((a,v)=>a+v,0);
-  return {party,n:rows.length,share:mineD*party/sum};
+  const hp=bossHpBig(b,bossDiffOf(c,b));
+  const d=dmgBig(c.fight&&c.fight[slot]&&c.fight[slot].dmg);
+  if(!(hp>0n)||!(d>0n)) return {party,hp,share:null};
+  const scaled=d*BigInt(party)*100n;
+  let q=scaled/hp; if((scaled%hp)*2n>=hp) q+=1n;
+  const s=q.toString().padStart(3,'0');
+  return {party,hp,share:s.slice(0,-2)+'.'+s.slice(-2)};
 }
 function fightInbunHtml(c,b){
-  const ib=fightInbun(c,b.id); if(!ib) return '';
-  if(ib.share==null) return `<span class="bfinbun dim" title="${esc(`파티 ${ib.party}인. 이번 주 이 보스 총합 데미지가 기록된 캐릭터가 ${ib.n}명이라 인분을 계산하지 않아요. 같은 보스를 기록한 캐릭터가 2명 이상이면 내 데미지×파티 인원÷기록 합으로 보여 줍니다.`)}">인분 —</span>`;
-  return `<span class="bfinbun" title="${esc(`인분 ${ib.share.toFixed(2)} = 이 캐릭터 총합 데미지 × 파티 ${ib.party}인 ÷ 이번 주 기록 ${ib.n}명의 총합 데미지 합. 전투 시간은 같은 판의 길이라 인분에 넣지 않습니다.`)}">인분 ${ib.share.toFixed(2)}</span>`;
+  if(curParty(c,b.id)<2) return '';
+  const ib=fightInbun(c,b); if(!ib) return '';
+  if(ib.share==null) return dmgBig((c.fight||{})[b.id]?.dmg)>0n?`<span class="bfinbun dim" title="${esc('이 난이도의 보스 체력을 확인하지 못해 인분을 계산하지 않아요')}">—인분</span>`:'';
+  return `<span class="bfinbun" title="${esc(`${ib.share}인분 = 내 총합 데미지 ÷ (보스 체력 ${hpText(ib.hp)} ÷ 파티 ${ib.party}인). 다른 캐릭터 기록은 쓰지 않습니다.`)}">${ib.share}인분</span>`;
 }
 function fightRowHtml(c,b){
-  const f=(c.fight||{})[b.id]||{};
-  const tv=f.sec>0?fightFmtTime(f.sec):'', dv=f.dmg>0?fightFmtDmg(f.dmg):'';
-  return `<div class="bfight"><label class="bfl">전투 시간 <input class="bfin" data-ftime="${b.id}" value="${esc(tv)}" placeholder="00:00:00" inputmode="numeric" aria-label="${esc(b.name)} 전투 시간"></label><label class="bfl">총합 데미지 <input class="bfin" data-fdmg="${b.id}" value="${esc(dv)}" placeholder="예: 1조" aria-label="${esc(b.name)} 총합 데미지"></label>${fightInbunHtml(c,b)}${(tv||dv)?`<button type="button" class="neonBtn nb-mute nb-sm" data-fclear="${b.id}">지우기</button>`:''}</div>`;
+  const f=(c.fight||{})[b.id]||{}, solo=curParty(c,b.id)<2;
+  const tv=f.sec>0?fightFmtTime(f.sec):'', dv=!solo&&dmgBig(f.dmg)>0n?fightFmtDmg(f.dmg):'';
+  const dmg=solo?'':`<label class="bfl">총합 데미지 <input class="bfin" data-fdmg="${b.id}" value="${esc(dv)}" placeholder="예: 1조" aria-label="${esc(b.name)} 총합 데미지"></label>`;
+  return `<div class="bfight"><label class="bfl">전투 시간 <input class="bfin" data-ftime="${b.id}" value="${esc(tv)}" placeholder="00:00:00" inputmode="numeric" aria-label="${esc(b.name)} 전투 시간"></label>${dmg}${fightInbunHtml(c,b)}${(tv||dv)?`<button type="button" class="neonBtn nb-mute nb-sm" data-fclear="${b.id}">지우기</button>`:''}</div>`;
 }
 /* b266: 이번 주 현황 게이지. b470: 지난주 전투 시간이 등록 캐릭터의 보스마다 있으면 시간 비율, 하나라도 없으면 결정석 개수 */
 function weekTimeGauge(cs){
@@ -2616,7 +2663,7 @@ function bossRow(c,b){
   }
   const clr=''; /* t603: 보스 카드 'N분 N초' 표시 제거 (S.clears 데이터는 보존) */ const ck=null, _clrOld=ck&&ck.sec>0?`<span class="clrtime${ck.est?' est':''}" title="최근 클리어 시간${ck.est?` (추정: ${ck.end==='상자'||!ck.n?'끝/시작 시각을 타이머로 못 잡음':ck.end})`:''}">${Math.floor(ck.sec/60)}분 ${ck.sec%60}초${ck.est?' (추정)':''}</span>`:''; /* t529 */
   return `<div class="boss ${done?'done':''}">${clr}
-    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${done?clearImg():''}
+    <div class="grow"><div class="bn">${bossPic(b,diff)}${esc(b.name)} ${diffImg(diff)}${bossHpHtml(b,diff)}${done?clearImg():''}
       ${cr&&!cr.counted?'<span class="pill err">한도 초과</span>':''}</div>
       ${dropsHtml(b,diff,c)}
       ${fightRowHtml(c,b)}
@@ -4378,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b470'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b471'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');

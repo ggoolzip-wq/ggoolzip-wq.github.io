@@ -1522,13 +1522,17 @@ function arBtTarget(){ const M=ARX.mapSt, kind=String((M&&M.kind)||'');
   const L=ARX.btLatch; if(L&&Date.now()-L.t<180000) return L; return null; }
 /* 조 앞자리가 한 글자 빠진 읽기(386조→86조)는, 억 이하가 같고 조 숫자가 더 길며 그 끝과 같으면 더 온전한 값 */
 function arBtLongerJo(prev,next){ const U=1e12; if(!(next>prev)||Math.round(prev%U)!==Math.round(next%U)) return false; const a=String(Math.floor(prev/U)), b=String(Math.floor(next/U)); return b.length>a.length&&b.endsWith(a); }
+/* 파티 1인이면 총합 데미지는 저장하지 않음. 캐릭터·보스를 모르면 파티로 보고 데미지도 남김 */
+function arBtIsSolo(cid,boss){ try{ const c=(S.characters||[]).find(x=>x.id===cid); if(!c||!boss||typeof curParty!=='function') return false; return curParty(c,boss)<2; }catch(e){ return false; } }
 function arBtCommit(r){ const T=arBtTarget(); if(!T||!T.boss){ arBtNote({color:'g',why:'noboss',time:r.time,dmg:r.dmg}); return; }
   const cid=ARX.det.cid||T.cid; if(!cid){ arBtNote({color:'g',why:'nocid',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
-  const sec=fightParseTime(r.time); if(!(sec>0)||!(r.dmg>0)){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg}); return; }
-  const key=T.boss+'|'+sec+'|'+r.dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],r.dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg:r.dmg}); return; } }
-  let ok=false; try{ ok=fightLive(cid,T.boss,sec,r.dmg); }catch(e){ ok=false; }
-  if(ok){ ARX.btWrote=key; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time} ${fightFmtDmg(r.dmg)}`); }catch(e){} }
-  arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg:r.dmg,saved:!!ok}); }
+  const solo=arBtIsSolo(cid,T.boss);
+  const sec=fightParseTime(r.time); const dmg=solo?0:r.dmg;
+  if(!(sec>0)||(!solo&&!(dmg>0))){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg,solo}); return; }
+  const key=T.boss+'|'+sec+'|'+dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=!solo&&bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg,solo}); return; } }
+  let ok=false; try{ ok=fightLive(cid,T.boss,sec,dmg); }catch(e){ ok=false; }
+  if(ok){ ARX.btWrote=key; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
+  arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg,solo,saved:!!ok}); }
 async function arBtRead(src,hit){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
   if(kind!=='start') return {kind,btn}; const ph=Math.round(hit.w*0.72), y=Math.max(0,hit.y-ph), vh=hit.y-y;
   const text=await arBtOcr(arBtCrop(src,hit.x,y,hit.w,vh,3),145); const p=arBtParse(text);
@@ -1541,8 +1545,9 @@ function arBtWatch(src){ if(!src||ARX.cfg.btOff) return; const now=Date.now(); i
   if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
   ARX.btRedN=0; const hit=hits.filter(h=>h.c==='g').sort((a,b)=>b.sc-a.sc)[0]; if(!hit) return; ARX.btBusy=true;
   arBtRead(src,hit).then(r=>{ if(!r) return; if(r.kind!=='start'){ ARX.btMode=r.kind==='stop'?'r':''; ARX.btPend=null; arBtNote({color:'g',kind:r.kind||'',why:'btn',btn:r.btn||''}); return; }
-    if(!r.time||!(r.dmg>0)){ arBtNote({color:'g',kind:'start',why:'ocr',text:(r.text||'').slice(0,80)}); return; }
-    const key=r.time+'|'+r.dmg; ARX.btMode='g'; if(ARX.btPend===key){ arBtCommit(r); ARX.btPend=null; } else { ARX.btPend=key; arBtNote({color:'g',kind:'start',why:'wait',time:r.time,dmg:r.dmg}); }
+    const Tg=arBtTarget(), solo=!!(Tg&&arBtIsSolo(ARX.det.cid||Tg.cid,Tg.boss));
+    if(!r.time||(!solo&&!(r.dmg>0))){ arBtNote({color:'g',kind:'start',why:'ocr',text:(r.text||'').slice(0,80),solo}); return; }
+    const key=solo?('t|'+r.time):(r.time+'|'+r.dmg); ARX.btMode='g'; if(ARX.btPend===key){ arBtCommit(r); ARX.btPend=null; } else { ARX.btPend=key; arBtNote({color:'g',kind:'start',why:'wait',time:r.time,dmg:solo?0:r.dmg,solo}); }
   }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); }
 function arStart(v){ /* b385: reconnect/restart must own exactly one set of clocks. */
   for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick']){arUntick(ARX[k]);ARX[k]=0;}
