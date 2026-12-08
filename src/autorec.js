@@ -1517,10 +1517,14 @@ function arBtRemember(now){ const M=ARX.mapSt, boss=(M&&M.boss)||ARX.det.boss||'
   const kind=String((M&&M.kind)||''), on=kind.includes('b')||kind.includes('r')||ARX.det.boss===boss;
   if(!on&&!(ARX.btLatch&&ARX.btLatch.boss===boss)) return;
   ARX.btLatch={boss,diff:(M&&M.diff)||ARX.det.diff||'',cid:ARX.det.cid||(ARX.btLatch&&ARX.btLatch.cid)||'',t:now}; }
-function arBtTarget(){ const M=ARX.mapSt, kind=String((M&&M.kind)||'');
-  if(M&&M.boss&&(kind.includes('b')||kind.includes('r'))) return {boss:M.boss,diff:M.diff||'',cid:ARX.det.cid||''};
-  if(ARX.det.boss) return {boss:ARX.det.boss,diff:ARX.det.diff||'',cid:ARX.det.cid||''};
-  const L=ARX.btLatch; if(L&&Date.now()-L.t<180000) return L; return null; }
+/* b473 (원모님 규칙 2026-12-08): 전투 분석 창의 시간은 '그 보스의 보상 맵에서 보상 상자를 인식 중'(보상 세션, arBossState()==='rew')일 때만 읽고,
+ * 그 세션의 보스에만 붙인다. 세션 밖(전투 맵·대기 맵·이동 중·다른 보스 맵)에서는 읽지도 저장하지도 않는다.
+ * (예전: 맵 이름만 보상·대기를 겸해도(검마 거인의 심장·루시드 시계탑) 또는 남아 있던 옛 보스(det.boss·래치)만 있어도 대상이 되어,
+ *  창에 남은 옛 시간이 다음 보스(세렌·검마·루시드)에 덮어 쓰였다) */
+function arBtTarget(){ let st=''; try{ st=arBossState(); }catch(e){ st=''; } if(st!=='rew') return null;
+  const L=ARX.rwl, R=ARX.rew, boss=(L&&L.boss)||ARX.det.boss||(R&&R.boss)||''; if(!boss) return null;
+  const same=ARX.det.boss===boss;
+  return {boss,diff:(same&&ARX.det.diff)||(L&&L.diff0)||(R&&R.boss===boss&&R.diff)||'',cid:ARX.det.cid||''}; }
 /* 조 앞자리가 한 글자 빠진 읽기(386조→86조)는, 억 이하가 같고 조 숫자가 더 길며 그 끝과 같으면 더 온전한 값 */
 function arBtLongerJo(prev,next){ const U=1e12; if(!(next>prev)||Math.round(prev%U)!==Math.round(next%U)) return false; const a=String(Math.floor(prev/U)), b=String(Math.floor(next/U)); return b.length>a.length&&b.endsWith(a); }
 /* 파티 1인이면 총합 데미지는 저장하지 않음. 캐릭터·보스를 모르면 파티로 보고 데미지도 남김 */
@@ -1530,9 +1534,10 @@ function arBtCommit(r){ const T=arBtTarget(); if(!T||!T.boss){ arBtNote({color:'
   const solo=arBtIsSolo(cid,T.boss);
   const sec=fightParseTime(r.time); const dmg=solo?0:r.dmg;
   if(!(sec>0)||(!solo&&!(dmg>0))){ arBtNote({color:'g',why:'parse',boss:T.boss,time:r.time,dmg:r.dmg,solo}); return; }
+  const sig=sec+'|'+dmg; if(ARX.btSig&&ARX.btSig.sig===sig&&ARX.btSig.boss!==T.boss){ arBtNote({color:'g',why:'stale',boss:T.boss,from:ARX.btSig.boss,time:r.time,dmg,solo}); return; } /* b473: 이미 다른 보스에 쓴 옛 창 값은 새 측정(빨강)이 있기 전엔 다른 보스에 쓰지 않음 */
   const key=T.boss+'|'+sec+'|'+dmg; if(ARX.btWrote){ const bits=ARX.btWrote.split('|'); const longer=!solo&&bits[0]===T.boss&&+bits[1]===sec&&arBtLongerJo(+bits[2],dmg); if(!longer){ arBtNote({color:'g',why:ARX.btWrote===key?'same':'held',boss:T.boss,time:r.time,dmg,solo}); return; } }
   let ok=false; try{ ok=fightLive(cid,T.boss,sec,dmg); }catch(e){ ok=false; }
-  if(ok){ ARX.btWrote=key; if(solo) ARX.btSoloDone=T.boss; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
+  if(ok){ ARX.btWrote=key; ARX.btSig={sig,boss:T.boss}; if(solo) ARX.btSoloDone=T.boss; try{ arLog(`전투 시간 기록: ${(findBoss(T.boss)||{}).name||T.boss} ${r.time}${solo?'':(' '+fightFmtDmg(dmg))}`); }catch(e){} }
   arBtNote({color:'g',why:ok?'saved':'keep',boss:T.boss,cid,time:r.time,dmg,solo,saved:!!ok}); }
 async function arBtRead(src,hit,solo){ const btn=await arBtOcr(arBtInk(arBtCrop(src,hit.x,hit.y,hit.w,hit.h,3)),-1); const kind=arBtKind(btn);
   if(kind!=='start') return {kind,btn};
@@ -1545,10 +1550,14 @@ async function arBtRead(src,hit,solo){ const btn=await arBtOcr(arBtInk(arBtCrop(
   const dmg=(pv.dmg&&(!p.dmg||pv.dmg===p.dmg||arBtLongerJo(p.dmg,pv.dmg)))?pv.dmg:p.dmg;
   return {kind,btn,text,time,dmg}; }
 function arBtWatch(src){ if(!src||ARX.cfg.btOff) return;
-  if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  /* b473: 보상 세션 밖이면 OCR 은 안 하고 빨강(새 측정) 픽셀 검사만 1.5초에 한 번. 1인 저장 뒤에도 같은 방식 */
+  const T0=arBtTarget(); let hold=false;
+  if(ARX.btSoloDone&&T0&&T0.boss!==ARX.btSoloDone){ ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
+  if(!T0||ARX.btSoloDone){ hold=true; if(!T0) ARX.btPend=null; if(Date.now()-(ARX.btT||0)<1500) return; }
   const now=Date.now(); if(ARX.btBusy||now-(ARX.btT||0)<350) return;
-  let hits=[]; try{ hits=arBtFind(src); }catch(e){ return; } ARX.btT=now; if(!hits.length) return; arBtRemember(now);
-  if(hits.some(h=>h.c==='r')){ ARX.btMode='r'; ARX.btPend=null; if(ARX.btSoloDone){ ARX.btSoloDone=''; ARX.btWrote=''; } ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
+  let hits=[]; try{ hits=arBtFind(src); }catch(e){ return; } ARX.btT=now; if(!hits.length) return;
+  if(hits.some(h=>h.c==='r')){ if(ARX.btMode!=='r') ARX.btSig=null; ARX.btMode='r'; ARX.btPend=null; if(ARX.btSoloDone){ ARX.btSoloDone=''; ARX.btWrote=''; } ARX.btRedN=(ARX.btRedN||0)+1; if(ARX.btRedN>=2) ARX.btWrote=''; arBtNote({color:'r',n:hits.length}); return; }
+  if(hold){ ARX.btMode='g'; return; } /* 초록(측정 끝)만 보임: 새 측정 판별용 상태만 갱신 */
   if(ARX.btSoloDone){ const T=arBtTarget(); if(!T||T.boss===ARX.btSoloDone) return; ARX.btSoloDone=''; ARX.btWrote=''; ARX.btPend=null; }
   ARX.btRedN=0; const hit=hits.filter(h=>h.c==='g').sort((a,b)=>b.sc-a.sc)[0]; if(!hit) return;
   const Tg0=arBtTarget(), soloGuess=!!(Tg0&&arBtIsSolo(ARX.det.cid||Tg0.cid,Tg0.boss));
@@ -1567,7 +1576,7 @@ function arBtWatch(src){ if(!src||ARX.cfg.btOff) return;
   }).catch(()=>{}).finally(()=>{ ARX.btBusy=false; }); }
 function arStart(v){ /* b385: reconnect/restart must own exactly one set of clocks. */
   for(const k of ['nTimer','timer','wTimer','boxTimer','logTimer','pfTimer','uiTick','btTimer']){arUntick(ARX[k]);ARX[k]=0;}
-  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); ARX.btPend=null; ARX.btWrote=''; ARX.btMode=''; ARX.btLatch=null; ARX.btLog=[]; ARX.btBusy=false; ARX.btRedN=0; ARX.btSoloDone=''; try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
+  const gen=ARX.startGen=(ARX.startGen||0)+1; ARX.btSig=null; ARX.video=v; ARX.sessRec=[]; ARX.rewOff=null; ARX.boxCand=null; ARX.rewFlips=0; /* b431 */ ARX.fq=null; ARX.tmLast=null; ARX.tmFight=0; ARX.tmRew=0; ARX.tmKill=0; ARX.fight=null; ARX.fightHits=0; ARX.fightBlk=0; ARX.fightN=0; ARX.fightBarN=0; /* b433 */ /* b335: 라이브 시작마다 PIP 득템 목록 새로 */ ARX.lastOcr=0; ARX.pf=null; arPf(); ARX.btPend=null; ARX.btWrote=''; ARX.btMode=''; ARX.btLatch=null; ARX.btLog=[]; ARX.btBusy=false; ARX.btRedN=0; ARX.btSoloDone=''; try{ arOcrLoad(); }catch(e){ ARX.ocrErr=true; } try{ arWorker(); }catch(e){ ARX.wk=null; ARX.wkOff=String(e); }
   ARX.nprev=null; ARX.nameOk=false; arUntick(ARX.nTimer); ARX.mprev=null; ARX.mOther=0; ARX.nTimer=arTick(()=>{ if(ARX.video){ const sv=arSrc(); arNameWatch(sv); arMapWatch(sv); try{ arFightWatch(sv); }catch(e){} try{ arPendFlush(); }catch(e){} } },100); /* t603: 0.1초. 전투 분석은 아래 별도 시계라 맵 인식을 늦추지 않음 */
   ARX.btTimer=arTick(()=>{ if(ARX.video){ try{ arBtWatch(arSrc()); }catch(e){} } },400);
   ARX.timer=arTick(()=>{ if(!ARX.video) return; const n=Date.now(); if(arBossState()!=='rew'&&n-(ARX.frT||0)<1000/Math.max(.5,ARX.cfg.fps)-20) return; ARX.frT=n; arFrame(arSrc()); },100); /* t603: 보상 맵(보상 인식 중)이면 0.1초마다, 아니면 설정 fps */
@@ -1575,7 +1584,7 @@ function arStart(v){ /* b385: reconnect/restart must own exactly one set of cloc
   ARX.boxTimer=arTick(()=>{ if(ARX.video&&!ARX.boxBusy&&(ARX.cfg.boxAlways!==false||arRewMap(Date.now()))&&(!arBoxOk()||(ARX.rwl?.mapOnly&&!ARX.box))) arBoxStep(arSrc(),false).catch(()=>{}); },AR_BOX_REW_MS); /* t547: 보상 맵에선 프레임(1/fps)과 별도로 0.2초 */
   ARX.logTimer=arTick(()=>{ if(ARX.ocr&&ARX.video) arLogFrame(arSrc()); },Math.round(1000/Math.max(1,ARX.cfg.logFps)));
   ARX.pfTimer=arTick(()=>{ try{ arPerfPaint(); }catch(e){} },1000); arUntick(ARX.uiTick); ARX.uiTick=arTick(()=>{ try{ arPipLive(); }catch(e){} },200); /* b359: 다른 탭이어도 PIP 0.2초마다 갱신 */ arBtnPaint(); arPanel(true); }
-function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; ARX.btBusy=false; ARX.btSoloDone=''; arUntick(ARX.btTimer); ARX.btTimer=0; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
+function arDisconnect(){ ARX.startGen=(ARX.startGen||0)+1; ARX.btSig=null; ARX.btBusy=false; ARX.btSoloDone=''; arUntick(ARX.btTimer); ARX.btTimer=0; try{ arSnapStop(); }catch(e){} ARX.rew=null; ARX.rwl=null; ARX.recPend=[]; try{ arMesoFlush(Date.now(),true); }catch(e){} arUntick(ARX.nTimer); ARX.nTimer=0; arUntick(ARX.uiTick); ARX.uiTick=0; ARX.nLock=null; ARX.nSw=null; ARX.nDrop=null; /* b351: 연결 끊김 = 세션 끝 */ arUntick(ARX.pfTimer); arUntick(ARX.logTimer); arUntick(ARX.wTimer); arUntick(ARX.boxTimer); ARX.bq=[]; (ARX.abuf||[]).forEach(e=>e.bmp&&e.bmp.close()); ARX.abuf=[]; ARX.alocs=[]; ARX.airT=0; ARX.bprev=null; ARX.logPrev=[]; arUntick(ARX.timer); ARX.timer=0; ARX.stream?.getTracks().forEach(t=>t.stop()); ARX.stream=null; ARX.video?.remove(); ARX.video=null; ARX.tracks=[]; ARX.iprev=null; ARX.hits={}; ARX.det={cid:'',boss:'',diff:'',src:''}; ARX.box=null; arBtnPaint(); arPanelPaint(); }
 function arBtnPaint(){ const b=$('#tabs [data-tab="auto"]'); if(b) b.classList.toggle('arlive',!!ARX.stream); arPanelPaint(); } // b294: 헤더 버튼 대신 탭에 초록 점
 /* 패널: 상태 · 인식 결과 · 수동 선택 · 영역 맞추기(미리보기 드래그) · OCR 미리보기 */
 let arRegionSel='item';

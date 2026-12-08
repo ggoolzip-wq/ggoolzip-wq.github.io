@@ -217,11 +217,11 @@ def ui(browser):
       c.bosses.will=c.bosses.will||{enabled:true,party:1,diff:'hard'};
       c.bosses.will.party=1; c.bosses.will.diff='hard';
       delete c.fight.will; ARX.btWrote='';
-      ARX.det.cid=c.id; ARX.det.boss='will'; ARX.mapSt={boss:'will',diff:'hard',kind:'r'};
+      ARX.det.cid=c.id; ARX.det.boss='will'; ARX.mapSt={boss:'will',diff:'hard',kind:'r'}; ARX.rwl={boss:'will',diff0:'hard',names:[],diff:0,t:Date.now()}; ARX.rew={boss:'will',diff:'hard',hash:null}; /* b473: 보상 상자 인식 세션 안에서만 기록 */
       arBtCommit({time:'00:03:25', dmg:103637500000000});
       const one=Object.assign({}, c.fight.will||{});
       c.bosses.dusk.party=6; delete c.fight.dusk; ARX.btWrote='';
-      ARX.det.boss='dusk'; ARX.mapSt={boss:'dusk',diff:'chaos',kind:'r'};
+      ARX.det.boss='dusk'; ARX.mapSt={boss:'dusk',diff:'chaos',kind:'r'}; ARX.rwl={boss:'dusk',diff0:'chaos',names:[],diff:0,t:Date.now()}; ARX.rew={boss:'dusk',diff:'chaos',hash:null};
       arBtCommit({time:'00:02:54', dmg:86174000000000});
       const six=Object.assign({}, c.fight.dusk||{});
       return {one, six, solo:arBtIsSolo(c.id,'will')};
