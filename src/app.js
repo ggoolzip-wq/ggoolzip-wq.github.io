@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b481'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b482'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -5634,8 +5634,11 @@ function calSchedRender(){ let m=$('#calSchedModal'); if(!calSO){ if(m) m.remove
 }
 /* b480: 드랍률 분석. 저장은 하지 않고, 지금 주·달과 지난 기록(S.history·S.monthHistory)만 읽는다.
  * 처치 1회 = 보이는 캐릭터 1명이 한 주(검은 마법사는 한 달)에 그 보스·난이도를 클리어한 것(기록의 bosses 태그).
- * 그 주에 클리어 태그 없이 그 보스 아이템만 있으면, 지금 보스 설정의 난이도로 처치 1회. 블빵패배(mode l)는 드랍이 아님.
- * 아이템은 그 난이도 dropsFor(기록하는 드랍 표)만. 비율 = 그 아이템이 1개 이상 뜬 처치 ÷ 처치 × 100. */
+ * 그 주에 클리어 태그 없이 그 보스 아이템만 있으면, 지금 보스 설정의 난이도로 처치 1회. 캐릭터마다 따로 센다.
+ * 블빵패배(mode l)는 드랍이 아님. 분배('#N', mode 없음·s)와 블빵승리는 드랍이다.
+ * 아이템은 그 난이도 dropsFor(기록하는 드랍 표)만. 회색 칩·정보 상자는 빼 둔다.
+ * 반지 상자는 상자 자체의 드랍률이다(리4·컨4 결과로 나누지 않음). 비율 = 그 아이템이 1개 이상 뜬 처치 ÷ 처치 × 100.
+ * 보스 순서는 BOSSES(게임 순서), 같은 보스는 diffs 순서. */
 let dropChar='', dropBoss='';
 function dropTag(t){
   const m=/^(.+?)\((.+?)\)(?:\/\d+인)?$/.exec(String(t||'')); if(!m) return null;
@@ -5704,7 +5707,7 @@ function dropBoards(){
     for(const it of dropsFor(b,k.diff)){ const q=+k.items[it]||0, s=o.bag[it]||(o.bag[it]={qty:0,hit:0}); s.qty+=q; if(q>0) s.hit++; }
   }
   const ord=id=>BOSSES.findIndex(b=>b.id===id);
-  const list=Object.values(map).sort((a,b)=>b.kills-a.kills||ord(a.b.id)-ord(b.b.id)||a.b.diffs.indexOf(a.diff)-b.b.diffs.indexOf(b.diff));
+  const list=Object.values(map).sort((a,b)=>ord(a.b.id)-ord(b.b.id)||a.b.diffs.indexOf(a.diff)-b.b.diffs.indexOf(b.diff));
   list.forEach(o=>{ o.rows=dropsFor(o.b,o.diff).map(k=>{ const s=o.bag[k]||{qty:0,hit:0}; return {k,qty:s.qty,hit:s.hit,rate:o.kills?s.hit/o.kills:0,name:(ITEMS[k]&&ITEMS[k].n)||k}; }).sort((a,b)=>b.rate-a.rate||b.qty-a.qty||a.name.localeCompare(b.name,'ko')); });
   return {list,chars};
 }

@@ -60,6 +60,13 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
+- **b482 (드랍률 분석 — 게임 보스 순서·분배 포함, 2026-12-09)**: `드랍률 분석` 탭의 계산 규칙만. 화면 배치(PC 왼쪽 목록·오른쪽 표, 모바일 칩 다음 표)와 `.neonBtn`은 그대로. `src/autorec.js`는 안 고침. 보상맵 회귀는 돌리지 않음.
+  - 보스 정렬은 `BOSSES` 순서(게임 보스 순서). 같은 보스는 그 보스의 `diffs` 순서. 처치 횟수로 순서를 바꾸지 않는다.
+  - 회색 칩(녹옥·홍옥, 여명·보장)과 정보 상자(에르다·에리온·앱솔·아케인)는 표에 넣지 않는다.
+  - 반지 상자는 상자 드랍률이다. 흑옥·백옥·생명 상자는 다른 아이템과 같이 `dropsFor` 한 줄. 리4·컨4로 나누지 않는다.
+  - 처치는 캐릭터마다 1회. 서로 파티를 하지 않으므로 파티를 한 번으로 묶지 않는다.
+  - 분배(`boss|item#N`)와 블빵승리는 드랍에 넣는다. 블빵패배(`#Nl`)만 뺀다.
+  - `dataset.build='b482'`. `tests/test_b480_droprate.py` 통과(게임 순서, 분배 66.67%·블빵패배 제외, 백옥 상자 100%·리4 없음, 홍옥·데이브레이크·에르다 없음, 아델 필터, 빈 상태, PC 1920·모바일 390). 사진 `/opt/cursor/artifacts/b482_pc_rate.png`·`b482_mo_rate.png`.
 - **b481 (에픽빔 기록관 — 사진, 목요일 삭제 없음, 2026-12-09)**: 탭 이름은 `에픽빔 기록관`(`data-tab="epic"`). 라이브 화면 공유에서 에픽빔이 처음 밝게 잡힌 프레임 한 장을 WebP(품질 0.72, 가로 1280px 초과면 그 폭으로 줄임)로 저장한다. 약 4초 WebM은 새로 만들지 않는다. 이미 있는 WebM·묶음 클립은 지우지 않고 그대로 연다.
   - 원인: 득템은 보상 래치 `ARX.rwl`이 같은 보스로 유지되는 동안 `arSessAdd`로 기록된다. 래치는 맵 이름이 두 번 다르게 읽히기 전(`diff<2`)까지 남는다. 사진은 `ecRewardMap`(`src/epicclip.js`)이 막았다. 조건은 맵 상태 `mapSt.kind`에 `r`, `mapSt.boss===ARX.det.boss`, `mapSt.t`가 8초 안. 맵 OCR(`arMapWatch`)은 약 3초마다이고 바쁠 때 `mapSt.t`가 8초를 넘긴다. 빔 후보 `EC.pend`는 2초(`pendMs`)만 기다리다 버려진다. 그래서 드랍 표에는 남고 에픽빔은 없다. 같은 보스 래치가 살아 있으면 8초가 지나도 저장한다. 래치가 없고 맵이 오래됐거나, 다른 보스 래치면 저장하지 않는다(전투 맵 오감지 방지). 브라우저에서 확인: 맵 12초·래치 없음 → 저장 안 함, 같은 조건에 세렌 래치 → 세렌, 8초 안 보상 맵 → 세렌, 로터스 래치 → 저장 안 함.
   - 카드: 사진 아래 캐릭터 초상·닉네임, 아이템 아이콘·이름, 보스 아이콘·이름·난이도. 같은 `arSessAdd` 드랍에 `ecOnRec`/`ecRecFor`/`ecLink`로 붙인다. 초상·아이콘은 기존 `avatar`/`itemIcon`/`bossIcon`.
@@ -68,6 +75,7 @@
   - 이 환경에 `/workspace/reward_regress/`와 보스 영상 9개가 없다(`/workspace`는 저장소 심볼릭 링크). `tests/test_b472_reward.py`는 영상 없음으로 건너뜀. `tests/test_b470_battle.py`는 영상 없이 화면·수동 입력·솔로/파티 판정만 통과(pageerror 0). `tests/test_b481_epicphoto.py` 통과(래치, 첫 프레임, 지난 메타 유지, PC 1920·모바일 390). `tests/test_b391_epic_motion.py`의 모션 판정은 통과하고, 빌드 문자열을 `b398`로 고정한 한 줄만 실패(이번 감지 로직과 무관). `dataset.build='b481'`. 사진 `/opt/cursor/artifacts/b481_pc_epic.png`·`b481_mo_epic.png`.
   - 배포: 기능 커밋 `885d7e3`, 병합 `39f3d22`(PR #9). GitHub Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48318266166 성공. Cloudflare Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48318270233 성공. 두 사이트 index.html sha256 앞 16자리 `9ed3675ab72d281e`(로컬 빌드와 같음), `dataset.build='b481'`, `에픽빔 기록관` 있음.
   - Worker `ggoolzip-sync`는 이 환경에 Cloudflare 로그인과 `CLOUDFLARE_API_TOKEN`이 없어 배포하지 못함. 명령 `cd server && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_API_TOKEN_NEW WRANGLER_CACHE_DIR=/tmp/wrcache PATH=/exec-daemon:$PATH npx wrangler deploy` 는 비대화 환경이라 토큰이 필요하다며 끝남(wrangler 4.149.0). 목요일 삭제 중지는 워커를 배포한 뒤에 적용된다. 배포 전까지 사이트는 사진을 이 PC에 저장하고, 서버는 예전처럼 지난 클립 업로드를 거절할 수 있다.
+  - Worker `ggoolzip-sync`는 사용자가 main `23aaf31`에서 직접 배포함(Version `93aee648`). 목요일 서버 삭제는 이 버전부터 꺼져 있다.
 - **b480 (드랍률 분석 탭 첫 틀, 2026-12-09)**: 득템 분석과 캘린더 사이에 `드랍률 분석` 탭(`data-tab="rate"`). 저장·서버 없음. 보이는 캐릭터의 이번 주·이번 달과 `S.history`·`S.monthHistory`만 읽는다. 모양은 챌섭 시세와 같은 `--cm-*`(따뜻한 검정 카드, 1px 테두리, 주황 막대). 단추는 `.neonBtn`. PC(`html.is-pc`)는 왼쪽 보스 목록·오른쪽 아이템 표. 모바일(≤768px, `html.is-mobile`)은 보스 칩을 위에 줄바꿈하고 표를 아래에 둔다.
   - 처치 1회: 캐릭터 한 명이 한 주(검은 마법사는 한 달)에 그 보스·난이도를 클리어한 것. 근거는 기록의 `bosses` 태그(`스우(하드)`, `스우(하드)/6인`). 같은 주·같은 보스 칸은 한 번만. 클리어 태그 없이 그 보스 아이템만 있으면, 지금 보스 설정의 난이도로 처치 1회로 센다. 블빵패배(`mode l`)는 드랍이 아니다.
   - 아이템: 그 난이도의 `dropsFor`(사이트가 기록하는 보스 드랍 표)만. 회색 칩(녹옥·홍옥, 여명·보장 일부), 에르다, 에리온, 앱솔·아케인 정보 상자는 기록되지 않아 빼 둔다. 비율 = 그 아이템이 1개 이상 뜬 처치 ÷ 처치 횟수 × 100. 0이면 `0%`, 그 외는 소수점 1~2자리. 수량(개수 합)과 뜬 처치(H/N)를 같이 보여 준다. 한 번에 여러 개면 수량과 뜬 처치가 다르다. 안 뜬 아이템도 0%로 남긴다. 보스 정렬은 처치 많은 순, 같으면 게임 보스 순서. 아이템은 비율 높은 순. 위쪽에 전체/캐릭터 필터(이 화면에서만, 저장 안 함). 잡은 보스가 없으면 「아직 잡은 보스가 없어요」.
