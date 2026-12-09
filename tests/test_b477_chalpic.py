@@ -1,4 +1,4 @@
-# test_b475: 소유자 챌섭 시세 창 → '시세 사진' 8장이 홈페이지에서 바로 만들어지고, 상자 생성기 스크린샷과 거의 같은지(픽셀 차이),
+# test_b477: 소유자 챌섭 시세 창 → '시세 사진' 8장이 홈페이지에서 바로 만들어지고, 상자 생성기 스크린샷과 거의 같은지(픽셀 차이),
 # 저장하면 바로 사진 창이 열리는지, 사진별 저장·전체 저장, 직전 시세(prev) 비교, PC 1440·모바일 390, pageerror 0.
 # 입력: CHAL_CUR(D1 current data JSON), CHAL_PREV(직전 data JSON, 선택), CHAL_REF(같은 입력의 상자 스크린샷 폴더)
 import os, sys, tempfile, shutil, subprocess, time, json, base64, io
@@ -8,7 +8,7 @@ from PIL import Image
 import numpy as np
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=os.environ.get('MBT_SHOTDIR') or '/workspace/sise_web/shots'; os.makedirs(OUT,exist_ok=True)
-BUILD=os.environ.get('BUILD','b475')
+BUILD=os.environ.get('BUILD','b477')
 CUR=json.load(open(os.environ['CHAL_CUR'])); CUR_KST=os.environ.get('CHAL_CUR_KST','2026-12-09 17:08:51')
 PREV=json.load(open(os.environ['CHAL_PREV'])) if os.environ.get('CHAL_PREV') else None
 PREV_KST=os.environ.get('CHAL_PREV_KST','2026-12-08 13:25:54')

@@ -136,14 +136,14 @@ INSERT OR REPLACE INTO sessions (token_hash,user_id,created_at,last_used,expires
     check('PUT 메포 시세 저장', st8==200 and j8.get('vals',{}).get('x0')=='2316' and j8.get('vals',{}).get('x2')=='27', {k:j8.get('vals',{}).get(k) for k in ('x0','x1','x2')})
     st9,j9=req(base+'/api/chal-sise', token=owner_tok)
     check('재조회 메포 시세 유지', st9==200 and j9.get('vals',{}).get('x0')=='2316' and j9.get('vals',{}).get('x2')=='27', {k:j9.get('vals',{}).get(k) for k in ('x0','x1','x2')})
-    # b475: 바뀐 저장이면 이전 current 를 prev 로. 같은 값 다시 저장이면 prev 유지. GET 에도 prev.
+    # b477: 바뀐 저장이면 이전 current 를 prev 로. 같은 값 다시 저장이면 prev 유지. GET 에도 prev.
     vals_p=dict(j9.get('vals')); vals_p['x0']='2317'
     stp,jp=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals_p,'groups':j9.get('groups'),'memo':''})
-    check('b475 PUT 응답 prev = 직전 저장', stp==200 and (jp.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316' and jp['prev'].get('updatedKst'), (jp.get('prev') or {}).get('updatedKst'))
+    check('b477 PUT 응답 prev = 직전 저장', stp==200 and (jp.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316' and jp['prev'].get('updatedKst'), (jp.get('prev') or {}).get('updatedKst'))
     stp2,jp2=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':vals_p,'groups':j9.get('groups'),'memo':''})
-    check('b475 같은 값 재저장은 prev 유지', stp2==200 and (jp2.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316')
+    check('b477 같은 값 재저장은 prev 유지', stp2==200 and (jp2.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316')
     stp3,jp3=req(base+'/api/chal-sise', token=owner_tok)
-    check('b475 GET prev', stp3==200 and (jp3.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316' and jp3.get('vals',{}).get('x0')=='2317')
+    check('b477 GET prev', stp3==200 and (jp3.get('prev') or {}).get('data',{}).get('vals',{}).get('x0')=='2316' and jp3.get('vals',{}).get('x0')=='2317')
     bare=[g for g in (j9.get('groups') or []) if g.get('g') not in ('메포 · 전승권','전승권')]
     bare_vals={k:v for k,v in (j9.get('vals') or {}).items() if k not in ('x0','x1','x2')}
     st10,j10=req(base+'/api/chal-sise', method='PUT', token=owner_tok, body={'date':j['date'],'vals':bare_vals,'groups':bare,'memo':''})

@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b475'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b477'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4478,11 +4478,11 @@ const CHAL_SISE_CAT=/*__CHAL_SISE__*/{};
 const chalRingNote=()=>((CHAL_SISE_CAT&&CHAL_SISE_CAT.ringNote)||'렙당2+12% 에디');
 let chalState={date:'',vals:{},groups:[],memo:'',updatedKst:'',dirty:false};
 let chalBase='', chalSaved=null, chalSaving=false;
-/* b475: 챌섭 시세 사진 — 저장한 시세(서버 응답)로 홈페이지에서 바로 8장. 생성기는 sise/sise_img.js (봇 파이썬 생성기를 브라우저에서 그대로 실행) */
+/* b477: 챌섭 시세 사진 — 저장한 시세(서버 응답)로 홈페이지에서 바로 8장. 생성기는 sise/sise_img.js (봇 파이썬 생성기를 브라우저에서 그대로 실행) */
 let chalSrv=null, chalPicAfterSave=true, chalPicRun=0, chalPicItems=[], chalPicKey='';
 function chalPicLoad(){
   if(window.SiseImg) return Promise.resolve(window.SiseImg);
-  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='sise/sise_img.js?v=b475'; s.onload=()=>window.SiseImg?res(window.SiseImg):rej(new Error('사진 도구를 불러오지 못했어요')); s.onerror=()=>rej(new Error('사진 도구를 불러오지 못했어요')); document.head.appendChild(s); });
+  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='sise/sise_img.js?v=b477'; s.onload=()=>window.SiseImg?res(window.SiseImg):rej(new Error('사진 도구를 불러오지 못했어요')); s.onerror=()=>rej(new Error('사진 도구를 불러오지 못했어요')); document.head.appendChild(s); });
 }
 function chalPicFile(it){ const d=String((chalSrv&&chalSrv.updatedKst)||'').replace(/[^0-9]/g,'').slice(0,12); return '챌섭시세_'+(chalPicItems.indexOf(it)+1)+'_'+it.title.replace(/[\s()]+/g,'')+(d?'_'+d:'')+'.png'; }
 function chalPicDownload(it){ if(!it||!it.blob) return; const a=document.createElement('a'); a.href=it.url; a.download=chalPicFile(it); document.body.appendChild(a); a.click(); a.remove(); }
@@ -4685,7 +4685,7 @@ async function saveChalSise(mode){
     else { msg='저장했어요 - '+kst; toastMsg='챌섭 시세를 저장했어요'; }
     if(n){ n.textContent=msg; n.className='chalnote ok'; }
     toast(toastMsg);
-    if(chalPicAfterSave) openChalPic(true); /* b475: 저장하면 바로 시세 사진 */
+    if(chalPicAfterSave) openChalPic(true); /* b477: 저장하면 바로 시세 사진 */
     return true;
   }catch(e){
     if(n){ n.textContent=e.message||'저장하지 못했어요'; n.className='chalnote err'; }
@@ -4838,10 +4838,69 @@ function cxResultHtml(P,sol,rp){
   <div class="cxbox cxcpbox"><b>쿠폰 사용 시점</b>${cpLines||'<div class="cxcpl">4배·5배 쿠폰을 쓰지 않는 것이 가장 빨라요 (사냥은 모두 3배)</div>'}</div>
   <div class="cxbox"><b>쉬운 요약</b><br>· <b>사냥 세트 배치</b>: ${esc(sBlocks||'없음')}<br>· <b>1회성 보상</b>: ${esc(once||'없음')}<br>· <b>일퀘·몬파</b>: ${esc(dm||'없음')}<br>· <b>사냥 경험치 배율</b>: 3배 쿠폰 ${P.MULTS[0].toFixed(2)}배 · 4배 쿠폰 ${P.MULTS[1].toFixed(2)}배 · 5배 쿠폰 ${P.MULTS[2].toFixed(2)}배 (추가 경험치 ${P.extraPct}%)<br>· <b>리조트 사용(실제 시간)</b>: ${esc(cxMin(resTotal))} (세트 뒤 ${P.setResortMin}분 × ${sol.minSets}번 포함)<br>· <b>검산</b>: 정확 탐색 ${(sol.minutes).toFixed(2)}분 = 1주기·1틱 독립 재생 ${(rp.t).toFixed(2)}분 ${ok?'(일치, 280레벨 도달)':'(불일치!)'}${late}</div>${body}`;
 }
+/* b475: 레벨별 보기 — 저장된 경로(path)로 매번 다시 만들어 보여 주므로 저장된 결과를 다시 열어도 같다 */
+let cxLvOpen=false;
+const CX_LV_PAGE=5;
+let cxLvPage=0, cxLvSegs=null;
+function cxLvDur(m){
+  const sec=Math.round(m*60); const h=Math.floor(sec/3600), mi=Math.floor((sec%3600)/60), ss=sec%60;
+  const p=[]; if(h) p.push(h+'시간'); if(mi) p.push(mi+'분'); if(ss||!p.length) p.push(ss+'초');
+  return p.join(' ');
+}
+function cxLvHtml(P,sol){
+  let segs; try{ segs=chalExpLevelRows(P,sol.path); }catch(e){ return ''; }
+  cxLvSegs=segs;
+  const per=P.boostersPerSet;
+  const pages=Math.max(1,Math.ceil(segs.length/CX_LV_PAGE));
+  if(cxLvPage>=pages) cxLvPage=pages-1; if(cxLvPage<0) cxLvPage=0;
+  let cumB=0; const cum=segs.map(g=>{ cumB+=g.boosters; return cumB; });
+  const fieldName=(L)=>{ const f=P.fieldOfLevel(L<280?L:279); return f?f.n:''; };
+  const cards=segs.map((g,i)=>{
+    const to=g.lv+2;
+    const maps=g.maps.length?g.maps.join(' → '):fieldName(g.lv);
+    const mults=Object.keys(g.mult).map(Number).sort((a,b)=>b-a);
+    const coup=mults.filter(m=>m>3).map(m=>m+'배 쿠폰 (부스터 '+g.mult[m]+'개)').join(' · ');
+    const three=g.mult[3]?'3배 (부스터 '+g.mult[3]+'개)':'';
+    const boost=g.boosters?`부스터 ${g.boosters}개`:'부스터 없음'; /* b476: 쿠폰 내용은 쿠폰 줄에만 */
+    const dq=[];
+    if(g.daily.length) dq.push('일퀘 '+g.daily.map(d=>d+'일차').join('·'));
+    if(g.mp.length) dq.push('몬파 '+g.mp.map(d=>d+'일차').join('·'));
+    const oc={}; g.once.forEach(n=>{ oc[n]=(oc[n]||0)+1; }); const once=Object.keys(oc).map(n=>n+(oc[n]>1?' '+oc[n]+'장':'')).join(' · ');
+    const resort=g.resMin+g.postMin;
+    const days=g.days.length?g.days.map(d=>d+'일차').join('·'):'';
+    const line=(k,v)=>`<div class="cxlvr"><span>${k}</span><b>${v}</b></div>`;
+    return `<div class="cxlvc" data-i="${i}"${Math.floor(i/CX_LV_PAGE)===cxLvPage?'':' hidden'}>
+      <div class="cxlvh"><b>${g.lv} → ${to>=280?'280':to}레벨</b><span>${esc(days)}</span></div>
+      ${line('도달 시각',esc(cxClock(g.end)))}
+      ${line('걸린 시간',esc(cxLvDur(g.end-g.start)))}
+      ${line('사냥터',esc(maps))}
+      ${line('사냥',esc(boost))}
+      ${line('쿠폰',esc(coup||'없음'))}
+      ${line('일퀘·몬파',esc(dq.join(' · ')||'없음'))}
+      ${line('리조트',esc(resort>=0.5?cxLvDur(resort):'없음'))}
+      ${once?line('1회성 보상',esc(once)):''}
+      ${line('누적 부스터',esc(cum[i]+'개'))}
+    </div>`;
+  }).join('');
+  const pg=pages>1?`<div class="cxlvpg"><button type="button" class="neonBtn nb-mute nb-sm" id="cxLvPrev"${cxLvPage===0?' disabled':''}>이전</button><span>${cxLvPage+1} / ${pages} 쪽</span><button type="button" class="neonBtn nb-mute nb-sm" id="cxLvNext"${cxLvPage===pages-1?' disabled':''}>다음</button></div>`:'';
+  return `<div class="cxlvwrap"><div class="cxlvbar"><button type="button" class="neonBtn nb-cyan" id="cxLvBtn" aria-expanded="${cxLvOpen?'true':'false'}">레벨별 보기 ${cxLvOpen?'▲':'▼'}</button></div>
+    <div class="cxlvbox" id="cxLvBox"${cxLvOpen?'':' hidden'}><div class="cxlvtitle">레벨별 정리 <small>2레벨 구간마다 · 도달 시각은 한국 시간 · 한 행동이 두 구간에 걸치면 경험치 비율로 시간을 나눠요</small></div>
+    <div class="cxlvgrid">${cards}</div>${pg}</div></div>`;
+}
+function cxLvWire(){
+  const b=$('#cxLvBtn'); if(!b||b.dataset.wired) return; b.dataset.wired='1';
+  b.addEventListener('click',()=>{ cxLvOpen=!cxLvOpen; const box=$('#cxLvBox'); if(box) box.hidden=!cxLvOpen; b.setAttribute('aria-expanded',cxLvOpen?'true':'false'); b.textContent='레벨별 보기 '+(cxLvOpen?'▲':'▼'); });
+  const redraw=()=>{ const box=$('#cxLvBox'); if(!box||!cxLvSegs) return; const cards=[...box.querySelectorAll('.cxlvc')]; cards.forEach((c,i)=>{ c.hidden=Math.floor(i/CX_LV_PAGE)!==cxLvPage; });
+    const pages=Math.max(1,Math.ceil(cards.length/CX_LV_PAGE)); const sp=box.querySelector('.cxlvpg span'); if(sp) sp.textContent=(cxLvPage+1)+' / '+pages+' 쪽';
+    const pv=$('#cxLvPrev'), nx=$('#cxLvNext'); if(pv) pv.disabled=cxLvPage===0; if(nx) nx.disabled=cxLvPage===pages-1; };
+  $('#cxLvPrev')?.addEventListener('click',()=>{ cxLvPage--; redraw(); });
+  $('#cxLvNext')?.addEventListener('click',()=>{ cxLvPage++; redraw(); });
+}
 function cxShow(inp,sol){
   const P=chalExpPrep(cxBuild(inp)); if(P.error){ $('#cxResult').innerHTML=''; return false; }
   const rp=chalExpReplay(P,sol.path);
-  $('#cxResult').innerHTML=cxResultHtml(P,sol,rp);
+  $('#cxResult').innerHTML=cxResultHtml(P,sol,rp)+cxLvHtml(P,sol);
+  cxLvWire();
   return true;
 }
 async function cxSave(inp,sol){

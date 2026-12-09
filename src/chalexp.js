@@ -376,4 +376,85 @@ function chalExpBuildInput(u){
   inp.coup4=u.coup4===''||u.coup4==null?0:u.coup4; inp.coup5=u.coup5===''||u.coup5==null?0:u.coup5;
   return inp;
 }
-if(typeof module!=='undefined') module.exports={CHALEXP_DEFAULT,CHALEXP_START,chalExpBuildInput,chalExpPrep,chalExpEngine,chalExpReplay,chalExpSolve,CHALEXP_ACT};
+/* b475: 레벨 구간(2레벨 단위, 260→262 … 278→280)별 정리. 저장한 경로(path)를 chalExpReplay 와 같은 순서로 다시 재생하되,
+   경험치를 '지금 레벨이 받을 수 있는 만큼'씩 잘라 넣고, 그 사이 흐른 시간도 같이 더해 레벨이 오르는 순간의 시각을 잡는다.
+   부스터는 16개 묶음(1세트) 단위이고, 부스터 1개는 그것을 쓴 시점의 레벨 구간에 센다.
+   블루베리 한 장(2분)처럼 한 번에 여러 레벨을 넘길 수 있는 보상은, 그 장이 끝난 시각을 그 구간이 끝난 시각으로 본다. 순수 함수. */
+function chalExpLevelRows(P,path){
+  const {nL,L0,REQ,TICK}=P;
+  const idx=(Lv)=>(Lv-L0)/2;
+  let L=L0,e=P.e0,t=0,day=1,dd=false;
+  const segs=[];
+  const mk=()=>({lv:L,start:t,end:null,days:[],huntSets:0,boosters:0,mult:{},huntMin:0,postMin:0,resMin:0,blueMin:0,dailyMin:0,mpMin:0,daily:[],mp:[],once:[],maps:[]});
+  let cur=mk();
+  const day_=()=>{ if(cur&&!cur.days.includes(day)) cur.days.push(day); };
+  const addT=(m,kind)=>{
+    if(!cur&&m>0&&segs.length){ const ls=segs[segs.length-1]; ls.anyMin=(ls.anyMin||0)+m; if(kind==='hunt') ls.huntMin+=m; else if(kind==='post') ls.postMin+=m; else if(kind==='res') ls.resMin+=m; else if(kind==='daily') ls.dailyMin+=m; else if(kind==='mp') ls.mpMin+=m; }
+    if(cur&&m>0){ cur.anyMin=(cur.anyMin||0)+m; if(kind==='hunt') cur.huntMin+=m; else if(kind==='post') cur.postMin+=m; else if(kind==='res') cur.resMin+=m; else if(kind==='daily') cur.dailyMin+=m; else if(kind==='mp') cur.mpMin+=m; else if(kind==='blue') cur.blueMin+=m; }
+    t+=m;
+  };
+  /* 경험치 x + 시간 m 을 함께 진행. 레벨이 오르면 시간을 경험치 비율로 나눈다 */
+  const gain=(x,m,kind)=>{
+    let left=x, ml=m;
+    if(L>=280){ t+=m; return; }
+    for(;;){
+      const need=REQ[idx(L)]-e;
+      if(left<need-1e-6){ e+=left; day_(); addT(ml,kind); return; }
+      const frac=left>0?need/left:0; const mm=ml*frac;
+      day_(); addT(mm,kind); ml-=mm; left-=need; e=0; L+=2;
+      if(cur){ cur.end=t; segs.push(cur); }
+      cur=(L<280)?mk():null;
+      if(L>=280){ if(ml>1e-12){ addT(ml,kind); const ls=segs[segs.length-1]; if(ls) ls.end=t; } return; }
+      if(left<=1e-9){ if(ml>1e-12) t+=ml; return; }
+    }
+  };
+  const nreg=(Lv)=>P.NREG[Math.min(idx(Lv),nL-1)];
+  const dailyAt=(Lv)=>P.DAILY[idx(Lv)], mpuAt=(Lv)=>P.MPU[idx(Lv)];
+  const CM=P.setHuntMin/P.boostersPerSet;
+  const doDaily=()=>{
+    const sb=cur; if(sb){ sb.daily.push(day); }
+    const m=nreg(L)*P.regionMin; gain(dailyAt(L),m,'daily');
+    const sb2=cur; if(sb2){ sb2.mp.push(day); }
+    for(let k2=0;k2<P.mpCount;k2++){ gain(L<280?mpuAt(L):0,P.mpMin/P.mpCount,'mp'); }
+  };
+  for(const a of path){
+    const name=CHALEXP_ACT[a];
+    if(name==='set'||name==='set4'||name==='set5'){
+      const mi=name==='set'?0:name==='set4'?1:2; const mv=[3,4,5][mi];
+      const ss=cur; if(ss) ss.huntSets++;
+      for(let k=0;k<P.boostersPerSet;k++){
+        const f=P.fieldOfLevel(L<280?L:279); const Lv=L<280?L:279;
+        const bs=cur;
+        if(bs){ bs.boosters++; bs.mult[mv]=(bs.mult[mv]||0)+1; if(f&&f.n&&!bs.maps.includes(f.n)) bs.maps.push(f.n); }
+        const x=(P.genPer*f.c*f.mob*P.bonusOf(Lv-f.ml)+P.boosterMobs*P.boosterMult*f.mob)*P.MULTS[mi];
+        gain(x,CM,'hunt');
+      }
+      for(let k=0;k<P.POST;k++){ gain(L<280?TICK[idx(L)]:0,1/P.TPM,'post'); }
+    } else if(name==='res'){
+      const L0s=L;
+      while(L===L0s&&L<280){ gain(TICK[idx(L)],1/P.TPM,'res'); }
+    } else if(name==='res_day'){
+      const lim=P.day1+P.dayN*(day-1);
+      const resD=!dd?(nreg(L)*P.regionMin+P.mpMin):0;
+      while(t+1/P.TPM<=lim-resD+1e-9&&L<280){ gain(TICK[idx(L)],1/P.TPM,'res'); }
+      if(!dd) doDaily();
+      t=lim; day++; dd=false;
+    } else if(name==='dm'){
+      doDaily(); dd=true;
+    } else if(name==='ext'){ const sb=cur; if(sb){ sb.once.push('익스트림 몬스터파커 보상'); day_(); } gain(P.EXTU[idx(L)],0);
+    } else if(name==='ang'){ const sb=cur; if(sb){ sb.once.push('앵글러 컴퍼니 경험치 2단계'); day_(); } gain(P.ANGU[idx(L)],0);
+    } else if(name==='coup'){ const sb=cur; if(sb){ sb.once.push('상급 경험치 교환권'); day_(); } for(let k=0;k<P.coupCount;k++){ gain(L<280?P.COUPU[idx(L)]:0,0); }
+    } else if(name==='blue'){
+      const sb=cur; if(sb){ sb.blue=(sb.blue||0)+1; sb.once.push('블루베리 농장 입장권'); day_(); sb.blueMin+=P.blueMin; }
+      let f=1.0; t+=P.blueMin;
+      while(f>1e-12&&L<280){
+        const v=P.BLUEV[idx(L)], need=REQ[idx(L)]-e;
+        if(f*v<need){ e+=f*v; f=0; }
+        else { f-=need/v; e=0; L+=2; if(cur){ cur.end=t; segs.push(cur); } cur=(L<280)?mk():null; }
+      }
+    }
+  }
+  if(cur){ cur.end=t; segs.push(cur); }
+  return segs;
+}
+if(typeof module!=='undefined') module.exports={CHALEXP_DEFAULT,CHALEXP_START,chalExpBuildInput,chalExpPrep,chalExpEngine,chalExpReplay,chalExpSolve,CHALEXP_ACT,chalExpLevelRows};
