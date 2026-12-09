@@ -28,19 +28,16 @@ try:
  oldkey=with_dev.sql(f"SELECT r2key FROM epic_clips WHERE id='{ids[0]}'")[0]['r2key']
  assert json.loads(req('GET','/__r2?key='+urllib.parse.quote(oldkey))[1])['exists']
  with_dev.sql(f"UPDATE epic_clips SET t0={cut-1} WHERE id='{ids[0]}'")
- assert json.loads(req('GET','/api/epic/clips',tok)[1])['total']==1
- assert req('GET','/api/epic/clip/'+ids[0],tok)[0]==404
- assert json.loads(req('GET','/__purge?fail=1')[1])['failed']
- assert with_dev.sql('SELECT COUNT(*) n FROM epic_clips')[0]['n']==2
- assert json.loads(req('GET','/__purge')[1])['deleted']==1
+ assert json.loads(req('GET','/api/epic/clips',tok)[1])['total']==2
+ assert req('GET','/api/epic/clip/'+ids[0],tok)[1]==b'WEBMtestbytes'
  assert json.loads(req('GET','/__purge')[1])['deleted']==0
- assert not json.loads(req('GET','/__r2?key='+urllib.parse.quote(oldkey))[1])['exists']
- assert with_dev.sql('SELECT COUNT(*) n FROM epic_clips')[0]['n']==1
+ assert json.loads(req('GET','/__r2?key='+urllib.parse.quote(oldkey))[1])['exists']
+ assert with_dev.sql('SELECT COUNT(*) n FROM epic_clips')[0]['n']==2
  assert req('GET','/api/epic/clip/'+ids[1],tok)[1]==b'WEBMtestbytes'
  old='ec'+str(cut-1)
- assert req('POST','/api/epic/clip?id='+old,tok,b'oldbytes',{'t0':cut-1})[0]==400
+ assert req('POST','/api/epic/clip?id='+old,tok,b'oldbytes',{'id':old,'t0':cut-1,'format':'photo'})[0]==200
  assert req('DELETE','/api/epic/clip/'+ids[1],tok)[0]==404
- print('PASS server: KST boundary, old hidden, R2 failure retry, purge, current preserved, idempotent, expired upload blocked, single delete removed')
+ print('PASS server: old photo kept, purge is a no-op, past upload allowed')
 finally:
  if with_dev:with_dev.stop()
 srv=_tutil.Popen([sys.executable,'-m','http.server',str(HP),'--bind','127.0.0.1'],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -53,7 +50,7 @@ try:
    const L=await ecList();await ecPutMeta(old);const again=await ecList();
    return {ids:L.map(x=>x.id),old:!!(await ecFrames(old.id)),cur:!!(await ecFrames(cur.id)),again:again.length,removed:typeof ecDeleteClip==='undefined',label:document.querySelector('[data-tab="epic"]').textContent.trim()};
   }''')
-  assert result['old']==False and result['cur']==True and result['again']==1 and result['removed'] and result['label']=='이번 주 에픽빔',result
-  b.close(); print('PASS client: IndexedDB old metadata+video deleted, current kept, expired metadata cannot return, rename')
+  assert result['old']==True and result['cur']==True and result['again']==2 and result['removed'] and result['label']=='에픽빔 기록관',result
+  b.close(); print('PASS client: old photo kept, tab renamed')
 finally:srv.terminate()
 print('ALL PASS b393')

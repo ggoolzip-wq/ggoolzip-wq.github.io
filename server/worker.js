@@ -1172,7 +1172,7 @@ async function route(req, env, ctx) {
   if (p.startsWith('/api/epic/')) { // b354
     if (!env.EPIC) throw new HttpError(503, 'r2_off', '클립 저장소(R2)가 아직 켜지지 않았습니다 — 이 PC 에만 저장돼요');
     const accts = await acctList(env, me.userId); if (!accts.length) throw new HttpError(403, 'no_account', '넥슨 계정 연결이 없습니다');
-    const qs = accts.map(() => '?').join(','), cut = epicWeekStart(), owner = `(user_id=? OR acct_hash IN (${qs})) AND t0>=${cut}`;
+    const qs = accts.map(() => '?').join(','), owner = `(user_id=? OR acct_hash IN (${qs}))`; // b481: 목요일 삭제 없음. 지난 사진도 같은 계정에서 본다.
     if (p === '/api/epic/clip' && M === 'POST') { // POST = 상태 저장(PUT) 쓰기 제한과 따로 셈
       const id = String(url.searchParams.get('id') || '');
       if (!/^ec\d{10,16}$/.test(id)) throw new HttpError(400, 'bad_id', '잘못된 클립 id');
@@ -1182,17 +1182,18 @@ async function route(req, env, ctx) {
       if (!m || typeof m !== 'object' || JSON.stringify(m).length > 8192) throw new HttpError(400, 'bad_meta', '메타 형식 오류');
       // 오래된 PC 의 재업로드도 차단. id 와 녹화시각 양쪽을 검사.
       const recordedAt = Math.round(+m.t0) || +id.slice(2);
-      if (recordedAt < epicWeekStart() || +id.slice(2) < epicWeekStart() || recordedAt > Date.now() + 60000 || +id.slice(2) > Date.now() + 60000)
-        throw new HttpError(400, 'expired_clip', '이번 주 에픽빔만 저장할 수 있습니다');
+      if (!(recordedAt > 0) || recordedAt > Date.now() + 60000 || +id.slice(2) > Date.now() + 60000)
+        throw new HttpError(400, 'bad_time', '녹화 시각이 올바르지 않습니다');
       const ex = await env.DB.prepare(`SELECT size FROM epic_clips WHERE id=? AND ${owner}`).bind(id, me.userId, ...accts).first();
       if (ex) { await req.arrayBuffer().catch(() => {}); return json(200, { ok: true, id, dup: true }); }
       await limit(env, 'epicm:' + me.userId, EPIC_MIN_LIMIT, '클립 업로드가 너무 잦습니다 — 잠시 뒤 다시 시도'); await limit(env, 'epicup:' + me.userId, EPIC_UP_LIMIT, '오늘 올릴 수 있는 클립 수를 넘었습니다');
       const buf = await req.arrayBuffer();
       if (buf.byteLength > EPIC_MAX) throw new HttpError(413, 'too_large', '클립이 너무 큽니다 (최대 2MB)');
       if (buf.byteLength < 8) throw new HttpError(400, 'empty', '빈 클립');
-      const ah = accts[0], key = `clips/${ah.slice(0, 16)}/${id}.ecb`, now = Date.now(), t0 = Math.round(+m.t0) || +id.slice(2);
+      const ah = accts[0], ext = m.format === 'photo' ? 'webp' : (m.format === 'webm' ? 'webm' : 'ecb'), key = `clips/${ah.slice(0, 16)}/${id}.${ext}`, now = Date.now(), t0 = Math.round(+m.t0) || +id.slice(2);
       const str = (v, n) => v == null ? null : String(v).slice(0, n);
-      await env.EPIC.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' } });
+      const ctype = m.format === 'photo' ? 'image/webp' : (m.format === 'webm' ? 'video/webm' : 'application/octet-stream');
+      await env.EPIC.put(key, buf, { httpMetadata: { contentType: ctype } });
       const meta = { ...m, id, size: buf.byteLength }; delete meta.poster; delete meta.up;
       await env.DB.prepare('INSERT OR IGNORE INTO epic_clips (id,user_id,acct_hash,t0,boss,diff,item,cid,cname,meta,r2key,size,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
         .bind(id, me.userId, ah, t0, str(m.boss, 40), str(m.diff, 20), str(m.item, 80), str(m.cid, 60), str(m.cname, 40), JSON.stringify(meta), key, buf.byteLength, now).run();
@@ -1209,7 +1210,8 @@ async function route(req, env, ctx) {
       const r = await env.DB.prepare(`SELECT r2key FROM epic_clips WHERE id=? AND ${owner} LIMIT 1`).bind(mm[1], me.userId, ...accts).first();
       if (!r) throw new HttpError(404, 'no_clip', '없는 클립');
       const o = await env.EPIC.get(r.r2key); if (!o) throw new HttpError(404, 'no_blob', '클립 파일이 없습니다');
-      return new Response(o.body, { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-store' } });
+      const ct = (o.httpMetadata && o.httpMetadata.contentType) || 'application/octet-stream';
+      return new Response(o.body, { status: 200, headers: { 'Content-Type': ct, 'Cache-Control': 'private, no-store' } });
     }
     throw new HttpError(404, 'not_found', '없는 주소');
   }
@@ -1242,16 +1244,9 @@ export function epicWeekStart(now = Date.now()) {
   const d = new Date(now + 9 * 3600e3), back = (d.getUTCDay() - 4 + 7) % 7;
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back) - 9 * 3600e3;
 }
-export async function epicWeekPurge(env, now = Date.now()) {
-  if (!env.EPIC) return { skipped: true };
-  await ensureSchema(env);
-  const cut = epicWeekStart(now);
-  const rows = (await env.DB.prepare('SELECT r2key FROM epic_clips WHERE t0<? GROUP BY r2key HAVING NOT EXISTS (SELECT 1 FROM epic_clips c WHERE c.r2key=epic_clips.r2key AND c.t0>=?) LIMIT 50').bind(cut, cut).all()).results || [];
-  if (!rows.length) return { deleted: 0 };
-  const keys = rows.map(r => r.r2key);
-  await env.EPIC.delete(keys); // R2 먼저: 실패/중단 시 D1 행이 재시도 큐. R2 삭제는 멱등.
-  const res = await env.DB.prepare(`DELETE FROM epic_clips WHERE t0<? AND r2key IN (${keys.map(() => '?').join(',')})`).bind(cut, ...keys).run();
-  return { deleted: res.meta?.changes || 0 };
+export async function epicWeekPurge() {
+  // b481: 사진은 작아서 목요일에 지우지 않는다. 이미 있는 영상도 그대로 둔다.
+  return { deleted: 0, skipped: true, reason: 'keep' };
 }
 
 export default {
