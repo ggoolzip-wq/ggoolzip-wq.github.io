@@ -59,13 +59,13 @@ errors=[]
 def attach(page, tag):
     page.on('pageerror', lambda e: errors.append(tag+': '+str(e)))
 SAVED={"inputs":{"v":2,"fixedBoosters":"352","extraPct":"625","coup4":"20","coup5":"2"},"result":{"minSets":22,"boosters":352,"minutes":1464.5,"over":659913521.0703125,"path":[9,9,6,6,8,8,6,2,6,8,8,8,8,8,3,3,3,1,3,7,8,8,8,8,8,8,4,8,0,8,8,8,8,8,8,6],"expanded":12765,"v":2}}
-CARDS="""()=>[...document.querySelectorAll('#cxLvBox .cxlvc')].map(c=>({hidden:c.hidden,h:c.getBoundingClientRect().height,w:c.getBoundingClientRect().width,t:c.innerText,vis:c.offsetParent!==null}))"""
+CARDS="""()=>[...document.querySelectorAll('#cxLvBox .cxlvc')].map(c=>({hidden:c.hidden,h:c.getBoundingClientRect().height,w:c.getBoundingClientRect().width,t:c.innerText,tc:c.textContent,vis:c.offsetParent!==null}))"""
 def run(browser, mobile):
     tag='모바일' if mobile else 'PC'
     kw={'viewport':{'width':390,'height':844},'user_agent':MOBILE_UA,'is_mobile':True,'has_touch':True,'device_scale_factor':2} if mobile else {'viewport':{'width':1440,'height':900}}
     page=browser.new_page(**kw); attach(page,tag)
     page.goto(URL, wait_until='domcontentloaded', timeout=60000)
-    page.wait_for_function("()=>document.documentElement.dataset.build==='b475'")
+    page.wait_for_function("()=>document.documentElement.dataset.build==='b476'")
     page.evaluate(SETUP_CHARS); page.evaluate(MOCK, SAVED); page.evaluate(LOGIN, {'tok':'ownertok','own':True}); page.wait_for_timeout(300)
     page.click('#svChalExpHdr'); page.wait_for_function("()=>document.querySelector('#cxResult .cxhero')!==null")
     check(tag+': 저장된 결과를 열면 결과 아래 레벨별 보기 단추', page.locator('#cxLvBtn').count()==1 and 'neonBtn' in (page.get_attribute('#cxLvBtn','class') or ''))
@@ -88,6 +88,8 @@ def run(browser, mobile):
     allt='\n'.join(c['t'] for c in cards2)
     for lab in ['도달 시각','걸린 시간','사냥터','사냥','쿠폰','일퀘·몬파','리조트','누적 부스터']:
         check(tag+': 항목 '+lab, lab in allt)
+    hunt_lines=page.evaluate("()=>[...document.querySelectorAll('#cxLvBox .cxlvc')].map(c=>{const r=[...c.querySelectorAll('.cxlvr')].find(x=>x.querySelector('span').textContent.trim()==='사냥');return r?r.querySelector('b').textContent.trim():null})")
+    check(tag+': 사냥 줄에는 쿠폰 내용 없음', len(hunt_lines)==10 and all(h is not None and '쿠폰' not in h and '배' not in h for h in hunt_lines), hunt_lines)
     import re
     check(tag+': 영어·일본어 없음', not re.search(r'[A-Za-z\u3040-\u30ff]', re.sub(r'\s','',allt)), re.findall(r'[A-Za-z]+',allt)[:5])
     ov=page.evaluate("()=>{const b=document.getElementById('cxLvBox');return [b.scrollWidth,b.clientWidth,document.documentElement.scrollWidth,document.documentElement.clientWidth]}")

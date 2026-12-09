@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b475'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b476'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4810,7 +4810,7 @@ function cxLvHtml(P,sol){
     const mults=Object.keys(g.mult).map(Number).sort((a,b)=>b-a);
     const coup=mults.filter(m=>m>3).map(m=>m+'배 쿠폰 (부스터 '+g.mult[m]+'개)').join(' · ');
     const three=g.mult[3]?'3배 (부스터 '+g.mult[3]+'개)':'';
-    const boost=g.boosters?`부스터 ${g.boosters}개`+(coup||three?` (${[coup,three].filter(Boolean).join(' · ')})`:''):'부스터 없음';
+    const boost=g.boosters?`부스터 ${g.boosters}개`:'부스터 없음'; /* b476: 쿠폰 내용은 쿠폰 줄에만 */
     const dq=[];
     if(g.daily.length) dq.push('일퀘 '+g.daily.map(d=>d+'일차').join('·'));
     if(g.mp.length) dq.push('몬파 '+g.mp.map(d=>d+'일차').join('·'));
