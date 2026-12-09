@@ -1,4 +1,5 @@
-# test_b447 (t722): 월간 요약 BEST 캐릭·아이템 카드의 라벨/아이콘줄/금액줄 y좌표가 1px 이하로 같다.
+# test_b447: 월간 요약 카드는 위→아래 BEST 캐릭터, WORST 캐릭터, BEST 아이템.
+# b479에서 가로 나란히(줄 y 맞춤)를 세로 순서로 바꿈. 캐릭터 카드가 아이템 카드보다 크고, 아이템 개수가 있다.
 import os, sys, tempfile, shutil, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,20 +36,18 @@ SETUP="""()=>{
 }"""
 MEAS="""()=>{
   const box=(sel)=>{const e=document.querySelector(sel); if(!e) return null; const r=e.getBoundingClientRect(); return {y:+r.y.toFixed(2), h:+r.height.toFixed(2), x:+r.x.toFixed(2), w:+r.width.toFixed(2)};};
-  const aCard=document.querySelector('.calms-bc'), bCard=document.querySelector('.calms-bi');
-  const aTop=aCard?aCard.getBoundingClientRect().y:0, bTop=bCard?bCard.getBoundingClientRect().y:0;
-  const rows=['lab','hero','amrow','badge','ico'];
-  const out={};
-  for(const r of rows){
-    const a=box('.calms-bc .calms-'+r) || box('.calms-bc .calms-'+ (r==='amrow'?'am':r));
-    const b=box('.calms-bi .calms-'+r) || box('.calms-bi .calms-'+ (r==='amrow'?'am':r));
-    const ay=a?a.y-aTop:null, by=b?b.y-bTop:null;
-    out[r]={a,b, dy: (ay!=null&&by!=null)?Math.abs(ay-by):null, dh:(a&&b)?Math.abs(a.h-b.h):null};
-  }
-  out.town=document.querySelector('#calMonthModal .calms-scene')?.dataset.town||'';
-  out.cnt=document.querySelector('.calms-bi .calms-cnt')?.textContent||'';
-  out.build=document.documentElement.dataset.build;
-  return out;
+  const yOf=sel=>{const e=document.querySelector(sel); return e?e.getBoundingClientRect().y:null;};
+  const hOf=sel=>{const e=document.querySelector(sel); return e?e.getBoundingClientRect().height:0;};
+  const text=document.querySelector('#calMonthModal')?.innerText||'';
+  return {
+    order:[yOf('.calms-bestc'), yOf('.calms-worst'), yOf('.calms-bi')],
+    charH:hOf('.calms-bestc'), itemH:hOf('.calms-bi'),
+    items:(document.querySelector('.calms-bestc .calms-items')||{}).textContent||'',
+    worstItems:(document.querySelector('.calms-worst .calms-items')||{}).textContent||'',
+    cnt:(document.querySelector('.calms-bi .calms-cnt')||{}).textContent||'',
+    text, build:document.documentElement.dataset.build,
+    overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth
+  };
 }"""
 try:
   with sync_playwright() as p:
@@ -60,11 +59,13 @@ try:
         pg.wait_for_function('typeof renderCal==="function"')
         pg.evaluate(SETUP); pg.wait_for_timeout(300)
         m=pg.evaluate(MEAS)
-        print(name, m)
+        print(name, {k:m[k] for k in m if k!='text'})
+        ys=m['order']
+        check(f'{name}: BEST·WORST·아이템 위→아래', ys[0] is not None and ys[1] is not None and ys[2] is not None and ys[0]<ys[1]<ys[2], ys)
+        check(f'{name}: 캐릭터 카드가 아이템 카드보다 큼', m['charH']>m['itemH']+8, (m['charH'], m['itemH']))
+        check(f'{name}: BEST 아이템 개수', '아이템' in m['items'] and '개' in m['items'], m['items'])
+        check(f'{name}: WORST 아이템 개수', '아이템' in m['worstItems'], m['worstItems'])
         check(f'{name}: 아이템 회수 보조 텍스트', '회' in m['cnt'], m['cnt'])
-        for row,lab in (('lab','라벨 줄'),('hero','아이콘·이름 줄'),('amrow','금액 줄'),('badge','왕관·트로피'),('ico','아이콘 칸')):
-            d=m[row]
-            check(f'{name}: {lab} y차 1px 이하', d['dy'] is not None and d['dy']<=1, d)
         if name=='pc':
             pg.locator('#calMonthModal .calmsmd').screenshot(path=os.path.join(OUT,'02_월간요약_pc.png'))
         else:
