@@ -3483,3 +3483,72 @@ html[data-theme=light] body .calwrap .calcard .calhd h2.calti{color:var(--cm-tex
   html.is-mobile #calMonthModal .calms-char .calms-am{font-size:1rem}
   html.is-mobile #calMonthModal .calms-char .calms-badge{width:1.75rem;height:1.75rem;font-size:1rem}
 }
+
+/* b480: 드랍률 분석 탭. 챌섭 시세와 같은 --cm-* . PC는 왼쪽 보스 목록, 모바일은 위 칩+아래 표. */
+.dropwrap{
+  --cm-bg:#161512;--cm-panel:#201e19;--cm-panel2:#1a1815;--cm-in:#12110f;--cm-line:#38352d;--cm-line2:#4a463b;
+  --cm-text:#f5f2e9;--cm-mute:#b7b2a7;--cm-dim:#8d887d;--cm-acc:255,116,41;
+  --cm-shadow:0 1.5rem 3.75rem rgba(0,0,0,.45);--cm-ring:rgba(255,116,41,.24);
+  max-width:73.75rem;margin:0 auto;font-family:'Paperlogy','Pretendard',system-ui,sans-serif}
+[data-theme=light] .dropwrap{
+  --cm-bg:#f5f7fa;--cm-panel:#fff;--cm-panel2:#fbfcfe;--cm-in:#fff;--cm-line:#dfe5eb;--cm-line2:#c9d2dc;
+  --cm-text:#172033;--cm-mute:#657487;--cm-dim:#8794a5;--cm-acc:240,84,36;
+  --cm-shadow:0 1.125rem 2.625rem rgba(23,35,51,.16);--cm-ring:rgba(240,84,36,.2)}
+.dropwrap .dropcard{
+  background:var(--cm-bg) !important;color:var(--cm-text);
+  border:1px solid var(--cm-line) !important;border-radius:1rem;
+  box-shadow:var(--cm-shadow) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  padding:1.5rem 1.625rem}
+html body .dropwrap .dropcard h2{
+  display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem;
+  color:var(--cm-text) !important;text-shadow:none !important;
+  font-size:1.3125rem;font-weight:800;letter-spacing:-.02em;background:none !important;-webkit-text-fill-color:currentColor}
+html body .dropwrap .dropcard h2::before{content:"";width:.25rem;height:1.25rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+.dropwrap .drophint,.dropwrap .dropsub,.dropwrap .dropempty{margin:.25rem 0 .75rem;color:var(--cm-mute);font-size:.8125rem;line-height:1.55}
+.dropwrap .dropchars{display:flex;flex-wrap:wrap;gap:.375rem;margin:0 0 1rem}
+.dropwrap .neonBtn{
+  border-radius:.5rem;font-weight:700;letter-spacing:-.01em;text-shadow:none !important;
+  box-shadow:none !important;background-color:rgba(var(--nb),.1)}
+.dropwrap .neonBtn.on,.dropwrap .dropbb.on{
+  --nb:var(--cm-acc);background:rgb(var(--cm-acc)) !important;border-color:rgb(var(--cm-acc)) !important;color:#1b1206 !important}
+[data-theme=light] .dropwrap .neonBtn.on,[data-theme=light] .dropwrap .dropbb.on{color:#fff !important}
+.dropwrap .dropbb{display:flex;align-items:center;gap:.5rem;text-align:left;width:100%;min-width:0}
+.dropwrap .dropbn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dropwrap .dropbk{font-variant-numeric:tabular-nums;flex:none}
+.dropwrap .dropdetail{
+  background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;padding:1rem 1.125rem;min-width:0}
+.dropwrap .dropdetail h3{
+  display:flex;align-items:center;gap:.5rem;margin:0 0 .25rem;
+  font-size:1.125rem;font-weight:800;letter-spacing:-.02em;color:var(--cm-text)}
+.dropwrap .dropdetail h3::before{content:"";width:.25rem;height:1rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+.dropwrap .dropdetail h3 b{margin-left:auto;font-variant-numeric:tabular-nums;color:rgb(var(--cm-acc));font-size:1rem}
+.dropwrap .droprow{
+  display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto 5.25rem;
+  align-items:center;gap:.5rem .75rem;padding:.625rem 0;border-bottom:1px solid var(--cm-line);min-width:0}
+.dropwrap .droprow:last-child{border-bottom:0}
+.dropwrap .dropico{display:flex;align-items:center;justify-content:center}
+.dropwrap .dropico img{width:2rem;height:2rem;object-fit:contain}
+.dropwrap .dropnm{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dropwrap .dropmeta{color:var(--cm-mute);font-size:.8125rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dropwrap .droprate{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:1.0625rem;letter-spacing:-.02em}
+.dropwrap .droprate.zero{color:var(--cm-dim);font-weight:700}
+html.is-pc .dropbody{display:grid;grid-template-columns:18rem minmax(0,1fr);gap:1rem;align-items:start}
+html.is-pc .dropbosses{display:flex;flex-direction:column;gap:.375rem;max-height:calc(100vh - 14rem);overflow:auto;padding-right:.25rem}
+@media (max-width:768px){
+  html.is-mobile .dropwrap .dropcard{padding:.875rem .75rem 1rem;border-radius:.875rem}
+  html.is-mobile .dropwrap .dropcard h2{font-size:1.125rem}
+  html.is-mobile .dropbody{display:flex;flex-direction:column;gap:.75rem}
+  html.is-mobile .dropbosses{display:flex;flex-direction:row;flex-wrap:wrap;gap:.375rem;max-height:none;overflow:visible}
+  html.is-mobile .dropwrap .dropbb{width:auto;max-width:100%;padding:.25rem .5rem}
+  html.is-mobile .dropwrap .dropbn{white-space:normal}
+  html.is-mobile .dropwrap .dropdetail{padding:.75rem}
+  html.is-mobile .dropwrap .dropdetail h3{font-size:1rem;flex-wrap:wrap}
+  html.is-mobile .dropwrap .droprow{
+    grid-template-columns:2rem minmax(0,1fr) auto;
+    grid-template-areas:"ico name rate" "ico meta rate";
+    column-gap:.5rem;row-gap:.125rem;padding:.5rem 0}
+  html.is-mobile .dropwrap .dropico{grid-area:ico}
+  html.is-mobile .dropwrap .dropnm{grid-area:name;white-space:normal}
+  html.is-mobile .dropwrap .dropmeta{grid-area:meta;white-space:normal}
+  html.is-mobile .dropwrap .droprate{grid-area:rate;align-self:center;font-size:.9375rem}
+}

@@ -1999,7 +1999,7 @@ function toastHide(){ clearTimeout(toast._t); $('#toast')?.classList.remove('sho
 function toast(msg){} /* b112: 하단 알림 전부 없앰 */
 const safeImg = u => /^https:\/\/open\.api\.nexon\.com\//.test(u||'') ? u : '';
 const avatar = (c,cls='') => `<div class="avatar ${cls}">${safeImg(c.image)?`<img src="${esc(c.image)}" alt="" loading="lazy" onerror="this.remove()">`:esc((c.name||'?').slice(0,1))}</div>`;
-const TAB_KEY='mapleBossTracker.tab', TABS=['boss','total','loot','cal','epic','auto','live']; // 새로고침 후 마지막 탭 복원 (이 브라우저)
+const TAB_KEY='mapleBossTracker.tab', TABS=['boss','total','loot','rate','cal','epic','auto','live']; // 새로고침 후 마지막 탭 복원 (이 브라우저)
 let tab='boss', /* b166: 새로고침하면 항상 '이번 주 보스' (저장된 마지막 탭·해시 무시) */ bossFilter='weekly', editMode=false;
 
 const THEME_KEY='mapleBossTracker.theme'; // b179: 라이트/다크 선택 (이 브라우저, 기본 다크) — 사용자 요청으로 다크 전용 규칙 해제
@@ -2020,7 +2020,7 @@ function render(){ paintThemeBtn(); tirDefs(); logoDigital(); document.body.data
   renderChars(); renderHeaderSync(); if($('#importModal').classList.contains('show')) renderAccList();
   /* b87 규칙 10: 보이는 캐릭터가 없으면(API 키 미등록) 모든 탭 = 보스 현황과 같은 빈 화면(emptyView). 새 탭도 이 분기를 거침 */
   if(!vchars().length&&tab!=='live'&&tab!=='auto'){ $('#view').innerHTML=emptyView(); fitPriceCard(); renderResetInfo(); return; } /* b161: 라이브 탭은 캐릭터·로그인 없어도 보임 */
-  ({boss:renderBoss,total:()=>COMMITTED(renderTotal),loot:()=>COMMITTED(renderLoot),cal:renderCal,epic:()=>{ if(typeof renderEpic==='function') renderEpic(); },auto:()=>{ if(typeof renderAuto==='function') renderAuto(); },live:renderLive})[tab](); if(tab==='boss'){ fitPriceCard(); charEnter(); } if(tab==='loot') fitMiss(); renderResetInfo(); }
+  ({boss:renderBoss,total:()=>COMMITTED(renderTotal),loot:()=>COMMITTED(renderLoot),rate:()=>COMMITTED(renderDrop),cal:renderCal,epic:()=>{ if(typeof renderEpic==='function') renderEpic(); },auto:()=>{ if(typeof renderAuto==='function') renderAuto(); },live:renderLive})[tab](); if(tab==='boss'){ fitPriceCard(); charEnter(); } if(tab==='loot') fitMiss(); renderResetInfo(); }
 /* b108: 🔄 옆 상태 글자 — 동기화 중 '새로고침 중입니다..'(회색), 끝나면 초록 '새로고침 완료! HH:mm'(KST, 계속 표시),
  * 일부 캐릭터·계정 오류면 주황 '일부 실패 HH:mm', 전체 실패면 빨강 '새로고침 실패 HH:mm' (오류 알림 toast 는 예전 그대로). 페이지 열 때 동기화도 같음 */
 let syncLbl=null; // {st:'run'|'ok'|'part'|'fail', at}
@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b479'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b480'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -5394,7 +5394,7 @@ new MutationObserver(()=>demoTopPut()).observe(document.getElementById('view'),{
 document.addEventListener('click',e=>{ if(!(demoAllowed()&&demoTabOk())) return; const t=e.target;
   if(t.closest('#importAccBtn,#addCharBtn,.side .addbtn,#charAdd')) return; // 실제 로그인 흐름 그대로
   const ch=t.closest('#charList .char[data-id]'); if(ch&&!t.closest('.drag-h,[data-edit],[data-move]')){ e.preventDefault(); e.stopImmediatePropagation(); if(DEMO_ST){ const sw=tab!=='boss', sy=scrollY, sx=scrollX; DEMO_ST.activeId=ch.dataset.id; tab='boss'; syncTabs(); render(); if(sw) tabTop(); else { const back=()=>{ if(scrollY!==sy||scrollX!==sx) scrollTo(sx,sy); }; back(); requestAnimationFrame(back); } } return; }
-  const OK='#arPanel .ar-maple-connect,[data-slpage],[data-wkpg],[data-wlpg],select.wlsel,[data-tab],[data-filter],[data-pckind],[data-pctab],[data-cpage],.sortlink,[data-sort],[data-lt],[data-page],.pgbtn,a[href]';
+  const OK='#arPanel .ar-maple-connect,[data-slpage],[data-wkpg],[data-wlpg],select.wlsel,[data-tab],[data-filter],[data-pckind],[data-pctab],[data-cpage],.sortlink,[data-sort],[data-lt],[data-page],.pgbtn,[data-dropboss],[data-dropchar],a[href]';
   if(t.closest('#view,#charList')&&!t.closest(OK)){ e.preventDefault(); e.stopImmediatePropagation(); } },true);
 // 처음 열 때(로그인 전): 이번 주 보스 예시
 setTimeout(()=>{ if(demoAllowed()&&tab!=='live'){ tab='boss'; syncTabs(); render(); } },0);
@@ -5631,6 +5631,99 @@ function calSchedRender(){ let m=$('#calSchedModal'); if(!calSO){ if(m) m.remove
   m.querySelectorAll('[data-mx]').forEach(b=>b.onclick=()=>{ calSO=null; calSchedRender(); });
   m.querySelectorAll('[data-calsmv]').forEach(b=>b.onclick=()=>{ let y=calSO.y, mo=calSO.m+(+b.dataset.calsmv); if(mo<1){ mo=12; y--; } if(mo>12){ mo=1; y++; } calSO={y,m:mo}; calSchedRender(); });
   m.querySelectorAll('[data-calsday]').forEach(b=>b.onclick=()=>{ calBM={day:b.dataset.calsday,cids:[]}; calBossRender(); });
+}
+/* b480: 드랍률 분석. 저장은 하지 않고, 지금 주·달과 지난 기록(S.history·S.monthHistory)만 읽는다.
+ * 처치 1회 = 보이는 캐릭터 1명이 한 주(검은 마법사는 한 달)에 그 보스·난이도를 클리어한 것(기록의 bosses 태그).
+ * 그 주에 클리어 태그 없이 그 보스 아이템만 있으면, 지금 보스 설정의 난이도로 처치 1회. 블빵패배(mode l)는 드랍이 아님.
+ * 아이템은 그 난이도 dropsFor(기록하는 드랍 표)만. 비율 = 그 아이템이 1개 이상 뜬 처치 ÷ 처치 × 100. */
+let dropChar='', dropBoss='';
+function dropTag(t){
+  const m=/^(.+?)\((.+?)\)(?:\/\d+인)?$/.exec(String(t||'')); if(!m) return null;
+  const b=BOSSES.find(x=>x.name===m[1]); if(!b) return null;
+  const diff=Object.keys(D).find(k=>D[k]===m[2]);
+  if(!diff||!b.diffs.includes(diff)) return null;
+  return {b,diff};
+}
+function dropSlotItems(items,slot){
+  const o={};
+  for(const [ik,n] of Object.entries(items||{})){
+    if(!(+n>0)) continue;
+    const p=parseIK(ik); if(p.slot!==slot||p.mode==='l'||!p.it) continue;
+    o[p.it]=(o[p.it]||0)+(+n);
+  }
+  return o;
+}
+function dropKills(){
+  const ids=activeIds(), out=[];
+  const take=h=>{
+    for(const p of (h&&h.perChar)||[]){
+      if(!p||!p.id||!ids.has(p.id)) continue;
+      const used={};
+      for(const t of p.bosses||[]){
+        const tb=dropTag(t); if(!tb) continue;
+        const slot=tb.b.id; if(used[slot]) continue; used[slot]=1;
+        out.push({cid:p.id,name:p.name,slot,diff:tb.diff,items:dropSlotItems(p.items,slot)});
+      }
+      for(const ik of Object.keys(p.items||{})){
+        const pr=parseIK(ik); if(!pr.slot||used[pr.slot]||pr.mode==='l') continue;
+        const b=findBoss(pr.slot); if(!b) continue;
+        const c=S.characters.find(x=>x.id===p.id);
+        const diff=c&&c.bosses&&c.bosses[pr.slot]&&c.bosses[pr.slot].diff;
+        if(!diff||!b.diffs.includes(diff)) continue;
+        used[pr.slot]=1;
+        out.push({cid:p.id,name:p.name,slot:pr.slot,diff,items:dropSlotItems(p.items,pr.slot)});
+      }
+    }
+  };
+  const wk=S.period&&S.period.week, mo=S.period&&S.period.month;
+  let curW=null, curM=null;
+  try{ if(wk) curW=weekSummary(wk); }catch(e){}
+  try{ if(mo) curM=monthSummary(mo); }catch(e){}
+  (S.history||[]).forEach(h=>{ if(h&&h.week&&h.week!==wk) take(h); });
+  if(curW) take(curW);
+  (S.monthHistory||[]).forEach(h=>{ if(h&&h.month&&h.month!==mo) take(h); });
+  if(curM) take(curM);
+  return out;
+}
+function dropPct(hit,n){
+  if(!n||!hit) return '0%';
+  const r=Math.round(hit/n*10000)/100; let s=r.toFixed(2);
+  if(s.endsWith('0')) s=s.slice(0,-1);
+  return s+'%';
+}
+function dropBoards(){
+  const all=dropKills(), chars=[], seen=new Set();
+  for(const k of all){ if(seen.has(k.cid)) continue; seen.add(k.cid);
+    const c=S.characters.find(x=>x.id===k.cid); chars.push({id:k.cid,name:(c&&c.name)||k.name||''}); }
+  chars.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const kills=dropChar?all.filter(k=>k.cid===dropChar):all, map={};
+  for(const k of kills){
+    const b=findBoss(k.slot); if(!b) continue;
+    const key=k.slot+'|'+k.diff, o=map[key]||(map[key]={key,b,diff:k.diff,kills:0,bag:{}});
+    o.kills++;
+    for(const it of dropsFor(b,k.diff)){ const q=+k.items[it]||0, s=o.bag[it]||(o.bag[it]={qty:0,hit:0}); s.qty+=q; if(q>0) s.hit++; }
+  }
+  const ord=id=>BOSSES.findIndex(b=>b.id===id);
+  const list=Object.values(map).sort((a,b)=>b.kills-a.kills||ord(a.b.id)-ord(b.b.id)||a.b.diffs.indexOf(a.diff)-b.b.diffs.indexOf(b.diff));
+  list.forEach(o=>{ o.rows=dropsFor(o.b,o.diff).map(k=>{ const s=o.bag[k]||{qty:0,hit:0}; return {k,qty:s.qty,hit:s.hit,rate:o.kills?s.hit/o.kills:0,name:(ITEMS[k]&&ITEMS[k].n)||k}; }).sort((a,b)=>b.rate-a.rate||b.qty-a.qty||a.name.localeCompare(b.name,'ko')); });
+  return {list,chars};
+}
+function renderDrop(){
+  const v=$('#view'), data=dropBoards();
+  const hint='처치 1회는 캐릭터 한 명이 한 주(검은 마법사는 한 달)에 그 보스·난이도를 클리어한 것입니다. 비율은 그 아이템이 1개 이상 뜬 처치 ÷ 처치 횟수 × 100 입니다.';
+  if(!data.list.length){
+    v.innerHTML=`<div class="dropwrap"><div class="card dropcard"><h2>드랍률 분석</h2><p class="drophint">${hint}</p><p class="dropempty">아직 잡은 보스가 없어요. 보스를 클리어하면 난이도별 드랍 비율이 여기에 모여요.</p></div></div>`;
+    return;
+  }
+  if(!data.list.some(o=>o.key===dropBoss)) dropBoss=data.list[0].key;
+  const cur=data.list.find(o=>o.key===dropBoss);
+  const who=dropChar?((data.chars.find(c=>c.id===dropChar)||{}).name||''):'전체 캐릭터';
+  const chars=`<div class="dropchars" role="group" aria-label="캐릭터"><button type="button" class="neonBtn nb-cyan nb-sm${dropChar?'':' on'}" data-dropchar="">전체</button>${data.chars.map(c=>`<button type="button" class="neonBtn nb-mute nb-sm${dropChar===c.id?' on':''}" data-dropchar="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;
+  const bosses=data.list.map(o=>`<button type="button" class="neonBtn nb-mute dropbb${o.key===dropBoss?' on':''}" data-dropboss="${esc(o.key)}" aria-pressed="${o.key===dropBoss}">${bossPic(o.b,o.diff,false)}<span class="dropbn">${esc(o.b.name)} ${esc(D[o.diff])}</span><b class="dropbk">${o.kills}회</b></button>`).join('');
+  const rows=cur.rows.length?cur.rows.map(r=>`<div class="droprow"><span class="dropico">${itemIcon(r.k)}</span><span class="dropnm">${esc(r.name)}</span><span class="dropmeta">수량 ${r.qty} · 뜬 처치 ${r.hit}/${cur.kills}</span><b class="droprate${r.hit?'':' zero'}">${dropPct(r.hit,cur.kills)}</b></div>`).join(''):'<p class="dropempty">이 난이도 드랍 표에 기록하는 아이템이 없어요.</p>';
+  v.innerHTML=`<div class="dropwrap"><div class="card dropcard"><h2>드랍률 분석</h2><p class="drophint">${hint}</p>${chars}<div class="dropbody"><div class="dropbosses" role="listbox" aria-label="보스">${bosses}</div><section class="dropdetail"><h3>${bossPic(cur.b,cur.diff,false)}<span>${esc(cur.b.name)} ${esc(D[cur.diff])}</span><b>처치 ${cur.kills}회</b></h3><p class="dropsub">${esc(who)} · 표본 ${cur.kills}회</p><div class="droplist">${rows}</div></section></div></div></div>`;
+  v.querySelectorAll('[data-dropchar]').forEach(b=>b.onclick=()=>{ dropChar=b.dataset.dropchar||''; renderDrop(); });
+  v.querySelectorAll('[data-dropboss]').forEach(b=>b.onclick=()=>{ dropBoss=b.dataset.dropboss; renderDrop(); });
 }
 function renderCal(){ const v=$('#view'), D=calLoad(), R=calRecs(D), today=dayId(Date.now());
   if(!calWeek){ const cur=weekInfo(Date.now()); if(calMon){ const [y,m]=calMon.split('-').map(Number); calWeek=(cur.y===y&&cur.m===m)?cur.id:(weeksOfMonth(y,m)[0]||cur).id; } else calWeek=cur.id; }
