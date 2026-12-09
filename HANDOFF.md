@@ -60,7 +60,8 @@
 - 예전 v08(세렌 하드, 트딕이)은 원모님 지시로 제외되어 **영상 파일이 없음**. 스틸만 `tests/fixtures/b285/map_v08.jpg`, `tests/fixtures/b300/v08_0030.jpg` 에 남아 있다.
 
 ## 현재 전체 상태 요약 (2026-11-14 b425 기준, 비밀값 없음)
-- **b483 (남은 화면을 챌섭 창과 같은 카드 틀로, 2026-12-09)**: 이번 주 보스·수익 분석·득템 분석·에픽빔·자동 기록·라이브와 아직 안 맞춘 창의 카드·테두리·둥글기·제목 막대·단추 느낌만. 열 배치·탭 순서·칸 위치는 그대로. 색은 사이트의 아이스블루(`#9fdcff`)를 유지하고 챌섭 주황으로 다시 칠하지 않음. 이미 주황 틀인 캘린더·월간 요약·드랍률·챌섭 시세·챌섭 경험치·전투 입력은 그대로. 캐릭터 「+ 추가」는 `.neonBtn nb-cyan`. `src/autorec.js`는 안 고침. 보상맵 회귀는 돌리지 않음. `dataset.build='b483'`. PC 여백과 모바일(≤768px, `html.is-mobile`) 여백은 `src/extra.css` 끝 `b483`에서 따로.
+- **b483 (남은 화면을 챌섭 창과 같은 카드 틀로, 2026-12-09)**: 이번 주 보스·수익 분석·득템 분석·에픽빔·자동 기록·라이브와 아직 안 맞춘 창의 카드·테두리·둥글기·제목 막대·단추 느낌만. 열 배치·탭 순서·칸 위치는 그대로. 색은 사이트의 아이스블루(`#9fdcff`)를 유지하고 챌섭 주황으로 다시 칠하지 않음. 이미 주황 틀인 캘린더·월간 요약·드랍률·챌섭 시세·챌섭 경험치·전투 입력은 그대로. 캐릭터 「+ 추가」는 `.neonBtn nb-cyan`. `src/autorec.js`는 안 고침. 보상맵 회귀는 돌리지 않음. `dataset.build='b483'`. PC 여백과 모바일(≤768px, `html.is-mobile`) 여백은 `src/extra.css` 끝 `b483`에서 따로. 사진 `/opt/cursor/artifacts/b483_before_pc_boss.png`·`b483_after_pc_boss.png`·`b483_before_mo_boss.png`·`b483_after_mo_boss.png`·`b483_before_pc_loot.png`·`b483_after_pc_loot.png`.
+  - 배포: 기능 커밋 `cc5f2ad`, 병합 `8c0c3d3`(PR #13). GitHub Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48320732086 성공. Cloudflare Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48320735238 성공. 두 사이트 index.html sha256 앞 16자리 `265d3aa4771542dd`(로컬 빌드와 같음), `dataset.build='b483'`.
 - **b482 (드랍률 분석 — 게임 보스 순서·분배 포함, 2026-12-09)**: `드랍률 분석` 탭의 계산 규칙만. 화면 배치(PC 왼쪽 목록·오른쪽 표, 모바일 칩 다음 표)와 `.neonBtn`은 그대로. `src/autorec.js`는 안 고침. 보상맵 회귀는 돌리지 않음.
   - 보스 정렬은 `BOSSES` 순서(게임 보스 순서). 같은 보스는 그 보스의 `diffs` 순서. 처치 횟수로 순서를 바꾸지 않는다.
   - 회색 칩(녹옥·홍옥, 여명·보장)과 정보 상자(에르다·에리온·앱솔·아케인)는 표에 넣지 않는다.
