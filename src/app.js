@@ -4350,7 +4350,7 @@ document.addEventListener('click',e=>{
     case 'gdClose': $('#driveModal').classList.remove('show'); break;
   }
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ringModal').classList.contains('show')) closeRing(); if(celebrate.running) endCelebrate(); if($('#importModal').classList.contains('show')&&!$('#charModal').classList.contains('show')) closeImport(); $('#adminModal')?.classList.remove('show'); if($('#chalModal')?.classList.contains('show')) closeChalSise(); if($('#chalExpModal')?.classList.contains('show')) closeChalExp(); gdMenu(false); } }); // b464: 챌섭 시세 Escape 도 × 와 같이, 수정이 있으면 저장 확인
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#ringModal').classList.contains('show')) closeRing(); if(celebrate.running) endCelebrate(); if($('#importModal').classList.contains('show')&&!$('#charModal').classList.contains('show')) closeImport(); $('#adminModal')?.classList.remove('show'); if($('#cpView')?.classList.contains('show')) $('#cpView').classList.remove('show'); else if($('#chalPicModal')?.classList.contains('show')) closeChalPic(); else if($('#chalModal')?.classList.contains('show')) closeChalSise(); if($('#chalExpModal')?.classList.contains('show')) closeChalExp(); gdMenu(false); } }); // b464: 챌섭 시세 Escape 도 × 와 같이, 수정이 있으면 저장 확인
 document.addEventListener('keydown',e=>{ const wt=e.target.closest?.('[data-wtab]'); if(wt&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); if(wt.dataset.wtab!==worldTab) setWorldTab(wt.dataset.wtab); } });
 document.addEventListener('contextmenu',e=>{ const dc=e.target.closest('[data-drop]'); if(!dc) return; e.preventDefault(); if(tipTouchAt&&Date.now()-tipTouchAt<1500) return; /* 터치 길게 누르기 = 툴팁 보기 (취소는 − 버튼) */ changeDrop(dc.dataset.drop,-1); });
 /* 드롭 칩 툴팁 (마우스 올림 + 터치): [data-tip] — 터치는 누르는 순간 표시(클릭 동작은 그대로), 3초 뒤·다른 곳 터치 시 닫힘 */
@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b474'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b475'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4478,6 +4478,53 @@ const CHAL_SISE_CAT=/*__CHAL_SISE__*/{};
 const chalRingNote=()=>((CHAL_SISE_CAT&&CHAL_SISE_CAT.ringNote)||'렙당2+12% 에디');
 let chalState={date:'',vals:{},groups:[],memo:'',updatedKst:'',dirty:false};
 let chalBase='', chalSaved=null, chalSaving=false;
+/* b475: 챌섭 시세 사진 — 저장한 시세(서버 응답)로 홈페이지에서 바로 8장. 생성기는 sise/sise_img.js (봇 파이썬 생성기를 브라우저에서 그대로 실행) */
+let chalSrv=null, chalPicAfterSave=true, chalPicRun=0, chalPicItems=[], chalPicKey='';
+function chalPicLoad(){
+  if(window.SiseImg) return Promise.resolve(window.SiseImg);
+  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='sise/sise_img.js?v=b475'; s.onload=()=>window.SiseImg?res(window.SiseImg):rej(new Error('사진 도구를 불러오지 못했어요')); s.onerror=()=>rej(new Error('사진 도구를 불러오지 못했어요')); document.head.appendChild(s); });
+}
+function chalPicFile(it){ const d=String((chalSrv&&chalSrv.updatedKst)||'').replace(/[^0-9]/g,'').slice(0,12); return '챌섭시세_'+(chalPicItems.indexOf(it)+1)+'_'+it.title.replace(/[\s()]+/g,'')+(d?'_'+d:'')+'.png'; }
+function chalPicDownload(it){ if(!it||!it.blob) return; const a=document.createElement('a'); a.href=it.url; a.download=chalPicFile(it); document.body.appendChild(a); a.click(); a.remove(); }
+function chalPicPaint(){
+  const g=$('#cpGrid'); if(!g) return;
+  const P=(window.SiseImg&&window.SiseImg.PAGES)||[];
+  g.innerHTML=P.map((pg,i)=>{ const it=chalPicItems[i]; return '<div class="cpcard" data-i="'+i+'"><div class="cphd"><span class="cpt">'+(i+1)+'. '+esc(pg.title)+'</span>'+(it?'<button type="button" class="neonBtn nb-gold nb-sm" data-cp="save">저장</button>':'')+'</div>'+(it?'<img class="cpimg" data-cp="view" alt="'+esc(pg.title)+' 사진" src="'+it.url+'">':'<div class="cpwait">만드는 중…</div>')+'</div>'; }).join('');
+  const all=$('#cpSaveAll'); if(all) all.disabled=!(chalPicItems.length&&chalPicItems.length===P.length);
+}
+async function openChalPic(remake){
+  if(!svIsChalOwner()) return;
+  const el=$('#chalPicModal'); if(!el) return;
+  el.classList.add('show');
+  const note=$('#cpNote'), info=$('#cpInfo');
+  const setN=(m,c)=>{ if(note){ note.textContent=m; note.className='chalnote'+(c?' '+c:''); } };
+  try{
+    const S=await chalPicLoad();
+    if(!chalSrv){ setN('저장된 시세를 불러오는 중…'); chalSrv=await svFetch('/api/chal-sise'); }
+    const key=String(chalSrv.updatedKst||'')+'|'+String((chalSrv.prev&&chalSrv.prev.updatedKst)||'');
+    const pv=chalSrv.prev&&chalSrv.prev.data?chalSrv.prev:null;
+    if(info) info.textContent='저장 시각 '+(chalSrv.updatedKst||'-')+' 시세로 만든 사진이에요(한국 시간). 가격 변동은 '+(pv?'직전 저장('+(pv.updatedKst||'-')+')과 비교해요.':'직전 저장 기록이 아직 없어 예전 기준 시세와 비교해요.')+' 사진을 누르면 크게 보여요.';
+    if(!remake && chalPicKey===key && chalPicItems.length===S.PAGES.length){ chalPicPaint(); setN('사진 '+chalPicItems.length+'장 준비됐어요','ok'); return; }
+    const run=++chalPicRun;
+    chalPicItems.forEach(it=>{ try{ URL.revokeObjectURL(it.url); }catch(e){} });
+    chalPicItems=[]; chalPicKey=''; chalPicPaint();
+    const data={date:chalSrv.date,vals:chalSrv.vals,groups:chalSrv.groups,memo:chalSrv.memo,ringNote:chalSrv.ringNote,unit:chalSrv.unit};
+    await S.makeAll({data,kst:chalSrv.updatedKst||''}, pv?{data:pv.data,kst:pv.updatedKst||''}:null, m=>{ if(run===chalPicRun) setN(m); }, it=>{ if(run!==chalPicRun) return; it.url=URL.createObjectURL(it.blob); chalPicItems.push(it); chalPicPaint(); });
+    if(run!==chalPicRun) return;
+    chalPicKey=key; setN('사진 '+chalPicItems.length+'장 다 만들었어요','ok');
+  }catch(e){ setN((e&&e.message)||'사진을 만들지 못했어요','err'); }
+}
+function closeChalPic(){ $('#chalPicModal')?.classList.remove('show'); const v=$('#cpView'); if(v) v.classList.remove('show'); }
+async function chalPicSaveAll(){ for(const it of chalPicItems){ chalPicDownload(it); await new Promise(r=>setTimeout(r,400)); } }
+function wireChalPic(){
+  const el=$('#chalPicModal'); if(!el||el.dataset.wired) return; el.dataset.wired='1';
+  $('#chalPicOpen')?.addEventListener('click',()=>openChalPic(false));
+  $('#cpClose')?.addEventListener('click',closeChalPic);
+  $('#cpRemake')?.addEventListener('click',()=>openChalPic(true));
+  $('#cpSaveAll')?.addEventListener('click',chalPicSaveAll);
+  let v=$('#cpView'); if(!v){ v=document.createElement('div'); v.id='cpView'; v.className='cpview'; v.innerHTML='<img alt="시세 사진 크게 보기">'; document.body.appendChild(v); v.addEventListener('click',()=>v.classList.remove('show')); }
+  $('#cpGrid')?.addEventListener('click',ev=>{ const b=ev.target.closest('[data-cp]'); if(!b) return; const i=+b.closest('.cpcard').dataset.i; const it=chalPicItems[i]; if(!it) return; if(b.dataset.cp==='save') chalPicDownload(it); else { v.querySelector('img').src=it.url; v.classList.add('show'); v.scrollTop=0; } });
+}
 function chalCopy(v){ return JSON.parse(JSON.stringify(v||[])); }
 function chalDefault(){
   const c=CHAL_SISE_CAT||{};
@@ -4606,6 +4653,7 @@ async function openChalSise(){
   chalPaint(chalState.groups?.length?chalNormalize({...chalState}):chalDefault());
   try{
     const r=await svFetch('/api/chal-sise');
+    chalSrv=r;
     chalState=chalNormalize({date:r.date||'', vals:r.vals||{}, groups:r.groups||[], memo:r.memo||'', updatedKst:r.updatedKst||'', dirty:false});
     chalPaint(chalState);
   }catch(e){
@@ -4626,6 +4674,7 @@ async function saveChalSise(mode){
   else body.notifyTo=mode==='cazlfls2'?'cazlfls2':'maple';
   try{
     const r=await svFetch('/api/chal-sise',{method:'PUT',body});
+    chalSrv=r;
     chalState=chalNormalize({date:r.date||date, vals:r.vals||vals, groups:r.groups||groups, memo:r.memo||memo, updatedKst:r.updatedKst||'', dirty:false});
     chalPaint(chalState);
     const kst=r.updatedKst||'';
@@ -4636,6 +4685,7 @@ async function saveChalSise(mode){
     else { msg='저장했어요 - '+kst; toastMsg='챌섭 시세를 저장했어요'; }
     if(n){ n.textContent=msg; n.className='chalnote ok'; }
     toast(toastMsg);
+    if(chalPicAfterSave) openChalPic(true); /* b475: 저장하면 바로 시세 사진 */
     return true;
   }catch(e){
     if(n){ n.textContent=e.message||'저장하지 못했어요'; n.className='chalnote err'; }
@@ -4643,7 +4693,7 @@ async function saveChalSise(mode){
     return false;
   }finally{ chalSaving=false; }
 }
-async function chalLeaveSave(){ chalConfirmClose(); const ok=await saveChalSise('none'); if(ok) closeChalSise(true); }
+async function chalLeaveSave(){ chalConfirmClose(); const keep=chalPicAfterSave; chalPicAfterSave=false; let ok=false; try{ ok=await saveChalSise('none'); }finally{ chalPicAfterSave=keep; } if(ok) closeChalSise(true); }
 function chalLeaveDiscard(){
   chalConfirmClose();
   if(chalSaved) chalState={date:chalSaved.date, vals:{...chalSaved.vals}, groups:chalCopy(chalSaved.groups), memo:chalSaved.memo, updatedKst:chalSaved.updatedKst, dirty:false};
@@ -4698,6 +4748,7 @@ function wireChalSise(){
   $('#chalLeaveDiscard')?.addEventListener('click', ()=>{ chalLeaveDiscard(); });
   el.addEventListener('click', ev=>{ /* b463: 바깥(배경) 클릭으로는 닫지 않음. 닫기는 닫기 단추만. b464: 수정이 있으면 닫기 단추가 확인을 연다. */ });
   $('#chalList')?.addEventListener('click', chalOnListClick);
+  wireChalPic();
   el.addEventListener('input', ev=>{ if(ev.target.closest('#chalModal')) chalMarkDirty(); });
 }
 document.addEventListener('DOMContentLoaded', wireChalSise);

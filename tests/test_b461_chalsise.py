@@ -58,6 +58,7 @@ LOGIN="""({tok,own})=>{
   localStorage.setItem('mapleBossTracker.svAdmin',own?'1':'0');
   localStorage.setItem('mapleBossTracker.svChalOwner',own?'1':'0');
   gdMeta.on=true; gd.state='on'; gdRender();
+  try{ chalPicAfterSave=false; }catch(e){} /* b475: 저장 뒤 사진 창 자동 열림은 test_b475_chalpic 에서 따로 */
 }"""
 
 errors=[]
@@ -73,14 +74,14 @@ try:
         page=browser.new_page(viewport={'width':1440,'height':900})
         attach(page,'guest')
         page.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b475'")
         page.evaluate(SETUP_CHARS)
         page.wait_for_timeout(200)
         btn=page.locator('#svChalHdr')
         modal=page.locator('#chalModal')
         check('guest no button', btn.count()==0 or not btn.is_visible())
         check('guest modal hidden', not modal.evaluate("e=>e.classList.contains('show')"))
-        check("guest build b474", page.evaluate("() => document.documentElement.dataset.build") == "b474")
+        check("guest build b475", page.evaluate("() => document.documentElement.dataset.build") == "b475")
         page.screenshot(path=os.path.join(OUT,'guest_pc.png'), full_page=False)
 
         # --- other account ---
@@ -182,6 +183,7 @@ try:
             rows=fields_of(name)
             check('옛 저장 '+name+' 도 새 칸', [r['id'] for r in (rows or [])]==ids and [r['lab'] for r in (rows or [])]==['44%급','22성','23성','24성'] and [r['val'] for r in (rows or [])]==vals, rows)
         page.fill('[data-chal-val="c6_44"]', '90')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         saved44=page.evaluate("()=>window.__chalStore && window.__chalStore.vals.c6_44")
@@ -193,10 +195,12 @@ try:
         back=page.evaluate("()=>document.querySelector('[data-chal-val=\"c6_44\"]').value")
         check('44%급 다시 불러옴', back=='90', back)
         page.fill('[data-chal-val="c6_44"]', '')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         page.fill('[data-chal-val="x0"]', '2316')
         page.fill('[data-chal-val="x2"]', '27')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         savedm=page.evaluate("()=>window.__chalStore && window.__chalStore.vals")
@@ -209,17 +213,19 @@ try:
         check('메포·추옵전승권 다시 불러옴', backm=={'x0':'2316','x2':'27'}, backm)
         page.fill('[data-chal-val="x0"]', '')
         page.fill('[data-chal-val="x2"]', '26')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         # save + reload
         page.fill('[data-chal-val="a1"]', '128')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSave')
         page.wait_for_function("()=>/저장했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         saved=page.evaluate("()=>window.__chalStore && window.__chalStore.vals.a1")
         check('save wrote 128', saved=='128', saved)
         page.evaluate("()=>{ closeChalSise(); }")
         page.reload(wait_until='domcontentloaded')
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b475'")
         page.evaluate(SETUP_CHARS)
         page.evaluate(MOCK, True)
         page.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -235,6 +241,7 @@ try:
         check('reload keeps 128', a1b=='128', a1b)
         # restore original 127 and save (as required)
         page.fill('[data-chal-val="a1"]', '127')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSave')
         page.wait_for_function("()=>/저장했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         restored=page.evaluate("()=>window.__chalStore && window.__chalStore.vals.a1")
@@ -253,16 +260,19 @@ try:
         }""")
         check('pc send buttons one row', max(lay['tops'])-min(lay['tops'])<=2 and len(set(lay['heights']))==1 and lay['rights'][0]<=lay['lefts'][1] and lay['rights'][1]<=lay['lefts'][2], lay)
         page.fill('[data-chal-val="a1"]', '131')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSend2')
         page.wait_for_function("()=>/cazlfls2로 알림을 보냈어요/.test(document.getElementById('chalNote')?.textContent||'')")
         last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
         check('cazlfls2 button hits cazlfls2', bool(last) and last.get('notifyTo')=='cazlfls2' and last.get('to')=='cazlfls2' and last.get('skip') is False and last.get('a1')=='131', last)
         page.fill('[data-chal-val="a1"]', '132')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
         check('save only sends no notify', bool(last) and last.get('skip') is True and last.get('notifyTo')=='' and last.get('to')=='' and last.get('a1')=='132', last)
         page.fill('[data-chal-val="a1"]', '127')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         check('restored 127 after button checks', page.evaluate("()=>window.__chalStore && window.__chalStore.vals.a1")=='127')
@@ -343,6 +353,7 @@ try:
         page.keyboard.press('Escape')
         page.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")
         check('dirty escape keeps modal', page.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalLeaveSave')
         page.wait_for_function("()=>!document.getElementById('chalModal').classList.contains('show')")
         last=page.evaluate("()=>window.__chalPuts[window.__chalPuts.length-1]")
@@ -351,6 +362,7 @@ try:
         page.wait_for_function("()=>document.getElementById('chalModal').classList.contains('show')")
         page.wait_for_timeout(150)
         page.fill('[data-chal-val="a1"]', '127')
+        page.evaluate("()=>{ try{ chalPicAfterSave=false; }catch(e){} }")  # b475: 사진 창 자동 열림은 test_b475_chalpic
         page.click('#chalSaveOnly')
         page.wait_for_function("()=>/저장만 했어요/.test(document.getElementById('chalNote')?.textContent||'')")
         page.click('#chalClose')
@@ -361,7 +373,7 @@ try:
         mctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True)
         mpage=mctx.new_page(); attach(mpage,'mobile')
         mpage.goto(f'http://127.0.0.1:{PORT}/?sync=test', wait_until='domcontentloaded', timeout=60000)
-        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
+        mpage.wait_for_function("()=>document.documentElement.dataset.build==='b475'")
         mpage.evaluate(SETUP_CHARS)
         mpage.evaluate(MOCK, True)
         mpage.evaluate(LOGIN, {'tok':'ownertok','own':True})
@@ -415,6 +427,7 @@ try:
         if mclip and mclip.get('width')>0 and mclip.get('height')>0:
             mpage.screenshot(path=os.path.join(OUT,'b466_three_mobile.png'), clip=mclip)
         mpage.fill('[data-chal-val="a1"]', '129')
+        mpage.evaluate("()=>document.getElementById('chalClose').scrollIntoView({block:'center'})"); mpage.wait_for_timeout(150)  # b475: 버튼이 한 줄 늘어 스크롤 위치가 바뀜
         mpage.click('#chalClose')
         mpage.wait_for_function("()=>!document.getElementById('chalConfirm').hidden")
         check('mobile dirty close keeps modal', mpage.evaluate("()=>document.getElementById('chalModal').classList.contains('show')") is True)

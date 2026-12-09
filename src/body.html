@@ -148,6 +148,7 @@
         <button type="button" class="neonBtn nb-green" id="chalSave">maple 보내기</button>
         <button type="button" class="neonBtn nb-cyan" id="chalSend2">cazlfls2 보내기</button>
         <button type="button" class="neonBtn nb-gold" id="chalSaveOnly">저장만 하기</button>
+        <button type="button" class="neonBtn nb-violet" id="chalPicOpen">시세 사진</button>
       </div>
       <span id="chalNote" class="chalnote" role="status"></span>
     </div>
@@ -162,6 +163,19 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+<div class="modal-bg" id="chalPicModal">
+  <div class="modal wide chalsise chalpic" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <button type="button" class="neonBtn nb-mute nb-sm modalx" id="cpClose" aria-label="닫기">✕</button>
+    <h3 id="cpTitle">챌섭 시세 사진</h3>
+    <p class="muted tiny" id="cpInfo">저장한 시세로 홈페이지에서 바로 만든 사진이에요. 사진을 누르면 크게 보여요.</p>
+    <div class="cpbar">
+      <button type="button" class="neonBtn nb-green" id="cpSaveAll" disabled>전체 저장</button>
+      <button type="button" class="neonBtn nb-cyan" id="cpRemake">다시 만들기</button>
+      <span id="cpNote" class="chalnote" role="status"></span>
+    </div>
+    <div class="cpgrid" id="cpGrid"></div>
   </div>
 </div>
 <div class="modal-bg" id="chalExpModal">

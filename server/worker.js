@@ -14,6 +14,7 @@
  *   GET /api/admin/view?user=<id> (b435) → 그 사용자 기록 읽기 전용(GET 외 405, 키·해시·메모 제외).
  *   POST /api/admin/decide {user, action: approve|reject|kick (block|unblock 은 예전 호환)}. b78: kick = 그 사용자의 등록 키·데이터·세션 전부 삭제(넥슨 계정이 완전히 풀려 나중에 새로 가입 가능). 관리자가 아니면 403 not_admin.
  * b461: 챌섭 시세 기록(소유자=관리자만). GET/PUT /api/chal-sise — 로그인 세션의 users.id 가 ADMIN_USER 일 때만. 아니면 404. 로그인/GET /api/me 에 chalOwner 플래그.
+ * b475: PUT 때 바뀐 저장이면 이전 current 를 k='prev' 로 옮김. GET/PUT 응답에 prev({data,updatedKst}|null).
  * b462: PUT /api/chal-sise 저장 성공 후 CHAL_SISE_WEBHOOK_SECRET 이 있고 skipNotify 가 아니면 ctx.waitUntil 로 시세 이미지 자동 제작 웹훅 발송. 응답에 notified. 웹훅 오류는 저장 성공 응답에 영향 없음.
  * b464: notifyTo 'cazlfls2' 는 CHAL_SISE_WEBHOOK_URL_2 / CHAL_SISE_WEBHOOK_SECRET_2 로만 발송(기본 URL 은 두 번째 자동화). 그 외(maple·생략)는 기존 URL/시크릿. skipNotify:true 는 발송 없음. 본문은 event·updated_kst·date·vals·groups·memo·ringNote. 응답 notifyTo 는 실제로 보낸 곳.
  * b465: 마이링·가엔링·데브펜은 스타포스(22·23·24성)와 44%급 칸만 둠. GET/PUT 때 저장된 옛 칸(33% 전승·에디·150급 추옵)을 이 형식으로 맞춤. 드메셋팅(쌍드 데브펜·드메 가엔링·드메 마이링)은 그대로.
@@ -743,6 +744,15 @@ async function chalSiseEnsure(env) {
   await env.DB.prepare("INSERT OR IGNORE INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?)").bind(now, kst, data).run();
   return await env.DB.prepare("SELECT updated_at, updated_kst, data FROM chal_sise WHERE k='current'").first();
 }
+// b475: 직전 저장 시세(k='prev'). 봇 생성기처럼 저장된 원래 data 를 그대로 돌려준다. 없으면 null.
+async function chalSisePrev(env) {
+  const r = await env.DB.prepare("SELECT updated_at, updated_kst, data FROM chal_sise WHERE k='prev'").first();
+  if (!r || !r.data) return null;
+  let d = null;
+  try { d = JSON.parse(r.data); } catch (e) { d = null; }
+  if (!d || typeof d !== 'object') return null;
+  return { data: d, updatedAt: r.updated_at || 0, updatedKst: r.updated_kst || '' };
+}
 function chalSiseOut(r) {
   let d = {};
   try { d = r && r.data ? JSON.parse(r.data) : {}; } catch (e) { d = {}; }
@@ -996,7 +1006,7 @@ async function route(req, env, ctx) {
   // b461: 소유자(관리자)만 챌섭 시세 조회·저장. 다른 로그인 사용자는 404(기능 존재도 숨김). 미로그인은 auth()가 401.
   if (p === '/api/chal-sise' && (M === 'GET' || M === 'PUT')) {
     requireChalOwner(env, me);
-    if (M === 'GET') return json(200, chalSiseOut(await chalSiseEnsure(env)));
+    if (M === 'GET') return json(200, { ...chalSiseOut(await chalSiseEnsure(env)), prev: await chalSisePrev(env) });
     const b = await readBody(req, CHAL_MAX);
     const groups = applyChalTickets(applyChalGrade44(cleanChalGroups(b.groups)));
     if (!groups) throw new HttpError(400, 'bad_chal', '시세 형식이 올바르지 않습니다');
@@ -1011,7 +1021,12 @@ async function route(req, env, ctx) {
     };
     const text = JSON.stringify(data);
     if (text.length > CHAL_MAX) throw new HttpError(413, 'too_large', '시세 데이터가 너무 큽니다');
-    await env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(now, kst, text).run();
+    // b475: 저장 직전 시세를 k='prev' 한 줄에 옮겨 둔다(값이 바뀐 저장일 때만). 홈페이지 시세 사진의 '이전 시세 대비 변동'에 쓴다.
+    const old = await env.DB.prepare("SELECT updated_at, updated_kst, data FROM chal_sise WHERE k='current'").first();
+    const up = [];
+    if (old && old.data && old.data !== text) up.push(env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('prev',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(old.updated_at, old.updated_kst, old.data));
+    up.push(env.DB.prepare("INSERT INTO chal_sise (k,updated_at,updated_kst,data) VALUES ('current',?,?,?) ON CONFLICT(k) DO UPDATE SET updated_at=excluded.updated_at, updated_kst=excluded.updated_kst, data=excluded.data").bind(now, kst, text));
+    await env.DB.batch(up);
     // b462/b464: 저장 성공 뒤에만 웹훅. skipNotify 이거나 그 목적지의 시크릿이 없으면 발송하지 않음. 웹훅 실패는 저장 응답에 영향 없음.
     const notifyTo = chalNotifyTarget(b);
     const conf = notifyTo ? chalNotifyConf(env, notifyTo) : null;
@@ -1028,7 +1043,7 @@ async function route(req, env, ctx) {
       }));
       notified = true;
     }
-    return json(200, { ...chalSiseOut({ updated_at: now, updated_kst: kst, data: text }), notified, notifyTo: notified ? notifyTo : '' });
+    return json(200, { ...chalSiseOut({ updated_at: now, updated_kst: kst, data: text }), notified, notifyTo: notified ? notifyTo : '', prev: await chalSisePrev(env) });
   }
   // b467: 소유자(관리자)만 챌섭 경험치 계산 입력·결과 저장. 같은 chal_sise 표의 k='exp' 한 줄(k='current' 시세는 건드리지 않음). 다른 로그인 사용자는 404.
   if (p === '/api/chal-exp' && (M === 'GET' || M === 'PUT')) {

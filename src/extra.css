@@ -3215,3 +3215,27 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile .bfight .bfinbun{align-self:flex-start}
   html.is-mobile .bfhp{font-size:.6875rem;padding:.0625rem .375rem}
 }
+
+/* b475: 챌섭 시세 사진 창 (소유자 전용). PC 4열, 모바일 2열 */
+#chalPicModal{z-index:60}
+#chalPicModal .modal.wide.chalsise.chalpic{max-width:80rem;width:min(80rem,calc(100vw - 2rem))}
+.cpbar{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem}
+.cpbar .neonBtn{height:2.25rem;padding:0 1rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.cpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.75rem;align-items:start}
+.cpcard{display:flex;flex-direction:column;gap:0.375rem;padding:0.5rem;border-radius:0.625rem;border:1px solid var(--cm-line,rgba(255,255,255,.14));background:rgba(255,255,255,.03);min-width:0}
+.cpcard .cphd{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;min-width:0}
+.cpcard .cphd .neonBtn{flex:none;white-space:nowrap}
+.cpcard .cpt{font-weight:700;font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpcard .cpimg{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;object-position:top;border-radius:0.375rem;background:rgba(0,0,0,.25);cursor:zoom-in}
+.cpcard .cpwait{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;border-radius:0.375rem;background:rgba(0,0,0,.2);font-size:0.8125rem;color:var(--muted,#9aa)}
+.cpview{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);overflow:auto;display:none;cursor:zoom-out;padding:1rem}
+.cpview.show{display:block}
+.cpview img{display:block;max-width:100%;margin:0 auto;border-radius:0.5rem}
+@media(max-width:768px){
+  html.is-mobile #chalPicModal .modal.wide.chalsise.chalpic{max-width:100%;width:auto;margin:0.5rem}
+  html.is-mobile .cpgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem}
+  html.is-mobile .cpbar{flex-direction:column;align-items:stretch}
+  html.is-mobile .cpbar .neonBtn{width:100%}
+  html.is-mobile .cpbar .chalnote{flex:none;min-width:0;width:100%}
+  html.is-mobile .cpview{padding:0.5rem}
+}
