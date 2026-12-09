@@ -3215,3 +3215,26 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile .bfight .bfinbun{align-self:flex-start}
   html.is-mobile .bfhp{font-size:.6875rem;padding:.0625rem .375rem}
 }
+
+/* b475: 챌섭 경험치 '레벨별 보기' — 결과 칸 아래 단추 + 2레벨 구간별 카드(한 쪽 5개, 카드 크기 고정) */
+.cxlvwrap{margin-top:0.25rem}
+.cxlvbar{display:flex;justify-content:center;margin:0.25rem 0 0.5rem}
+.cxlvbox{border:1px solid var(--cm-line,#38352d);border-radius:0.75rem;padding:0.75rem;background:var(--cm-panel2,transparent)}
+.cxlvtitle{font-weight:800;font-size:0.9375rem;margin-bottom:0.5rem}
+.cxlvtitle small{display:block;font-weight:400;font-size:0.75rem;color:var(--cm-mute,#b7b2a7);margin-top:0.125rem}
+.cxlvgrid{display:grid;grid-template-columns:1fr;gap:0.5rem}
+.cxlvc{border:1px solid var(--cm-line,#38352d);border-radius:0.625rem;padding:0.5rem 0.75rem;height:15.25rem;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.cxlvc[hidden]{display:none}
+.cxlvh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--cm-line,#38352d);padding-bottom:0.25rem;margin-bottom:0.25rem}
+.cxlvh b{font-size:1rem;color:rgb(var(--cm-acc,255,116,41))}
+.cxlvh span{font-size:0.75rem;color:var(--cm-mute,#b7b2a7)}
+.cxlvr{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:0.5rem;font-size:0.8125rem;line-height:1.55;padding:0.0625rem 0}
+.cxlvr>span{color:var(--cm-mute,#b7b2a7)}
+.cxlvr>b{font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+.cxlvpg{display:flex;justify-content:center;align-items:center;gap:0.75rem;margin-top:0.625rem;font-size:0.8125rem}
+.cxlvpg .neonBtn:disabled{opacity:.4;pointer-events:none}
+
+@media (min-width:769px){
+  #chalExpModal .cxlvgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #chalExpModal .cxlvc{height:14.5rem}
+}
