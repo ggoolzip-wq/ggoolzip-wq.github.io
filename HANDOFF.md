@@ -67,6 +67,7 @@
   - 처치는 캐릭터마다 1회. 서로 파티를 하지 않으므로 파티를 한 번으로 묶지 않는다.
   - 분배(`boss|item#N`)와 블빵승리는 드랍에 넣는다. 블빵패배(`#Nl`)만 뺀다.
   - `dataset.build='b482'`. `tests/test_b480_droprate.py` 통과(게임 순서, 분배 66.67%·블빵패배 제외, 백옥 상자 100%·리4 없음, 홍옥·데이브레이크·에르다 없음, 아델 필터, 빈 상태, PC 1920·모바일 390). 사진 `/opt/cursor/artifacts/b482_pc_rate.png`·`b482_mo_rate.png`.
+  - 배포: 기능 커밋 `1d19cd0`, 병합 `44992b3`(PR #11). GitHub Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48319504447 성공. Cloudflare Pages https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/actions/runs/48319505996 성공. 두 사이트 index.html sha256 앞 16자리 `9dd39597f5c2ca74`(로컬 빌드와 같음), `dataset.build='b482'`.
 - **b481 (에픽빔 기록관 — 사진, 목요일 삭제 없음, 2026-12-09)**: 탭 이름은 `에픽빔 기록관`(`data-tab="epic"`). 라이브 화면 공유에서 에픽빔이 처음 밝게 잡힌 프레임 한 장을 WebP(품질 0.72, 가로 1280px 초과면 그 폭으로 줄임)로 저장한다. 약 4초 WebM은 새로 만들지 않는다. 이미 있는 WebM·묶음 클립은 지우지 않고 그대로 연다.
   - 원인: 득템은 보상 래치 `ARX.rwl`이 같은 보스로 유지되는 동안 `arSessAdd`로 기록된다. 래치는 맵 이름이 두 번 다르게 읽히기 전(`diff<2`)까지 남는다. 사진은 `ecRewardMap`(`src/epicclip.js`)이 막았다. 조건은 맵 상태 `mapSt.kind`에 `r`, `mapSt.boss===ARX.det.boss`, `mapSt.t`가 8초 안. 맵 OCR(`arMapWatch`)은 약 3초마다이고 바쁠 때 `mapSt.t`가 8초를 넘긴다. 빔 후보 `EC.pend`는 2초(`pendMs`)만 기다리다 버려진다. 그래서 드랍 표에는 남고 에픽빔은 없다. 같은 보스 래치가 살아 있으면 8초가 지나도 저장한다. 래치가 없고 맵이 오래됐거나, 다른 보스 래치면 저장하지 않는다(전투 맵 오감지 방지). 브라우저에서 확인: 맵 12초·래치 없음 → 저장 안 함, 같은 조건에 세렌 래치 → 세렌, 8초 안 보상 맵 → 세렌, 로터스 래치 → 저장 안 함.
   - 카드: 사진 아래 캐릭터 초상·닉네임, 아이템 아이콘·이름, 보스 아이콘·이름·난이도. 같은 `arSessAdd` 드랍에 `ecOnRec`/`ecRecFor`/`ecLink`로 붙인다. 초상·아이콘은 기존 `avatar`/`itemIcon`/`bossIcon`.
