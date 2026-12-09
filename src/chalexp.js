@@ -1,4 +1,4 @@
-/* b467: 챌섭 경험치(260→280 최단 루트) 계산기 — 순수 계산부.
+/* b467: 챌섭 경험치(260→280 최단 루트) 계산기 — 순수 계산부. b474: 목표 = 지정한 부스터 개수 '이하'로 280레벨에 가장 빨리 도달하는 루트(부스터 최소화 아님).
    브라우저에서는 Web Worker 로, 시험에서는 node 로 같은 코드를 쓴다. 바깥 변수 없이 각 함수가 혼자 돌아가야 한다. */
 const CHALEXP_DEFAULT={
   startLevel:260, startPct:0,
@@ -94,7 +94,7 @@ function chalExpPrep(inp){
   return {nL,L0,REQ,TICK,CYC,DAILY,MPU,NREG,EXTU,ANGU,COUPU,BLUEV,TPM,BOOSTERS,POST,SETMIN,setHuntMin:num(inp.setHuntMin),CYCS:[CYC,CYC4,CYC5],MULTS,c4,c5,extraPct:extra,
     coupCount:Math.round(num(inp.coupCount)),angIdx,blueCount:Math.round(num(inp.blueCount)),blueMin:num(inp.blueMin),
     regionMin:num(inp.regionMin),setResortMin:num(inp.setResortMin),mpCount:Math.round(num(inp.mpCount)),mpMin:num(inp.mpMin),
-    day1,dayN,fixed:(inp.fixedSets===''||inp.fixedSets===null||inp.fixedSets===undefined||isNaN(fv))?0:Math.round(fv),
+    day1,dayN,fixedLeft:num(inp.fixedLeft)||0,fixed:(inp.fixedSets===''||inp.fixedSets===null||inp.fixedSets===undefined||isNaN(fv))?0:Math.round(fv),
     e0:REQ[0]*(num(inp.startPct)||0)/100,
     /* 재생·표시에 쓰는 값 */
     fieldOfLevel:(L)=>fieldOf(L), bonusOf, genPer, boostersPerSet:BOOSTERS,
@@ -352,7 +352,7 @@ function chalExpReplay(P,path){
 function chalExpSolve(inp,hooks){
   const P=chalExpPrep(inp);
   if(P.error) return {error:P.error};
-  if(!(P.fixed>0)) return {error:'부스터 개수를 적어 주세요'};
+  if(!(P.fixed>0)) return {error:'부스터 개수를 적어 주세요 (16개 이상, 16개 묶음 단위로 계산해요)'};
   if(P.fixed>32) return {error:'계산이 너무 오래 걸려서 부스터는 512개까지만 넣을 수 있어요'};
   const tAll=Date.now();
   const res=chalExpEngine(P,P.fixed,2,Infinity,hooks&&Object.assign({},hooks,{progress:hooks.progress&&((x,b)=>hooks.progress(x,b,P.fixed))}));
@@ -370,7 +370,8 @@ function chalExpBuildInput(u){
   const inp=JSON.parse(JSON.stringify(CHALEXP_DEFAULT));
   inp.day1Min=780; inp.dayNMin=1e9;
   const n=parseFloat(String(u.fixedBoosters==null?'':u.fixedBoosters).replace(/,/g,''));
-  inp.fixedSets=n>0?Math.ceil(n/inp.setBoosters):'';
+  inp.fixedSets=n>0?Math.floor(n/inp.setBoosters+1e-9):''; /* b474: 지정한 개수 '이하'라서 16개 묶음은 내림 (예전엔 올림이라 지정보다 많이 쓸 수 있었음) */
+  inp.fixedLeft=n>0?Math.round(n-inp.fixedSets*inp.setBoosters):0;
   inp.extraPct=u.extraPct===''||u.extraPct==null?NaN:u.extraPct;
   inp.coup4=u.coup4===''||u.coup4==null?0:u.coup4; inp.coup5=u.coup5===''||u.coup5==null?0:u.coup5;
   return inp;

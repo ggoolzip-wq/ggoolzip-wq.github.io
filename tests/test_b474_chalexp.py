@@ -1,4 +1,4 @@
-# test_b468: 소유자 전용 챌섭 경험치(260→280). 입력 4칸(부스터·추가 경험치·4배·5배 쿠폰)·계산(기본값 208개 → 12월 18일 오후 5시 9분)·쿠폰 사용 시점·자동 저장·예전 저장값 불러오기·창 안쪽 스크롤(휠·터치·뒤 페이지 잠금)·비소유자 숨김·PC/모바일.
+# test_b474 (b468 시험을 이어받음, 목표 문구·16개 묶음 내림 확인 추가): 소유자 전용 챌섭 경험치(260→280). 입력 4칸(부스터·추가 경험치·4배·5배 쿠폰)·계산(기본값 208개 → 12월 18일 오후 5시 9분)·쿠폰 사용 시점·자동 저장·예전 저장값 불러오기·창 안쪽 스크롤(휠·터치·뒤 페이지 잠금)·비소유자 숨김·PC/모바일.
 import os, sys, tempfile, shutil, subprocess, time, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _tutil
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -71,7 +71,7 @@ try:
         browser=p.chromium.launch(executable_path=os.environ.get('CHROME') or '/usr/bin/google-chrome', headless=True, args=['--no-sandbox','--disable-dev-shm-usage'])
         page=browser.new_page(viewport={'width':1440,'height':900}); attach(page,'pc')
         page.goto(URL, wait_until='domcontentloaded', timeout=60000)
-        page.wait_for_function("()=>document.documentElement.dataset.build==='b472'")
+        page.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
         page.evaluate(SETUP_CHARS); page.wait_for_timeout(200)
         check('손님: 버튼 없음', page.locator('#svChalExpHdr').count()==0 or not page.locator('#svChalExpHdr').is_visible())
         page.evaluate(MOCK, None)
@@ -142,6 +142,12 @@ try:
         box=page.inner_text('#cxResult')
         check('쿠폰 예시: 검산 일치·배율 8.88/9.88/10.88', '일치' in box and '8.88배' in box and '9.88배' in box and '10.88배' in box, box[:700])
         page.screenshot(path=os.path.join(OUT,'b468_pc_result_coupon.png'))
+        # ---- b474: 목표 문구·16개 묶음 내림 ----
+        hint=page.inner_text('#cxForm')
+        check('목표 문구: 입력 개수 이하로 280레벨에 가장 빨리', '280레벨에 가장 빨리 도달하는 루트' in hint and '많이는 쓰지 않아요' in hint, hint[:300])
+        check('결과 칸에 입력 이하 중 가장 빠른 길 표시', '입력 208개 이하 중 가장 빠른 길' in page.inner_text('#cxResult .cxhero'))
+        fl=page.evaluate("()=>[350,352,15,16,17,208].map(n=>{const b=chalExpBuildInput({fixedBoosters:n,extraPct:700,coup4:0,coup5:0});return [b.fixedSets,b.fixedLeft];})")
+        check('부스터 개수는 16개 묶음으로 내림(지정보다 많이 안 씀)', fl==[[21,14],[22,0],[0,15],[1,0],[1,1],[13,0]], fl)
         # ---- PC 스크롤: 휠로 창 맨 아래 결과까지, 뒤 페이지는 잠김 ----
         i0=page.evaluate(SC_INFO)
         check('창 안쪽이 스크롤 영역(내용이 창보다 김)', i0['sh']>i0['ch']+300 and i0['lock'], i0)
@@ -188,7 +194,7 @@ try:
         ex.click(); page.wait_for_timeout(300)
         n0=len(page.evaluate("()=>window.__cxPuts"))
         page.fill('[data-cx="fixedBoosters"]',''); page.click('#cxCalc'); page.wait_for_timeout(300)
-        check('부스터 개수 비움: 안내만, 저장 안 함', '부스터 개수를 적어' in page.inner_text('#cxNote') and len(page.evaluate("()=>window.__cxPuts"))==n0, page.inner_text('#cxNote'))
+        check('부스터 개수 비움: 안내만, 저장 안 함', '부스터 개수를 16개 이상 적어' in page.inner_text('#cxNote') and len(page.evaluate("()=>window.__cxPuts"))==n0, page.inner_text('#cxNote'))
         page.fill('[data-cx="fixedBoosters"]','208'); page.fill('[data-cx="extraPct"]',''); page.click('#cxCalc'); page.wait_for_timeout(300)
         check('추가 경험치 비움: 안내만, 저장 안 함', '추가 경험치' in page.inner_text('#cxNote') and len(page.evaluate("()=>window.__cxPuts"))==n0, page.inner_text('#cxNote'))
         page.click('#cxReset'); page.wait_for_timeout(200)
@@ -201,7 +207,7 @@ try:
         store=page.evaluate("()=>window.__cxStore")
         page2=browser.new_page(viewport={'width':1440,'height':900}); attach(page2,'pc2')
         page2.goto(URL, wait_until='domcontentloaded', timeout=60000)
-        page2.wait_for_function("()=>document.documentElement.dataset.build==='b472'")
+        page2.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
         page2.evaluate(SETUP_CHARS); page2.evaluate(MOCK, store); page2.evaluate(LOGIN, {'tok':'ownertok','own':True}); page2.wait_for_timeout(250)
         page2.click('#svChalExpHdr'); page2.wait_for_function("()=>document.querySelector('#cxResult .cxhero')!==null")
         check('새로고침 뒤: 고친 값 유지', page2.evaluate("()=>[...document.querySelectorAll('[data-cx]')].map(e=>e.value)")==['160','300','1','0'])
@@ -211,7 +217,7 @@ try:
         old={'inputs':{'startLevel':'260','startPct':'0','day1Min':'780','dayNMin':'1200','limitMin':'','fixedBoosters':'208','dopingMult':'10','fields':[{'n':'가','lo':'260','hi':'280','ml':'260','mob':'1','c':'1'}],'fixedSets':13},'result':{'minSets':13,'boosters':208,'minutes':1808.5,'over':0,'path':[5,5,5,6,7],'tried':[1,2],'expanded':5},'updatedAt':1,'updatedKst':'2026-12-06 03:33:00','chalOwner':True}
         page3=browser.new_page(viewport={'width':1440,'height':900}); attach(page3,'pc3')
         page3.goto(URL, wait_until='domcontentloaded', timeout=60000)
-        page3.wait_for_function("()=>document.documentElement.dataset.build==='b472'")
+        page3.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
         page3.evaluate(SETUP_CHARS); page3.evaluate(MOCK, old); page3.evaluate(LOGIN, {'tok':'ownertok','own':True}); page3.wait_for_timeout(250)
         page3.click('#svChalExpHdr'); page3.wait_for_function("()=>/예전 형식/.test(document.getElementById('cxNote').textContent)", timeout=10000)
         check('예전 저장값: 새 기본값으로 열림(안 깨짐)', page3.evaluate("()=>[...document.querySelectorAll('[data-cx]')].map(e=>e.value)")==['208','700','0','0'] and page3.locator('#cxResult .cxhero').count()==0, page3.inner_text('#cxNote'))
@@ -222,7 +228,7 @@ try:
         ctx=browser.new_context(viewport={'width':390,'height':844}, user_agent=MOBILE_UA, is_mobile=True, has_touch=True, device_scale_factor=2)
         pm=ctx.new_page(); attach(pm,'mobile'); cdp=ctx.new_cdp_session(pm)
         pm.goto(URL, wait_until='domcontentloaded', timeout=60000)
-        pm.wait_for_function("()=>document.documentElement.dataset.build==='b472'")
+        pm.wait_for_function("()=>document.documentElement.dataset.build==='b474'")
         pm.evaluate(SETUP_CHARS); pm.evaluate(MOCK, None); pm.evaluate(LOGIN, {'tok':'ownertok','own':True}); pm.wait_for_timeout(300)
         ovh=pm.evaluate("()=>({iw:innerWidth,sw:document.documentElement.scrollWidth,bw:document.body.scrollWidth})")
         check('모바일: 헤더에서 페이지 가로 넘침 없음', ovh['sw']<=ovh['iw']+1 and ovh['bw']<=ovh['iw']+1, ovh)

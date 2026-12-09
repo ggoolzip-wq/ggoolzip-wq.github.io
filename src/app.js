@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b473'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b474'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -4725,6 +4725,7 @@ function cxIn(label,key,unit){ const v=cxInp[key]; return `<label class="cxf"><s
 function cxTable(head,rows){ return `<div class="cxtw"><table class="cxt"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`; }
 function cxFormHtml(){
   return `<div class="cxgrid cxg4">${cxIn('부스터 개수 (꼭 적기)','fixedBoosters','개')}${cxIn('추가 경험치 (쿠폰 제외)','extraPct','%')}${cxIn('4배 쿠폰 개수','coup4','장')}${cxIn('5배 쿠폰 개수','coup5','장')}</div>
+  <p class="chalhint"><b>목표</b> · 입력한 부스터 개수 이하를 쓰면서 280레벨에 가장 빨리 도달하는 루트를 찾아요(부스터를 적게 쓰는 게 아니라 도달 시각이 가장 이른 순서예요). 부스터는 16개 묶음(30분 사냥 + 4분 리조트) 단위로 쓰고, 입력한 개수보다 많이는 쓰지 않아요.</p>
   <p class="chalhint">고정 조건 · 육성 시작은 2026년 12월 17일(목) 오전 11시(한국 시간)예요. 1일차는 13시간 플레이하고(템셋팅용 리조트 2시간 포함) 끝나는 18일 0시부터 2일차를 시간 제한 없이 이어서 해요. 일일퀘스트·몬스터파크는 1일차·2일차에 한 번씩 해요(0시에 갱신). 사냥 경험치 배율 = 1 + 추가 경험치 + 쿠폰 효과 (3배 쿠폰 +200%, 4배 +300%, 5배 +400%)예요. 쿠폰은 한 번에 하나만 쓰고 1장은 30분(사냥 1세트)이에요. 3배 쿠폰은 끝없이 있어서 4·5배를 안 쓰는 사냥은 늘 3배예요. 추가 경험치와 쿠폰은 사냥 경험치에만 적용해요(부스터 몬스터 경험치 포함). 리조트·일퀘·몬스터파크·1회성 보상은 그대로예요.</p>`;
 }
 function cxPaintForm(){ const el=$('#cxForm'); if(el) el.innerHTML=cxFormHtml(); }
@@ -4780,7 +4781,7 @@ function cxResultHtml(P,sol,rp){
   const n4=cpRows.filter(r=>r.mult===4).length, n5=cpRows.filter(r=>r.mult===5).length;
   const endClock=cxClock(sol.minutes), endDay=days[days.length-1];
   const late=sol.minutes>P.day1+1440+1e-6?'<br>· <b>알림</b>: 2일차가 19일 0시를 넘겨요. 19일 0시에 갱신되는 일퀘·몬파는 계산에 넣지 않았어요.':'';
-  return `<div class="cxhero"><div class="cxbig"><span>사용 부스터</span><b>${sol.boosters}개</b><small>${sol.minSets}세트 × ${per}개 (지정 ${P.fixed*per}개 이하)</small></div>
+  return `<div class="cxhero"><div class="cxbig"><span>사용 부스터</span><b>${sol.boosters}개</b><small>${sol.minSets}세트 × ${per}개 · 입력 ${P.fixed*per+P.fixedLeft}개 이하 중 가장 빠른 길${P.fixedLeft?' (남는 '+P.fixedLeft+'개는 16개 묶음이 안 돼 제외)':''}</small></div>
     <div class="cxbig cxdone"><span>280레벨 달성</span><b>${esc(endClock)}</b><small>${endDay}일차에 달성</small></div>
     <div class="cxbig"><span>4·5배 쿠폰 사용</span><b>${n4+n5?'4배 '+n4+'장 · 5배 '+n5+'장':'쓰지 않음'}</b><small>지정 4배 ${P.c4}장 · 5배 ${P.c5}장</small></div></div>
   <div class="cxbox cxcpbox"><b>쿠폰 사용 시점</b>${cpLines||'<div class="cxcpl">4배·5배 쿠폰을 쓰지 않는 것이 가장 빨라요 (사냥은 모두 3배)</div>'}</div>
@@ -4817,7 +4818,7 @@ async function cxCalc(){
   const inp=cxCollect(); cxInp=inp;
   const built=cxBuild(inp);
   const P=chalExpPrep(built); if(P.error){ cxNote(P.error,'err'); return; }
-  if(!(P.fixed>0)){ cxNote('부스터 개수를 적어 주세요','err'); return; }
+  if(!(P.fixed>0)){ cxNote('부스터 개수를 16개 이상 적어 주세요','err'); return; }
   cxBusySet(true); cxNote('계산하는 중…');
   const sol=await cxRun(built);
   cxBusySet(false);
