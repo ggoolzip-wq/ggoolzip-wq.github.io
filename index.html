@@ -3679,6 +3679,71 @@ html.is-pc .dropbosses{display:flex;flex-direction:column;gap:.375rem;max-height
   html.is-mobile .dropwrap .dropmeta{grid-area:meta;white-space:normal}
   html.is-mobile .dropwrap .droprate{grid-area:rate;align-self:center;font-size:.9375rem}
 }
+
+/* b483: 남은 탭·카드·창을 챌섭 시세·경험치와 같은 카드 틀로.
+   색은 사이트의 아이스블루(#9fdcff)를 유지한다. 주황(#ff7429)으로 다시 칠하지 않음.
+   칸 위치·탭 순서·열 배치는 그대로. 이미 맞춘 캘린더·월간 요약·드랍률·챌섭 창·전투 입력은 이 블록 밖에 둔다.
+   PC 여백은 여기, 모바일(≤768px, html.is-mobile) 여백은 아래 미디어쿼리. */
+[data-theme=dark] body .card:not(.calcard):not(.dropcard){
+  background:#121418 !important;
+  border:1px solid rgba(159,220,255,.32) !important;
+  border-radius:1rem !important;
+  box-shadow:0 1.25rem 2.75rem rgba(0,0,0,.42) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+html.is-pc body .card:not(.calcard):not(.dropcard){padding:1.125rem 1.25rem}
+html body .card:not(.calcard):not(.dropcard)>h2,
+html body .card:not(.calcard):not(.dropcard)>h3{
+  text-shadow:none !important;letter-spacing:-.02em;font-weight:800}
+html body .card:not(.calcard):not(.dropcard)>h2::before,
+html body .card:not(.calcard):not(.dropcard)>h3::before{
+  content:"";width:.25rem;height:1.05rem;border-radius:.125rem;background:var(--n1,#9fdcff);flex:none}
+.ecwrap .echd h2{color:#ffd8a8 !important;text-shadow:none !important}
+.ecwrap .echd h2::before{background:#ff9a3c}
+.eccard{border-radius:.75rem;border-width:1px;box-shadow:none}
+.eccard:hover,.eccard:focus-visible{transform:none;box-shadow:0 0 0 1px rgba(255,154,60,.55)}
+[data-theme=dark] .card .stat,
+[data-theme=dark] .card .boss,
+[data-theme=dark] #charList>.char:not(.on){
+  background:#0e1014 !important;
+  border:1px solid rgba(159,220,255,.22) !important;
+  border-radius:.75rem !important;
+  box-shadow:none !important}
+[data-theme=dark] .modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal{
+  background:#121418 !important;
+  border:1px solid rgba(159,220,255,.32) !important;
+  border-radius:1rem !important;
+  box-shadow:0 1.5rem 3.75rem rgba(0,0,0,.55) !important;
+  backdrop-filter:none !important}
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal>h3{
+  display:flex;align-items:center;gap:.5rem;
+  text-shadow:none !important;letter-spacing:-.02em;font-weight:800}
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal>h3::before{
+  content:"";width:.25rem;height:1.15rem;border-radius:.125rem;background:var(--n1,#9fdcff);flex:none}
+[data-theme=dark] .modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal input:not(.bfin),
+[data-theme=dark] .modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal select,
+[data-theme=dark] .modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal textarea{
+  background:#0e1014 !important;border:1px solid rgba(159,220,255,.28) !important;border-radius:.5rem !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.28) !important}
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal input:focus,
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal select:focus,
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal textarea:focus{
+  outline:none;border-color:#9fdcff !important;box-shadow:0 0 0 .1875rem rgba(159,220,255,.28) !important}
+main .btn,.side .btn,.modal .btn{
+  border-radius:.5rem !important;font-weight:700;letter-spacing:-.01em;text-shadow:none !important;
+  box-shadow:none !important}
+main .btn:hover,.side .btn:hover,.modal .btn:hover{
+  box-shadow:0 .25rem .75rem rgba(159,220,255,.16) !important}
+main .neonBtn,.side .neonBtn,
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .neonBtn{
+  border-radius:.5rem;text-shadow:none !important;box-shadow:none !important;
+  background-color:rgba(var(--nb),.1)}
+main .neonBtn:hover,.side .neonBtn:hover,
+.modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .neonBtn:hover{
+  box-shadow:0 .25rem .75rem rgba(var(--nb),.22) !important;transform:translateY(-1px)}
+@media (max-width:768px){
+  html.is-mobile body .card:not(.calcard):not(.dropcard){padding:.75rem .875rem;border-radius:.875rem}
+  html.is-mobile .modal-bg:not(#chalModal):not(#chalExpModal):not(#calMonthModal):not(#calSchedModal) .modal{border-radius:.875rem}
+}
 </style>
 <script>
 (function(){function mob(){try{var ua=navigator.userAgent||'';if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Mobi/i.test(ua))return true;if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)return true;var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;var f=window.matchMedia&&matchMedia('(pointer: fine)').matches;if(c&&!f)return true;}catch(e){}return false;}var r=document.documentElement;if(mob()){r.classList.add('is-mobile');r.classList.remove('is-pc');}else{r.classList.add('is-pc');r.classList.remove('is-mobile');}})();
@@ -3721,7 +3786,7 @@ html.is-pc .dropbosses{display:flex;flex-direction:column;gap:.375rem;max-height
 <main>
   <aside class="side-sticky">
     <div class="card">
-      <h2 class="charh">캐릭터 <button class="ibtn sbtn" id="syncBtn" type="button" hidden aria-label="지금 동기화" title="지금 동기화"></button><span class="hspace"></span><button class="btn sm" id="addCharBtn">+ 추가</button></h2>
+      <h2 class="charh">캐릭터 <button class="ibtn sbtn" id="syncBtn" type="button" hidden aria-label="지금 동기화" title="지금 동기화"></button><span class="hspace"></span><button class="neonBtn nb-cyan nb-sm" id="addCharBtn" type="button">+ 추가</button></h2>
       <div class="wtabs" id="worldTabs"></div>
       <div class="chars" id="charList"></div>
     </div>
@@ -8313,7 +8378,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b482'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b483'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
