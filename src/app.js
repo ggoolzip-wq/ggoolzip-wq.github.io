@@ -4425,7 +4425,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b478'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b479'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
@@ -5582,11 +5582,13 @@ function calMonthStats(R,y,m){
   const rs=R.filter(r=>weeks.some(w=>inW(r,w))&&(r.m||r.k));
   const byWeek=weeks.map(w=>{ const wr=rs.filter(r=>inW(r,w)); return {w, rs:wr, m:wr.reduce((a,r)=>a+r.m,0), ap:wr.some(r=>r.ap&&r.m)}; });
   const cn=id=>{ const c=S.characters.find(x=>x.id===id); return c?c.name:((rs.find(r=>r.id===id)||{}).name||''); };
-  const cm={}; for(const r of rs){ const o=cm[r.id]||(cm[r.id]={id:r.id,name:cn(r.id),m:0}); o.m+=r.m; if(r.name) o.name=cn(r.id)||r.name; }
-  const bestC=Object.values(cm).sort((a,b)=>b.m-a.m||a.name.localeCompare(b.name,'ko'))[0]||null;
+  const cm={}; for(const r of rs){ const o=cm[r.id]||(cm[r.id]={id:r.id,name:cn(r.id),m:0,n:0}); o.m+=r.m; if(r.k) o.n+=(+r.n||0); if(r.name) o.name=cn(r.id)||r.name; }
+  /* 메소 합이 큰 순, 같으면 이름(한글) 오름차순. BEST=맨 앞, WORST=맨 뒤. 한 명이면 WORST 없음. 아이템 수 n = 드롭 수량 합(결정석 제외), 주간 '아이템 N개'와 같음 */
+  const chars=Object.values(cm).sort((a,b)=>b.m-a.m||a.name.localeCompare(b.name,'ko'));
+  const bestC=chars[0]||null, worstC=chars.length>1?chars[chars.length-1]:null;
   const im={}; for(const r of rs){ if(!r.k) continue; const o=im[r.k]||(im[r.k]={k:r.k,n:0,m:0}); o.n+=r.n; o.m+=r.m; }
   const bestI=Object.values(im).sort((a,b)=>b.m-a.m||b.n-a.n)[0]||null;
-  return {weeks:byWeek, total:rs.reduce((a,r)=>a+r.m,0), ap:rs.some(r=>r.ap&&r.m), bestC, bestI, empty:!rs.length};
+  return {weeks:byWeek, total:rs.reduce((a,r)=>a+r.m,0), ap:rs.some(r=>r.ap&&r.m), bestC, worstC, bestI, empty:!rs.length};
 }
 function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove(); return; }
   if(!m){ m=document.createElement('div'); m.id='calMonthModal'; m.className='modal-bg show calmmod'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','월간 요약'); document.body.appendChild(m); }
@@ -5594,11 +5596,11 @@ function calMonthRender(){ let m=$('#calMonthModal'); if(!calMO){ if(m) m.remove
   const wr=w=>{ const ds=weekDays(w.id), a=ds[0].split('-').map(Number), b=ds[6].split('-').map(Number); return `${+a[1]}.${+a[2]}~${+b[1]}.${+b[2]}`; };
   const weeks=st.empty?'':`<div class="calms-weeks">${st.weeks.map(x=>`<div class="calms-w${x.rs.length?'':' empty'}"><div class="calms-wh"><b>${x.w.n}주차</b><small>${wr(x.w)}</small></div><div class="calms-wa">${x.rs.length?(x.ap?CAL_AP:'')+calEok(x.m)+' 메소':'기록 없음'}</div></div>`).join('')}</div>`;
   const empty=st.empty?`<p class="muted cald-empty calms-empty">이 달 기록된 수익이나 아이템이 없어요.</p>`:'';
-  const ch=st.bestC && S.characters.find(c=>c.id===st.bestC.id);
-  const face=ch?avatar(ch,'calms-av'):'<span class="avatar calms-av calms-av-empty" aria-hidden="true"></span>';
+  const faceOf=c=>{ const ch=c&&S.characters.find(x=>x.id===c.id); return ch?avatar(ch,'calms-av'):'<span class="avatar calms-av calms-av-empty" aria-hidden="true"></span>'; };
+  const charCard=(c,kind)=>c?`<div class="calms-bc calms-prize calms-char calms-${kind}"><span class="calms-badge ${kind==='worst'?'calms-down':'calms-crown'}" aria-hidden="true"></span><span class="calms-lab">${kind==='worst'?'WORST 캐릭터':'BEST 캐릭터'}</span><div class="calms-hero"><span class="calms-ico">${faceOf(c)}</span><div class="calms-who"><b class="calms-nm">${esc(c.name)}</b><span class="calms-items">아이템 ${c.n}개</span></div></div><div class="calms-amrow"><span class="calms-am">${calEok(c.m)} 메소</span></div></div>`:'';
   const ico=st.bestI?itemIcon(st.bestI.k):'';
   const sum=st.empty?'':`<div class="calms-tot"><small>이 달 합산</small><b>${st.ap?CAL_AP:''}${calEok(st.total)} 메소</b></div>
-    <div class="calms-best"><div class="calms-bc calms-prize"><span class="calms-badge calms-crown" aria-hidden="true"></span><span class="calms-lab">BEST 캐릭</span><div class="calms-hero"><span class="calms-ico">${face}</span><b class="calms-nm">${st.bestC?esc(st.bestC.name):'—'}</b></div><div class="calms-amrow"><span class="calms-am">${st.bestC?(calEok(st.bestC.m)+' 메소'):'기록 없음'}</span></div></div>
+    <div class="calms-best">${charCard(st.bestC,'bestc')}${charCard(st.worstC,'worst')}
     <div class="calms-bi calms-prize"><span class="calms-badge calms-trophy" aria-hidden="true"></span><span class="calms-lab">BEST 아이템</span><div class="calms-hero"><span class="calms-ico">${ico||'<span class="calms-av calms-av-empty" aria-hidden="true"></span>'}</span><b class="calms-nm">${st.bestI?esc(ITEMS[st.bestI.k].n):'—'}</b></div><div class="calms-amrow"><span class="calms-am">${st.bestI?(calEok(st.bestI.m)+' 메소'):'기록 없음'}</span>${st.bestI?`<small class="calms-cnt">${st.bestI.n}회</small>`:''}</div></div></div>`;
   m.innerHTML=`<div class="modal wide calmsmd">${MODAL_X}<h3>월간 요약</h3>
     <div class="calms-nav"><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="-1" aria-label="이전 달">‹</button><b>${y}년 ${mo}월</b><button type="button" class="neonBtn nb-cyan nb-sm" data-calmomv="1" aria-label="다음 달">›</button></div>

@@ -3419,3 +3419,67 @@ html[data-theme=light] body .calwrap .calcard .calhd h2.calti{color:var(--cm-tex
   html.is-mobile #calMonthModal .calms-tot b{font-size:1rem}
   html.is-mobile #calMonthModal .calms-prize{padding:.625rem .625rem .5rem}
 }
+
+/* b479: 월간 요약 캐릭터 카드 — BEST/WORST를 위로 크게, 아이템 개수는 이름 옆. PC 크기. 순서는 위→아래. */
+#calMonthModal .calms-best{display:flex;flex-direction:column;gap:.75rem;align-items:stretch}
+#calMonthModal .calms-char.calms-prize{
+  grid-template-columns:6.5rem minmax(0,1fr) 2.5rem;
+  grid-template-rows:auto auto auto;
+  column-gap:.875rem;row-gap:.25rem;
+  min-height:8.75rem;padding:1rem 1.125rem 1rem;align-items:center}
+#calMonthModal .calms-bestc{
+  border-color:rgba(var(--cm-acc),.55);
+  background:linear-gradient(180deg,rgba(var(--cm-acc),.12),rgba(var(--cm-acc),.03)),var(--cm-panel)}
+#calMonthModal .calms-worst{
+  border-color:rgba(47,111,220,.55);
+  background:linear-gradient(180deg,rgba(47,111,220,.14),rgba(47,111,220,.04)),var(--cm-panel)}
+#calMonthModal .calms-char .calms-lab{height:auto;line-height:1.4;font-size:.8125rem;grid-column:1/3}
+#calMonthModal .calms-char .calms-badge{width:2.25rem;height:2.25rem;font-size:1.125rem}
+#calMonthModal .calms-worst .calms-badge{background:#12233f;color:#7fb0ff;border-color:#2f6fdc}
+#calMonthModal .calms-down::before{content:"▽"}
+#calMonthModal .calms-char .calms-hero{
+  grid-template-columns:6.5rem minmax(0,1fr);min-height:6.5rem;height:auto;column-gap:.875rem}
+#calMonthModal .calms-char .calms-ico{
+  width:6.5rem;height:6.5rem;min-width:6.5rem;min-height:6.5rem}
+#calMonthModal .calms-char .avatar.calms-av,
+#calMonthModal .calms-char .calms-av{
+  width:6.5rem !important;height:6.5rem !important;min-width:6.5rem !important;min-height:6.5rem !important;
+  border-radius:.75rem;font-size:2rem;border:1px solid var(--cm-line);background:var(--cm-panel2)}
+#calMonthModal .calms-char .avatar.calms-av img{
+  width:10.4rem !important;height:10.4rem !important;max-width:none !important;
+  object-fit:none;object-position:center 60%}
+#calMonthModal .calms-char .calms-who{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem .75rem;min-width:0}
+#calMonthModal .calms-char .calms-nm{
+  font-size:1.625rem;line-height:1.25;font-weight:800;letter-spacing:-.02em;
+  white-space:normal;display:block;overflow:hidden}
+#calMonthModal .calms-items{
+  display:inline-flex;align-items:center;height:1.75rem;padding:0 .625rem;
+  border-radius:.5rem;border:1px solid var(--cm-line);background:var(--cm-in);
+  color:var(--cm-text);font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#calMonthModal .calms-bestc .calms-items{border-color:rgba(var(--cm-acc),.4);color:rgb(var(--cm-acc))}
+#calMonthModal .calms-worst .calms-items{border-color:rgba(47,111,220,.45);color:#7fb0ff}
+#calMonthModal .calms-char .calms-amrow{height:auto;min-height:1.75rem}
+#calMonthModal .calms-char .calms-am{font-size:1.25rem;line-height:1.4}
+[data-theme=light] #calMonthModal .calms-worst .calms-badge{background:#e7f0ff;color:#1f5fcc;border-color:#9bbdf2}
+[data-theme=light] #calMonthModal .calms-worst .calms-items{color:#1f5fcc;border-color:#9bbdf2}
+
+/* b479 모바일(≤768px, html.is-mobile) — 같은 위→아래 순서, 칸·글자만 작게. 가로로 안 늘림 */
+@media (max-width:768px){
+  html.is-mobile #calMonthModal .calms-best{display:flex;flex-direction:column;gap:.625rem}
+  html.is-mobile #calMonthModal .calms-char.calms-prize{
+    grid-template-columns:4.5rem minmax(0,1fr) 1.75rem;
+    column-gap:.625rem;min-height:0;padding:.75rem .75rem .625rem}
+  html.is-mobile #calMonthModal .calms-char .calms-hero{
+    grid-template-columns:4.5rem minmax(0,1fr);min-height:4.5rem;column-gap:.625rem}
+  html.is-mobile #calMonthModal .calms-char .calms-ico,
+  html.is-mobile #calMonthModal .calms-char .avatar.calms-av,
+  html.is-mobile #calMonthModal .calms-char .calms-av{
+    width:4.5rem !important;height:4.5rem !important;min-width:4.5rem !important;min-height:4.5rem !important;font-size:1.5rem}
+  html.is-mobile #calMonthModal .calms-char .avatar.calms-av img{
+    width:7.2rem !important;height:7.2rem !important}
+  html.is-mobile #calMonthModal .calms-char .calms-nm{font-size:1.1875rem}
+  html.is-mobile #calMonthModal .calms-items{height:1.5rem;padding:0 .5rem;font-size:.8125rem}
+  html.is-mobile #calMonthModal .calms-char .calms-am{font-size:1rem}
+  html.is-mobile #calMonthModal .calms-char .calms-badge{width:1.75rem;height:1.75rem;font-size:1rem}
+}
