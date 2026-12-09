@@ -3388,6 +3388,164 @@ html.cxlock,html.cxlock body{overflow:hidden;overscroll-behavior:none}
   html.is-mobile .cpbar .chalnote{flex:none;min-width:0;width:100%}
   html.is-mobile .cpview{padding:0.5rem}
 }
+
+/* b478: 캘린더·월간 요약을 챌섭 시세·챌섭 경험치 창과 같은 틀로. 기능·기록·계산은 그대로, 모양만.
+   토큰은 b469 의 --cm-* 와 같음(따뜻한 검정, 1px 테두리, 12px 카드, 8px 단추, 주황 막대).
+   PC 배치는 이 블록, 모바일(≤768px, html.is-mobile) 여백·글자만 아래 미디어쿼리. 칸 배치(한 줄/여러 줄, 7열 일정)는 기존 규칙 유지. */
+.calwrap,#calMonthModal,#calSchedModal{
+  --cm-bg:#161512;--cm-panel:#201e19;--cm-panel2:#1a1815;--cm-in:#12110f;--cm-line:#38352d;--cm-line2:#4a463b;
+  --cm-text:#f5f2e9;--cm-mute:#b7b2a7;--cm-dim:#8d887d;--cm-acc:255,116,41;--cm-ok:#5ed39a;
+  --cm-shadow:0 1.5rem 3.75rem rgba(0,0,0,.45);--cm-ring:rgba(255,116,41,.24);--cm-row:rgba(255,255,255,.035)}
+[data-theme=light] .calwrap,[data-theme=light] #calMonthModal,[data-theme=light] #calSchedModal{
+  --cm-bg:#f5f7fa;--cm-panel:#fff;--cm-panel2:#fbfcfe;--cm-in:#fff;--cm-line:#dfe5eb;--cm-line2:#c9d2dc;
+  --cm-text:#172033;--cm-mute:#657487;--cm-dim:#8794a5;--cm-acc:240,84,36;--cm-ok:#1f9d6a;
+  --cm-shadow:0 1.125rem 2.625rem rgba(23,35,51,.16);--cm-ring:rgba(240,84,36,.2);--cm-row:rgba(23,32,51,.04)}
+#calMonthModal,#calSchedModal{font-family:'Paperlogy','Pretendard',system-ui,sans-serif}
+#calMonthModal .modal,#calSchedModal .modal{font-family:inherit}
+
+/* 캘린더 창 틀 */
+.calwrap .calcard{
+  background:var(--cm-bg) !important;color:var(--cm-text);
+  border:1px solid var(--cm-line) !important;border-radius:1rem;
+  box-shadow:var(--cm-shadow) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  padding:1.5rem 1.625rem 1.25rem}
+html body .calwrap .calcard .calhd h2.calti,
+html body .calwrap .cal-navigation .calti.neonBtn{
+  color:var(--cm-text) !important;text-shadow:none !important;
+  background:var(--cm-panel) !important;border:1px solid var(--cm-line) !important;
+  border-left:.25rem solid rgb(var(--cm-acc)) !important;
+  border-radius:.75rem !important;box-shadow:none !important}
+html body .calwrap .cal-navigation .calti.neonBtn:is(:hover,:focus-visible,[aria-expanded=true]){
+  background:rgba(var(--cm-acc),.1) !important;border-color:rgb(var(--cm-acc)) !important;
+  border-left-color:rgb(var(--cm-acc)) !important;outline:none;transform:none;
+  box-shadow:0 0 0 .1875rem var(--cm-ring) !important}
+.calwrap .cal-navigation .calti .caltit,.calwrap .cal-navigation .calti .calrng{color:inherit}
+[data-theme=light] html body .calwrap .calcard .calhd h2.calti,
+html[data-theme=light] body .calwrap .calcard .calhd h2.calti{color:var(--cm-text) !important;text-shadow:none !important}
+.calwrap .caltit{color:var(--cm-text);font-weight:800;letter-spacing:-.02em}
+.calwrap .calrng,.calwrap .calnote{color:var(--cm-dim);opacity:1}
+.calwrap .calwsec h3{
+  display:flex;align-items:center;gap:.5rem;margin:0 0 .75rem;
+  color:var(--cm-text);font-weight:800;letter-spacing:-.02em;font-size:1rem}
+.calwrap .calwsec h3::before{content:"";width:.25rem;height:1.05rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+
+/* 단추 — .neonBtn 유지, 챌섭 창처럼 글로를 줄이고 채움 위주. 월간 요약은 주황 채움 */
+.calwrap .neonBtn,#calMonthModal .neonBtn,#calSchedModal .neonBtn{
+  border-radius:.5rem;font-weight:700;letter-spacing:-.01em;text-shadow:none !important;
+  background-color:rgba(var(--nb),.1);border-color:rgba(var(--nb),.5);
+  box-shadow:none !important;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+.calwrap .neonBtn:hover,#calMonthModal .neonBtn:hover,#calSchedModal .neonBtn:hover{
+  background-color:rgba(var(--nb),.18);border-color:rgba(var(--nb),.85);
+  box-shadow:0 .375rem 1rem rgba(var(--nb),.2) !important;transform:translateY(-1px)}
+.calwrap .neonBtn:active,#calMonthModal .neonBtn:active,#calSchedModal .neonBtn:active{transform:none;box-shadow:none !important}
+.calwrap .neonBtn:focus-visible,#calMonthModal .neonBtn:focus-visible,#calSchedModal .neonBtn:focus-visible{
+  outline:none;box-shadow:0 0 0 .1875rem var(--cm-ring) !important}
+.calwrap .neonBtn.on,#calMonthModal .neonBtn.on,#calSchedModal .neonBtn.on{
+  border-color:rgb(var(--cm-acc));background-color:rgba(var(--cm-acc),.16);color:var(--cm-text)}
+[data-theme=light] .calwrap .neonBtn,[data-theme=light] #calMonthModal .neonBtn,[data-theme=light] #calSchedModal .neonBtn{
+  background:rgba(var(--nb),.08);box-shadow:none !important;text-shadow:none !important}
+.calwrap button.calsum,.calwrap button.calsum:hover,.calwrap button.calsum.on{
+  --nb:var(--cm-acc);background-color:rgb(var(--cm-acc)) !important;border-color:rgb(var(--cm-acc)) !important;
+  color:#1b1206 !important;text-shadow:none !important;
+  box-shadow:0 .25rem .875rem rgba(var(--cm-acc),.28) !important}
+[data-theme=light] .calwrap button.calsum,[data-theme=light] .calwrap button.calsum:hover{color:#fff !important;background:rgb(var(--cm-acc)) !important}
+
+/* 이 주 수익 카드 · 기록 표 · 파티 일정 줄 */
+.calwrap .cal-overview .calmb>span{
+  background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;color:var(--cm-mute)}
+.calwrap .cal-overview .calmb b{color:var(--cm-text);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.calwrap .cal-overview .calmb .calmb-t{
+  border-color:rgba(var(--cm-acc),.55);
+  background:linear-gradient(180deg,rgba(var(--cm-acc),.12),rgba(var(--cm-acc),.03)),var(--cm-panel)}
+.calwrap .cal-overview .calmb .calmb-t b{color:rgb(var(--cm-acc))}
+.calwrap .calml{
+  border:1px solid var(--cm-line);border-radius:.75rem;background:var(--cm-panel);overflow:hidden}
+.calwrap .calmr{color:var(--cm-text);border-bottom:1px solid var(--cm-line)}
+.calwrap .calmr:last-child{border-bottom:0}
+.calwrap .calmrh{background:var(--cm-panel2);color:var(--cm-mute);opacity:1;font-weight:700;border-bottom:1px solid var(--cm-line)}
+.calwrap .calmrb,.calwrap .calmrc,.calwrap .calmrt{color:var(--cm-mute);opacity:1}
+.calwrap .calmrm{color:var(--cm-text);font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.calwrap .calml .calmr:hover{background:var(--cm-row)}
+.calwrap .calsi{
+  background:var(--cm-panel);border:1px solid var(--cm-line);border-left:.1875rem solid rgb(var(--cm-acc));
+  border-radius:.75rem;color:var(--cm-text)}
+.calwrap .calst{color:rgb(var(--cm-acc))}
+.calwrap .calyp{
+  background:var(--cm-panel);color:var(--cm-text);border:1px solid var(--cm-line);
+  box-shadow:var(--cm-shadow);border-radius:.75rem}
+.calwrap .calypy b{color:var(--cm-text);text-shadow:none}
+.calwrap .calypw{border-top-color:var(--cm-line)}
+[data-theme=light] .calwrap .calyp{background:#fff;border-color:var(--cm-line);box-shadow:var(--cm-shadow)}
+[data-theme=light] .calwrap .calypy b{color:var(--cm-text);text-shadow:none}
+[data-theme=light] .calwrap .cal-overview .calmb b,[data-theme=light] .calwrap .cal-overview .calmb .calmb-t b{color:var(--cm-text)}
+[data-theme=light] .calwrap .cal-overview .calmb .calmb-t b{color:rgb(var(--cm-acc))}
+
+/* 월간 요약 창 */
+#calMonthModal .modal.wide.calmsmd{
+  background:var(--cm-bg) !important;color:var(--cm-text);
+  border:1px solid var(--cm-line) !important;border-radius:1rem;
+  box-shadow:var(--cm-shadow) !important;padding:1.5rem 1.625rem 1.25rem}
+#calMonthModal .modal>h3,#calSchedModal .modal>h3{
+  margin:0 0 .25rem;font-size:1.3125rem;font-weight:800;letter-spacing:-.02em;line-height:1.3;
+  display:flex;align-items:center;gap:.625rem;color:var(--cm-text) !important;text-shadow:none !important}
+#calMonthModal .modal>h3::before,#calSchedModal .modal>h3::before{
+  content:"";width:.25rem;height:1.25rem;border-radius:.125rem;background:rgb(var(--cm-acc));flex:none}
+#calMonthModal .modalx,#calSchedModal .modalx{
+  top:1.125rem;right:1.125rem;border-radius:.5rem;box-shadow:none !important;text-shadow:none !important}
+#calMonthModal .calms-nav b{color:var(--cm-text);font-weight:800;letter-spacing:-.02em}
+#calMonthModal .calms-w{
+  background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;color:var(--cm-text)}
+#calMonthModal .calms-w.empty{opacity:.72}
+#calMonthModal .calms-wh small{color:var(--cm-dim);opacity:1;font-weight:600}
+#calMonthModal .calms-wa{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--cm-text);text-align:right}
+#calMonthModal .calms-tot{
+  background:linear-gradient(180deg,rgba(var(--cm-acc),.12),rgba(var(--cm-acc),.03)),var(--cm-panel);
+  border:1px solid rgba(var(--cm-acc),.55);border-radius:.75rem}
+#calMonthModal .calms-tot small{color:var(--cm-mute);opacity:1;font-weight:700}
+#calMonthModal .calms-tot b{color:rgb(var(--cm-acc));font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#calMonthModal .calms-bc.calms-prize,#calMonthModal .calms-bi.calms-prize,#calMonthModal .calms-prize{
+  background:var(--cm-panel);border:1px solid var(--cm-line);border-radius:.75rem;box-shadow:none;color:var(--cm-text)}
+#calMonthModal .calms-lab{color:var(--cm-mute);opacity:1}
+#calMonthModal .calms-nm{color:var(--cm-text)}
+#calMonthModal .calms-am{color:var(--cm-text);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;opacity:1}
+#calMonthModal .calms-cnt{color:var(--cm-dim);opacity:1}
+#calMonthModal .calms-badge{
+  background:rgba(var(--cm-acc),.14);color:rgb(var(--cm-acc));border:1px solid rgba(var(--cm-acc),.4);opacity:1}
+#calMonthModal .calms-empty,#calSchedModal .calnote{color:var(--cm-dim)}
+
+/* 파티보스 일정 관리 창 — 같은 틀. 7열 달력 배치는 그대로 */
+#calSchedModal .modal.wide.calschmd{
+  background:var(--cm-bg) !important;color:var(--cm-text);
+  border:1px solid var(--cm-line) !important;border-radius:1rem;
+  box-shadow:var(--cm-shadow) !important;padding:1.5rem 1.625rem 1.25rem}
+#calSchedModal .calms-nav b{color:var(--cm-text);font-weight:800}
+#calSchedModal .calscell:not(.pad){
+  background:var(--cm-panel);border:1px solid var(--cm-line);color:var(--cm-text);box-shadow:none}
+#calSchedModal .calscell.has{border-color:#ff3b6b}
+#calSchedModal .calscell.today{border-color:#ff52c8}
+#calSchedModal .calscell.today.has{border-color:#ff3b6b}
+#calSchedModal .calscell.past{background:var(--cm-panel2);border-style:dashed;border-color:var(--cm-line)}
+[data-theme=light] #calSchedModal .calscell.past{background:var(--cm-panel2)}
+[data-theme=light] #calMonthModal .calms-am,[data-theme=light] #calMonthModal .calms-tot b{color:rgb(var(--cm-acc))}
+
+/* 모바일(≤768px) 따로. 줄 배치·1열 BEST·헤더 줄바꿈은 기존 규칙 */
+@media (max-width:768px){
+  html.is-mobile .calwrap .calcard{padding:.875rem .75rem 1rem;border-radius:.875rem}
+  html.is-mobile .calwrap .calwsec h3{font-size:.9375rem;margin-bottom:.5rem}
+  html.is-mobile .calwrap .cal-overview .calmb>span{padding:.5rem .5rem}
+  html.is-mobile .calwrap .cal-overview .calmb b{font-size:.9375rem}
+  html.is-mobile .calwrap .calsi{padding:.5rem .5rem}
+  html.is-mobile #calMonthModal .modal.wide.calmsmd,
+  html.is-mobile #calSchedModal .modal.wide.calschmd{padding:1rem .75rem .875rem;border-radius:.875rem}
+  html.is-mobile #calMonthModal .modal>h3,html.is-mobile #calSchedModal .modal>h3{font-size:1.125rem;padding-right:2.5rem}
+  html.is-mobile #calMonthModal .modalx,html.is-mobile #calSchedModal .modalx{top:.75rem;right:.75rem}
+  html.is-mobile #calMonthModal .calms-w{padding:.5rem .625rem}
+  html.is-mobile #calMonthModal .calms-wa{font-size:.8125rem}
+  html.is-mobile #calMonthModal .calms-tot{padding:.625rem .625rem}
+  html.is-mobile #calMonthModal .calms-tot b{font-size:1rem}
+  html.is-mobile #calMonthModal .calms-prize{padding:.625rem .625rem .5rem}
+}
 </style>
 <script>
 (function(){function mob(){try{var ua=navigator.userAgent||'';if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Mobi/i.test(ua))return true;if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)return true;var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;var f=window.matchMedia&&matchMedia('(pointer: fine)').matches;if(c&&!f)return true;}catch(e){}return false;}var r=document.documentElement;if(mob()){r.classList.add('is-mobile');r.classList.remove('is-pc');}else{r.classList.add('is-pc');r.classList.remove('is-mobile');}})();
@@ -8021,7 +8179,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b477'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b478'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
