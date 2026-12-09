@@ -117,7 +117,7 @@ class OwnedCaptureHost {
 }
 const ARS={on:false,bm:null,old:[],w:null,tr:null,s:null,n:0,ms:0,err:'',clip:null};
 function arSnapStop(){ try{ ARS.clip&&ARS.clip.stop(); }catch(e){} ARS.clip=null; try{ ARS.w&&ARS.w.terminate(); }catch(e){} try{ ARS.tr&&ARS.tr.stop(); }catch(e){} ARS.w=null; ARS.tr=null; ARS.s=null; ARS.on=false; ARS.old.forEach(b=>{ try{ b.close(); }catch(e){} }); ARS.old=[]; ARS.bm=null; }
-function arSnapClipCfg(){const h=ARS.clip;if(!h||typeof EC==='undefined')return;try{h.configure({clipEnabled:!!(window.VideoEncoder&&window.VideoFrame&&window.ECWebM),clipPause:!!ECV.busy,clipH:EC.cfg.H,clipFps:EC.cfg.fps});}catch(e){ARS.err=String(e);}}
+function arSnapClipCfg(){const h=ARS.clip;if(!h||typeof EC==='undefined')return;try{h.configure({clipEnabled:false,clipPause:!!ECV.busy,clipH:EC.cfg.H,clipFps:EC.cfg.fps}); /* b481: 에픽빔은 사진만. 영상 클립 캡처는 끔 */}catch(e){ARS.err=String(e);}}
 function arSnapStart(st){ arSnapStop(); ARS.s=st; ARS.n=0; if(typeof ARX!=='undefined'&&ARX.cfg&&ARX.cfg.snap===false) return; if(typeof MediaStreamTrackProcessor!=='function'||typeof OffscreenCanvas==='undefined'||typeof Worker==='undefined') return;
   const t=st&&st.getVideoTracks&&st.getVideoTracks()[0]; if(!t) return;
   try{ const h=new OwnedCaptureHost(OwnedCaptureWorkerMain,{
