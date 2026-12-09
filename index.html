@@ -3771,6 +3771,11 @@ html.is-pc .revpanel .rp-hero .rp-total .tir{font-size:1.2em}
 .stat-hero .k,.stat-hero .kt{color:#9fdcff;font-weight:800}
 html.is-pc .stat-hero .v{font-size:1.55rem}
 html.is-pc .stat-hero .v .tir{font-size:1.15em}
+/* 글씨는 챌섭 시세·경험치 단추와 같음: Pretendard 스택, 굵기 700, 자간 -.01em, 숫자는 tabular-nums (#chalModal .neonBtn · .chalval) */
+.bossbar,.bossbar button,.bossbar .segc{
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif !important;
+  font-weight:700 !important;letter-spacing:-.01em !important}
+.bossbar .segc{font-variant-numeric:tabular-nums}
 .bossbar{gap:.5rem;margin-bottom:.75rem;align-items:center}
 .bossbar-sp{flex:1 1 auto;min-width:.5rem}
 .bossacts{display:inline-flex;align-items:center;gap:.375rem}
@@ -3778,14 +3783,14 @@ html.is-pc .bossbar .seg{padding:.15rem;gap:.15rem;border-radius:.5rem;backgroun
 html.is-pc .bossbar .seg button{
   height:2.25rem;padding:0 .75rem;border:0 !important;border-radius:.375rem !important;
   background:transparent !important;box-shadow:none !important;text-shadow:none !important;
-  color:#c5d4e0 !important;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+  color:#c5d4e0 !important;display:inline-flex;align-items:center;justify-content:center}
 html.is-pc .bossbar .seg button.on{
   background:#9fdcff !important;color:#071018 !important;box-shadow:none !important;text-shadow:none !important}
 .bossbar .segc{
   display:inline-flex;align-items:center;justify-content:center;
   margin-left:.4rem;min-width:2.15rem;height:1.15rem;padding:0 .35rem;
   border-radius:.35rem;background:rgba(159,220,255,.14);color:#9fdcff;
-  font-size:.7rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  font-size:.75rem}
 .bossbar .seg button.on .segc{background:rgba(7,16,24,.16);color:#071018}
 html.is-pc .bossbar .bossact{
   height:2.25rem;padding:0 .8rem;border-radius:.5rem;margin:0;
@@ -3810,14 +3815,14 @@ html.is-pc .bossbar .bossact{
   html.is-mobile .bossbar .seg button{
     flex:1 1 0;height:2.25rem;padding:0 .35rem;border:0 !important;border-radius:.375rem !important;
     background:transparent !important;box-shadow:none !important;text-shadow:none !important;
-    color:#c5d4e0 !important;font-weight:800;font-size:.78rem;
+    color:#c5d4e0 !important;
     display:inline-flex;align-items:center;justify-content:center}
   html.is-mobile .bossbar .seg button.on{
     background:#9fdcff !important;color:#071018 !important;box-shadow:none !important;text-shadow:none !important}
   html.is-mobile .bossacts{display:flex;width:100%;gap:.375rem}
   html.is-mobile .bossbar .bossact{
     height:2.25rem;border-radius:.5rem;margin:0;padding:0 .4rem;
-    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:.72rem}
+    display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
   html.is-mobile .bossbar #revAllBtn{flex:1.7 1 0}
   html.is-mobile .bossbar #pendCancel,html.is-mobile .bossbar #pendSave{flex:.7 1 0}
 }
@@ -8453,7 +8458,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b484'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b485'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
