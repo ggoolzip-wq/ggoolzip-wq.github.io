@@ -2282,10 +2282,10 @@ function renderBoss(){
     </div>
    </div>
    <div class="card">
-    <div class="toolbar" style="margin-bottom:0.625rem">
-      <div class="seg">${['weekly','monthly'].map(t=>`<button data-filter="${t}" class="${bossFilter===t?'on':''}">${TYPE_LABEL[t]} <span style="opacity:.8">${doneType(t)}/${cntType(t)}</span></button>`).join('')}</div>${weeklyOver(c)||Object.keys(c.bossNext||{}).length?`<span class="bover" role="note">*스케줄러에 등록된 보스가 12마리를 초과했거나, 보스 클리어 후 스케줄러를 수정하여<br>&nbsp;일부 보스가 미출력됩니다.</span>`:''}
-      <span style="flex:1"></span>
-      ${(!pend&&pendDoneAt&&Date.now()-pendDoneAt<3000)?'<span class="pdone" role="status">저장이 완료되었습니다.</span>':''}${(on=>`<button class="pbtn prevall on" id="revAllBtn" type="button">수익 기록 전체 수정</button><button class="pbtn pcancel${on?' on':''}" id="pendCancel" ${on?'':'disabled'}>취소</button><button class="pbtn psave${on?' on':''}" id="pendSave" ${on?'':'disabled'}>저장</button>`)(!!pend)}
+    <div class="toolbar bossbar">
+      <div class="seg" role="tablist" aria-label="보스 종류">${['weekly','monthly'].map(t=>`<button type="button" data-filter="${t}" class="${bossFilter===t?'on':''}" aria-pressed="${bossFilter===t}">${TYPE_LABEL[t]} <span class="segc">${doneType(t)}/${cntType(t)}</span></button>`).join('')}</div>${weeklyOver(c)||Object.keys(c.bossNext||{}).length?`<span class="bover" role="note">*스케줄러에 등록된 보스가 12마리를 초과했거나, 보스 클리어 후 스케줄러를 수정하여<br>&nbsp;일부 보스가 미출력됩니다.</span>`:''}
+      <span class="bossbar-sp"></span>
+      ${(!pend&&pendDoneAt&&Date.now()-pendDoneAt<3000)?'<span class="pdone" role="status">저장이 완료되었습니다.</span>':''}${(on=>`<span class="bossacts"><button class="neonBtn nb-violet bossact" id="revAllBtn" type="button">수익 기록 전체 수정</button><button class="neonBtn nb-mute bossact" id="pendCancel" type="button"${on?'':' disabled'}>취소</button><button class="neonBtn nb-cyan bossact" id="pendSave" type="button"${on?'':' disabled'}>저장</button></span>`)(!!pend)}
     </div>
     <div class="boss-list">${shown.length?shown.map(b=>bossRow(c,b)).join(''):`<div class="empty muted">${c.ocid?`게임 스케줄러에 등록된 ${TYPE_LABEL[bossFilter]}가 없습니다.<br>게임에서 보스를 스케줄러에 등록한 뒤 동기화(↻)하면 자동으로 표시돼요.`:`넥슨 API로 불러온 캐릭터만 보스가 자동 표시돼요.<br>캐릭터 편집에서 API 키 계정에 연결해 주세요.`}</div>`}</div>
    </div></div><div class="rcol">${COMMITTED(()=>revPanel(allRevenue(activeChars()),activeChar()))}${priceCard()}<div class="card resetcard"><div class="muted" id="resetInfo"></div></div></div></div>`;
@@ -2555,10 +2555,8 @@ function revPanel(a,cur){
   /* b115: 이번 주 수익(결정석 + 아이템 판매) 높은 순, 순위 표시(같으면 같은 순위, 0 = 순위 없음). 1~3위 = 다른 순위 카드와 같은 메달 효과 */
   per.sort((x,y)=>pmeso(y)-pmeso(x)); const rk=new Map(); per.forEach((p,i)=>rk.set(p,pmeso(p)>0?(i&&pmeso(per[i-1])===pmeso(p)?rk.get(per[i-1]):i+1):0));
   return `<aside class="revpanel card" aria-label="이번 주 수익 총합">
-    <h2>${miniIcon('meso')} 이번 주 수익 총합</h2>
-    <div class="muted" style="font-size:0.703125rem;margin-top:-0.375rem">${fmtWeek(S.period.week)}</div>
     ${(()=>{ const cry=a.total+wm.meso, sale=per.reduce((t,p)=>t+pItemSale(p.c),0), n=activeChars().reduce((t,c)=>t+Object.entries(c.drops||{}).reduce((x,[k,v])=>x+itemCnt(k,v,c.dropOut),0)+Object.entries(c.mdrops||{}).reduce((x,[k,v])=>x+(c.monthly?.[parseIK(k).slot]!==S.period.week?0:itemCnt(k,v,c.mdropOut)),0),0); // b121: 반지 상자 제외(아래 '반지 상자' 줄) — b226: 단 결과가 리4·컨4·연마석이면 셈(itemCnt) · b225: 이번 주에 잡은 검마 아이템(mdrops)도 셈 (판매 금액 pItemSale 과 같은 규칙)
-      return `<div class="rp-total tirv tgoldv">${tirN(cry+sale,'eok','rp',' 메소')}</div>${weekGauge(per.map(p=>p.c))}
+      return `<div class="rp-hero"><div class="rp-hero-k">${miniIcon('meso')}<span>이번 주 수익 총합</span></div><div class="rp-hero-w">${fmtWeek(S.period.week)}</div><div class="rp-total tirv tgoldv">${tirN(cry+sale,'eok','rp',' 메소')}</div></div>${weekGauge(per.map(p=>p.c))}
     <div class="muted rp-line rp-cry rc-g"><span class="rpl"><span class="rpg">${miniIcon('ipc')}${rpLbl('주보 결정석')/* b230: 개수 표시 없음 */}</span></span><b class="rpn">${tsm('+'+a.total.toLocaleString())}</b></div>${wm.n||wm.meso?`<div class="muted rp-line rp-cry rp-cm rc-g"><span class="rpl"><span class="rpg">${miniIcon('ipcm')}${rpLbl('검마 결정석')/* b232: 개수 표시 없음 */}</span></span><b class="rpn">${tsm('+'+wm.meso.toLocaleString())}</b></div>`:''}
     <div class="muted rp-line rp-sale rc-g"><span class="rpl"><span class="rpg">${topSaleIco()||'<span class="ric rpico0" aria-hidden="true"></span>'}${rpLbl('이번주 획득 아이템',n,1)}</span></span><b class="rpn">${tsm('+'+sale.toLocaleString())}</b></div>${weekRingLine()}${weekLeftLines(per.map(p=>p.c))}`; })()}
     <div class="rp-sec">캐릭터별</div>
@@ -3061,7 +3059,7 @@ function renderTotal(){
   v.innerHTML=`<div class="grid"><div class="card">
     <h2>${miniIcon('ipc')} 누적 수입 ${weekTag(nW)}</h2>
     <div class="stats s3 kbig">
-      <div class="stat"><div class="k">${miniIcon('meso')}<span class="kt">총 수익</span></div><div class="v acc tirv tgoldv">${tirN(T.grand,'eok','grand')}</div><div class="muted" id="grandAvg">${tsm(avgTxt('주',A.grand))}</div></div>
+      <div class="stat stat-hero"><div class="k">${miniIcon('meso')}<span class="kt">총 수익</span></div><div class="v acc tirv tgoldv">${tirN(T.grand,'eok','grand')}</div><div class="muted" id="grandAvg">${tsm(avgTxt('주',A.grand))}</div></div>
       <div class="stat"><div class="k"><span class="hbi">${bossIcon(bk?bk.b:findBoss('kaling'))}</span><span class="kt">주보 누적 메소량</span></div><div class="v tirv">${tirN(T.wTotal,'eok','wTotal')}</div><div class="muted">${tsm(avgTxt('주',A.wTotal))}</div></div>
       <div class="stat"><div class="k"><span class="hbi">${bossIcon(findBoss('blackmage'))}</span><span class="kt">검마 누적 메소량</span></div><div class="v tirv">${T.mTotal?tirN(T.mTotal,'eok','mTotal'):tir('-')}</div><div class="muted">${tsm(avgTxt('월',A.mTotal))}</div></div>
     </div>
@@ -4425,7 +4423,7 @@ function applyData(d){
  *  시작
  * ===================================================================== */
 /* b217: 시작 렌더 보호 — 렌더 오류로 스크립트가 멈추면 body.html 의 빈 뼈대(예전 헤더 문구·빈 칸)만 남았음 */
-document.documentElement.dataset.build='b483'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
+document.documentElement.dataset.build='b484'; // 배포 확인용 (개발자 도구: document.documentElement.dataset.build)
 function bootRender(where){ try{ render(); }catch(e){ console.error('render@'+where,e); } try{ gdRender(); }catch(e){ console.error('gdRender@'+where,e); } }
 $('#jobList').innerHTML=JOBS.map(j=>`<option value="${j}">`).join('');
 $('#worldList').innerHTML=WORLDS.map(j=>`<option value="${j}">`).join('');
