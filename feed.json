@@ -1,44 +1,44 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T19:35:31+09:00",
+ "updatedAt": "2026-12-13T11:18:46+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-12T19:35:04+09:00",
-   "lastOkAt": "2026-12-12T19:35:04+09:00",
+   "checkedAt": "2026-12-13T11:18:13+09:00",
+   "lastOkAt": "2026-12-13T11:18:13+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-12T19:35:04+09:00",
-   "lastOkAt": "2026-12-12T19:35:04+09:00",
+   "checkedAt": "2026-12-13T11:18:13+09:00",
+   "lastOkAt": "2026-12-13T11:18:13+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-12T19:35:04+09:00",
-   "lastOkAt": "2026-12-12T19:35:04+09:00",
+   "checkedAt": "2026-12-13T11:18:13+09:00",
+   "lastOkAt": "2026-12-13T11:18:13+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-12T19:35:31+09:00",
-   "lastOkAt": "2026-12-12T19:35:31+09:00",
+   "checkedAt": "2026-12-13T11:18:42+09:00",
+   "lastOkAt": "2026-12-13T11:18:42+09:00",
    "error": ""
   }
  },
  "state": {
   "watermarks": {
-   "notice": 150611,
+   "notice": 150613,
    "notice-event": 1425,
    "notice-update": 816,
-   "test": 206,
-   "inven:5974": 7520893,
-   "inven:2304": 48556,
+   "test": 211,
+   "inven:5974": 7528231,
+   "inven:2304": 48564,
    "inven:2314": 11275,
    "inven:2316": 1786,
    "inven:2587": 2867,
@@ -47,6 +47,14 @@
  },
  "items": {
   "saryo": [
+   {
+    "id": "notice:150613",
+    "title": "SELECTION 쇼케이스 선물지급 안내",
+    "url": "https://maplestory.nexon.com/News/Notice/Notice/150613",
+    "date": "2026-12-12T20:00:00+09:00",
+    "end": null,
+    "src": "notice"
+   },
    {
     "id": "notice:150276",
     "title": "(추가) 리워드 드롭 관련 오류 안내",
@@ -127,6 +135,24 @@
   ],
   "test": [
    {
+    "id": "test:211",
+    "title": "클라이언트 1.2.209 릴리즈(이벤트)",
+    "url": "https://maplestory.nexon.com/Testworld/News/Update/211",
+    "date": "2026-12-12T00:00:00+09:00"
+   },
+   {
+    "id": "test:210",
+    "title": "클라이언트 1.2.209 릴리즈(컨텐츠, 개선사항 및 오류 수정)",
+    "url": "https://maplestory.nexon.com/Testworld/News/Update/210",
+    "date": "2026-12-12T00:00:00+09:00"
+   },
+   {
+    "id": "test:209",
+    "title": "클라이언트 1.2.209 릴리즈(메카닉 리마스터)",
+    "url": "https://maplestory.nexon.com/Testworld/News/Update/209",
+    "date": "2026-12-12T00:00:00+09:00"
+   },
+   {
     "id": "test:206",
     "title": "클라이언트 1.2.208 릴리즈",
     "url": "https://maplestory.nexon.com/Testworld/News/Update/206",
@@ -152,6 +178,20 @@
    }
   ],
   "mabbak": [
+   {
+    "id": "inven:5974:7528231",
+    "title": "(추가3) 보스 코인샵 등 테섭 신규 이벤트 전체 요약",
+    "url": "https://www.inven.co.kr/board/maple/5974/7528231",
+    "date": "2026-12-13T09:00:00+09:00",
+    "board": "5974"
+   },
+   {
+    "id": "inven:5974:7524805",
+    "title": "(수정!!!!) [12209] 챌린저스 월드 시즌 5 요약 : 티어 보상 / 제네패스 / 코인샵 등",
+    "url": "https://www.inven.co.kr/board/maple/5974/7524805",
+    "date": "2026-12-12T21:55:00+09:00",
+    "board": "5974"
+   },
    {
     "id": "inven:5974:7520893",
     "title": "(스압) 메이플 SELECTION 쇼케이스 정리 : 선물 / 로드맵 / 썬데이 등",
