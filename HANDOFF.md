@@ -3853,3 +3853,13 @@ tests/                  Playwright 회귀 테스트(test_tracker4~15), test_feed
 - 사진: `/workspace/reward_report_1114/17_results_b427.png`, `18_items_screen_vs_rec.png`, `19_cause_kaling_easy.png`, `20_fix_b427.png`, `21_summary.png` (크롭 `items561/`).
 - 인수인계: https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/blob/main/HANDOFF.md
 - 홈페이지: https://bossmaple.pages.dev/ , https://ggoolzip-wq.github.io/
+
+## b1215 (t990u, 2026-12-15) '캐릭터 목록 조회 실패' 문구 밑 [예비 키 추가] + 같은 계정만 받기
+- 요청: 부계정 키 호출량이 다 소모돼 '캐릭터 목록 조회 실패'가 뜰 때, 그 문구 밑에서 예비 API 키를 넣을 수 있게. 호출량이 소모된 키와 예비 키의 캐릭터가 일치할 때만 받기.
+- 전제 정정: b74(2026-10-12)에서 예비 키 UI·저장이 전부 삭제돼 있었음(normState·svAfterLogin 이 a.bk 를 버리고 금고에서도 purge). b48 의 자동 전환 코드(nx·bkOn·bkSet·bkAdd·bkDel)와 Worker(/api/subkeys mainBk·bk, keyreg)는 남아 있어 재사용.
+- 바꾼 곳(src/app.js, src/extra.css 맨 끝, index.html 빌드): ① errHtml 제목 바로 밑에 bkFailHtml(a) — '예비 키 추가' 입력칸 + .neonBtn nb-cyan nb-sm [추가] + 안내·오류 줄. 이미 등록돼 있으면 '✓ 예비 키 등록됨' + [삭제]. ② bkFailAdd: 원래 키는 한도 초과로 조회 불가라 비교 기준 = 이 계정(accId)으로 저장된 캐릭터 ocid(+이 세션 listCache). 예비 키의 /character/list 에 그 ocid 가 하나라도 있어야 통과(ocid 는 계정끼리 안 겹침). 아니면 '다른 계정의 키예요…' 로 저장 안 함. 저장된 캐릭터가 없으면 확인 불가 문구, 같은 키·거부된 키·예비 키도 한도 초과 각각 한국어 문구. 통과 → a.bk 저장 + bkSet(오늘 예비 키 사용) + 금고 동기화(svKeyCheck 포함) + [다시 불러오기] 자동 실행 → 예비 키로 바로 목록. ③ b74 purge 제거(normState 줄, svAfterLogin 의 a.bk 버림·svBkPurge) + 금고의 대표 예비 키(L.mainBk)를 대표 계정에 되살림.
+- 모바일(≤768px): 입력칸 16px(확대 방지), 한 줄 유지. 계정 줄의 예비 키 칸(bkRow)은 되살리지 않음(b74 그대로) — 예비 키 추가·삭제는 조회 실패 문구 밑에서만.
+- 검사: tests/test_b1215_bkfail.py (모의 넥슨 — 429 원래 키, 같은 계정/다른 계정/잘못된 키/같은 키, PC 1280·모바일 390) 전부 통과. 인식·autorec.js 는 건드리지 않아 과거 영상 회귀는 돌리지 않음(변경 파일 = app.js·extra.css·index.html·테스트).
+- 사진: /workspace/bk_report_1215/ (shot_pc_fail.png, shot_mobile_fail.png, shot_*_reject.png, shot_*_ok.png, 요약 summary.png).
+- 인수인계: https://github.com/ggoolzip-wq/ggoolzip-wq.github.io/blob/main/HANDOFF.md
+- 홈페이지: https://bossmaple.pages.dev/

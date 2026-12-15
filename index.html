@@ -3826,6 +3826,18 @@ html.is-pc .bossbar .bossact{
   html.is-mobile .bossbar #revAllBtn{flex:1.7 1 0}
   html.is-mobile .bossbar #pendCancel,html.is-mobile .bossbar #pendSave{flex:.7 1 0}
 }
+
+/* b1215(t990u) '캐릭터 목록 조회 실패' 밑 예비 키 추가 */
+.bkfail{margin:0.5rem 0 0.25rem;padding:0.5rem 0.625rem;border-radius:0.625rem;border:1px solid var(--line);background:color-mix(in srgb,var(--panel2) 70%,transparent)}
+.bkfail .bkft{font-weight:700;margin-bottom:0.375rem}
+.bkfail .bkfrow{display:flex;align-items:center;gap:0.5rem}
+.bkfail .bkfin{flex:1 1 auto;min-width:0;box-sizing:border-box;text-align:left}
+.bkfail .neonBtn{flex:0 0 auto;white-space:nowrap}
+.bkfail .bkfok{flex:1 1 auto;min-width:0;font-weight:700;color:#4fcf86}
+.bkfail .bkfhint{margin-top:0.375rem;font-size:0.75rem;opacity:.75}
+.bkfail .bkferr{margin-top:0.375rem;color:#ff6b70;font-weight:700;line-height:1.45}
+.bkfail .bkferr:empty{display:none}
+@media(max-width:768px){.bkfail .bkfrow{flex-wrap:nowrap}.bkfail .bkfin{font-size:16px}}
 </style>
 <script>
 (function(){function mob(){try{var ua=navigator.userAgent||'';if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Silk|Mobi/i.test(ua))return true;if(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)return true;var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;var f=window.matchMedia&&matchMedia('(pointer: fine)').matches;if(c&&!f)return true;}catch(e){}return false;}var r=document.documentElement;if(mob()){r.classList.add('is-mobile');r.classList.remove('is-pc');}else{r.classList.add('is-pc');r.classList.remove('is-mobile');}})();
@@ -4772,7 +4784,6 @@ function migrate(){
   if(!Array.isArray(S.worldOrder)) S.worldOrder=[];
   // 단일 API 키 → 여러 넥슨 계정(계정마다 라벨 + 키). 기존 키는 '본계정'이 됨
   if(!Array.isArray(S.settings.accounts)) S.settings.accounts=[];
-  for(const a of S.settings.accounts) if(a&&(a.bk||a.bkLabel)){ delete a.bk; delete a.bkLabel; } // b74: 예비 API 키 기능 삭제 — 저장된 예비 키는 버림 (금고에서도 다음 동기화 때 빠짐)
   if(S.settings.apiKey){
     const k=String(S.settings.apiKey).trim();
     if(k && !S.settings.accounts.some(a=>a.key===k)) S.settings.accounts.unshift({id:uid(),label:S.settings.accounts.length?'계정'+(S.settings.accounts.length+1):'본계정',key:k});
@@ -5276,7 +5287,7 @@ const API_HINT = {
 };
 function errHtml(e, a){
   const hints=API_HINT[e.code]||(e.status===403?API_HINT.OPENAPI00002:e.status===429?API_HINT.OPENAPI00007:['잠시 후 다시 시도하고, 계속되면 아래 코드를 확인하세요.']);
-  return `<b>⚠ '${esc(a?.label||'')}' 캐릭터 목록 조회 실패</b>
+  return `<b>⚠ '${esc(a?.label||'')}' 캐릭터 목록 조회 실패</b>${bkFailHtml(a)}
     <div class="errcode">HTTP ${e.status===0?'— (응답 없음)':esc(e.status??'?')} · ${esc(e.code||'코드 없음')}${API_ERR[e.code]?' · '+esc(API_ERR[e.code]):''}</div>
     ${e.apiMsg?`<div>서버 메시지: <code>${esc(e.apiMsg)}</code></div>`:(e.status===0?`<div>${esc(e.message)}</div>`:'')}
     <ul>${hints.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>`;
@@ -7357,7 +7368,35 @@ async function bkAdd(id){
   }catch(e){ bkErr[id]=e.message; }
   renderAccList();
 }
-function bkDel(id){ const a=accById(id); if(!a) return; delete a.bk; delete a.bkLabel; delete bkErr[id]; const d=bkDays(); delete d[id]; localStorage.setItem(BK_DAY_KEY,JSON.stringify(d)); save(); renderAccList(); render(); if(SV_ON&&svTok()&&gdMeta.on) svSyncSubKeys().catch(()=>{}); }
+function bkDel(id){ const a=accById(id); if(!a) return; delete a.bk; delete a.bkLabel; delete bkErr[id]; const d=bkDays(); delete d[id]; localStorage.setItem(BK_DAY_KEY,JSON.stringify(d)); save(); renderAccList(); render(); document.querySelectorAll('.bkfail[data-bkfail="'+id+'"]').forEach(el=>{ el.outerHTML=bkFailHtml(a); }); if(SV_ON&&svTok()&&gdMeta.on) svSyncSubKeys().catch(()=>{}); }
+/* b1215 (t990u): '캐릭터 목록 조회 실패' 문구 밑 [예비 키 추가] — 호출량이 소모된 원래 키는 조회가 안 되므로, 이 계정으로 저장된 캐릭터(ocid)가
+ * 예비 키의 캐릭터 목록에 있을 때만(같은 넥슨 계정) 받아 a.bk 로 저장 → 기존 b48 자동 전환(nx)·서버 금고 동기화를 그대로 씀 */
+const bkFailHtml = a => { if(!a) return '';
+  return '<div class="bkfail" data-bkfail="'+esc(a.id)+'">'+(a.bk
+    ? '<div class="bkfrow"><span class="bkfok">✓ 예비 키 등록됨'+(bkOn(a)?' · 오늘은 예비 키로 조회 중':'')+'</span><button type="button" class="neonBtn nb-mute nb-sm" data-bkdel="'+esc(a.id)+'">삭제</button></div>'
+    : '<div class="bkft">예비 키 추가</div><div class="bkfrow"><input class="pin bkfin" type="password" autocomplete="off" spellcheck="false" placeholder="같은 넥슨 계정의 다른 API 키" aria-label="예비 API 키"><button type="button" class="neonBtn nb-cyan nb-sm" data-bkfadd="'+esc(a.id)+'">추가</button></div><div class="bkfhint">이 계정에 저장된 캐릭터와 같은 계정의 키만 받아요.</div>')
+    +'<div class="bkferr" role="alert"></div></div>'; };
+async function bkFailAdd(id,btn){
+  const a=accById(id), blk=btn.closest('.bkfail'), inp=blk&&blk.querySelector('.bkfin'), err=blk&&blk.querySelector('.bkferr'); if(!a||!inp||!err) return;
+  const say=m=>{ err.textContent=m; }, k=inp.value.trim(); say('');
+  if(!k) return say('예비 API 키를 붙여넣으세요');
+  if(accounts().some(x=>x.key===k||x.bk===k)) return say('이미 등록된 키예요. 다른 키를 넣어 주세요');
+  const mine=new Set(S.characters.filter(c=>c.accId===a.id&&c.ocid).map(c=>String(c.ocid))); (listCache[a.id]?.all||[]).forEach(x=>x.ocid&&mine.add(String(x.ocid)));
+  if(!mine.size) return say('이 계정에 저장된 캐릭터가 없어서 같은 계정인지 확인할 수 없어요');
+  const old=btn.textContent; btn.disabled=true; btn.textContent='확인 중…';
+  try{
+    let d; try{ d=await nxRaw('/maplestory/v1/character/list',{},k); }
+    catch(e){ throw new Error(isQuotaErr(e)?'예비 키도 지금 호출량이 초과됐어요. 잠시 후 다시 시도하세요':'넥슨이 이 예비 키를 거부했어요. 키를 다시 확인하세요'); }
+    const theirs=new Set((Array.isArray(d?.account_list)?d.account_list:[]).flatMap(x=>(Array.isArray(x?.character_list)?x.character_list:[]).map(c=>String(c?.ocid||''))).filter(Boolean));
+    if(![...mine].some(o=>theirs.has(o))) throw new Error('다른 계정의 키예요. 호출량이 소모된 키와 같은 넥슨 계정의 키만 예비 키로 쓸 수 있어요');
+    { const rej=await svKeyCheck(k); if(rej) throw new Error(rej); }
+    a.bk=k; a.bkLabel=a.label+' 예비'; bkSet(a); save(); toast("'"+a.label+"' 예비 키를 등록했어요");
+    if(SV_ON&&svTok()&&gdMeta.on) svSyncSubKeys().catch(()=>{});
+    const rt=blk.closest('#impMsg,#fPick')?.querySelector('#impRetry,#fPickRetry'); if(rt) rt.click(); else { renderAccList(); render(); }
+  }catch(e){ say(e.message); btn.disabled=false; btn.textContent=old; }
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-bkfadd]'); if(!t) return; e.stopPropagation(); bkFailAdd(t.dataset.bkfadd,t); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList?.contains('bkfin')){ e.preventDefault(); e.stopPropagation(); e.target.closest('.bkfail')?.querySelector('[data-bkfadd]')?.click(); } },true);
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-rkpage]'); if(!t) return; const [k,n]=t.dataset.rkpage.split('|'); rankPage[k]=+n; render(); });
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-bkadd],[data-bkdel]'); if(!t) return; e.stopPropagation(); if(t.dataset.bkadd) bkAdd(t.dataset.bkadd); else bkDel(t.dataset.bkdel); },true);
 document.addEventListener('change',e=>{ const id=e.target.dataset?.bklabel; if(!id) return; const a=accById(id); if(a){ a.bkLabel=e.target.value.trim()||a.label+' 예비'; save(); } });
@@ -8175,8 +8214,8 @@ function svAfterLogin(){
     else { S.settings.accounts=[...ac,{id:'a'+Date.now().toString(36)+ac.length,label:sub.label||`부계정${ac.length}`,key:sub.key,...(sub.ah?{ah:sub.ah}:{})}]; ch=true; back++; }
   }
   if(back) toast(`부계정 키 ${back}개를 불러왔습니다`);
-  accounts().forEach(x=>{ if(x.bk||x.bkLabel){ delete x.bk; delete x.bkLabel; ch=true; } }); // b74: 예비 키 버림
-  const vaultBk=!!(L.mainBk||(L.subs||[]).some(x=>x&&x.bk)); if(vaultBk) svBkPurge=true; // b74: 금고에 예비 키가 남아 있으면 아래에서 다시 올려(예비 키 없이) 지움
+  if(asMain&&L.mainBk&&!a.bk&&L.mainBk!==a.key){ a.bk=L.mainBk; if(L.mainBkLabel) a.bkLabel=L.mainBkLabel; ch=true; } // b1215: 금고의 대표 예비 키 되살림
+  const vaultBk=false; // b1215: 예비 키 purge 폐지 (예비 키 추가는 '조회 실패' 문구 밑에서)
   // b62: 서버 금고에 이 PC 의 키가 전부 있을 때만 '맞춤'으로 표시 (예전엔 금고가 열리기만 하면 맞춤 처리 → 이 PC 에만 있던 키가 영영 안 올라감)
   const vset=new Set([L.key,L.mainBk,...(L.subs||[]).flatMap(x=>[x.key,x.bk])].filter(Boolean));
   const lset=accounts().flatMap(x=>[x.key,x.bk]).filter(Boolean);
