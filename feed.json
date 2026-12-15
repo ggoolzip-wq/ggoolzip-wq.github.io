@@ -1,44 +1,44 @@
 {
  "version": 1,
- "updatedAt": "2026-12-15T11:35:38+09:00",
+ "updatedAt": "2026-12-16T07:08:20+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-15T11:35:15+09:00",
-   "lastOkAt": "2026-12-15T11:35:15+09:00",
+   "checkedAt": "2026-12-16T07:07:57+09:00",
+   "lastOkAt": "2026-12-16T07:07:57+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-15T11:35:15+09:00",
-   "lastOkAt": "2026-12-15T11:35:15+09:00",
+   "checkedAt": "2026-12-16T07:07:57+09:00",
+   "lastOkAt": "2026-12-16T07:07:57+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-15T11:35:15+09:00",
-   "lastOkAt": "2026-12-15T11:35:15+09:00",
+   "checkedAt": "2026-12-16T07:07:58+09:00",
+   "lastOkAt": "2026-12-16T07:07:58+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
-   "ok": false,
-   "checkedAt": "2026-12-15T11:35:38+09:00",
-   "lastOkAt": "2026-12-14T15:31:59+09:00",
-   "error": "5974: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/5974); 2304: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2304); 2314: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2314); 2316: URLError: <urlopen error [Errno 104] Connection reset b"
+   "ok": true,
+   "checkedAt": "2026-12-16T07:08:20+09:00",
+   "lastOkAt": "2026-12-16T07:08:20+09:00",
+   "error": ""
   }
  },
  "state": {
   "watermarks": {
-   "notice": 150619,
+   "notice": 150629,
    "notice-event": 1425,
    "notice-update": 816,
    "test": 211,
-   "inven:5974": 7528231,
-   "inven:2304": 48564,
+   "inven:5974": 7547650,
+   "inven:2304": 48589,
    "inven:2314": 11275,
    "inven:2316": 1786,
    "inven:2587": 2867,
@@ -178,6 +178,13 @@
    }
   ],
   "mabbak": [
+   {
+    "id": "inven:5974:7547650",
+    "title": "[12422] 내일 패치로 바뀌는 정말 많은 것들 : 메할일/보상 요약+@ : SELECTION 1차 업데이트",
+    "url": "https://www.inven.co.kr/board/maple/5974/7547650",
+    "date": "2026-12-16T01:57:00+09:00",
+    "board": "5974"
+   },
    {
     "id": "inven:5974:7528231",
     "title": "(추가3) 보스 코인샵 등 테섭 신규 이벤트 전체 요약",
