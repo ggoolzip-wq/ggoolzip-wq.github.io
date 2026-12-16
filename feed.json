@@ -1,39 +1,39 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T07:08:20+09:00",
+ "updatedAt": "2026-12-16T18:50:34+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-16T07:07:57+09:00",
-   "lastOkAt": "2026-12-16T07:07:57+09:00",
+   "checkedAt": "2026-12-16T18:50:11+09:00",
+   "lastOkAt": "2026-12-16T18:50:11+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-16T07:07:57+09:00",
-   "lastOkAt": "2026-12-16T07:07:57+09:00",
+   "checkedAt": "2026-12-16T18:50:11+09:00",
+   "lastOkAt": "2026-12-16T18:50:11+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-16T07:07:58+09:00",
-   "lastOkAt": "2026-12-16T07:07:58+09:00",
+   "checkedAt": "2026-12-16T18:50:11+09:00",
+   "lastOkAt": "2026-12-16T18:50:11+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
-   "ok": true,
-   "checkedAt": "2026-12-16T07:08:20+09:00",
+   "ok": false,
+   "checkedAt": "2026-12-16T18:50:34+09:00",
    "lastOkAt": "2026-12-16T07:08:20+09:00",
-   "error": ""
+   "error": "5974: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/5974); 2304: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2304); 2314: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2314); 2316: URLError: <urlopen error [Errno 104] Connection reset b"
   }
  },
  "state": {
   "watermarks": {
-   "notice": 150629,
+   "notice": 150633,
    "notice-event": 1425,
    "notice-update": 816,
    "test": 211,
