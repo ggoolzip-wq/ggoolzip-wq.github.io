@@ -1,34 +1,34 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T18:50:34+09:00",
+ "updatedAt": "2026-12-17T04:42:58+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-16T18:50:11+09:00",
-   "lastOkAt": "2026-12-16T18:50:11+09:00",
+   "checkedAt": "2026-12-17T04:42:31+09:00",
+   "lastOkAt": "2026-12-17T04:42:31+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-16T18:50:11+09:00",
-   "lastOkAt": "2026-12-16T18:50:11+09:00",
+   "checkedAt": "2026-12-17T04:42:31+09:00",
+   "lastOkAt": "2026-12-17T04:42:31+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
-   "ok": true,
-   "checkedAt": "2026-12-16T18:50:11+09:00",
+   "ok": false,
+   "checkedAt": "2026-12-17T04:42:32+09:00",
    "lastOkAt": "2026-12-16T18:50:11+09:00",
-   "error": ""
+   "error": "HTTP 403 https://maplestory.nexon.com/Testworld/News/Update <!doctype html>\n<html lang=\"ko-kr\">\n<head>\n<meta charset=\"UTF-8\">\n<title>NEXON</title>\n<style>\n.wrap{\n\t\tdisplay:flex;\n\t\tjustify-content:center;\n\t\talign-items:ce"
   },
   "mabbak": {
    "label": "마빡도로시",
-   "ok": false,
-   "checkedAt": "2026-12-16T18:50:34+09:00",
-   "lastOkAt": "2026-12-16T07:08:20+09:00",
-   "error": "5974: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/5974); 2304: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2304); 2314: URLError: <urlopen error [Errno 104] Connection reset by peer> (https://www.inven.co.kr/board/maple/2314); 2316: URLError: <urlopen error [Errno 104] Connection reset b"
+   "ok": true,
+   "checkedAt": "2026-12-17T04:42:58+09:00",
+   "lastOkAt": "2026-12-17T04:42:58+09:00",
+   "error": ""
   }
  },
  "state": {
@@ -37,8 +37,8 @@
    "notice-event": 1425,
    "notice-update": 816,
    "test": 211,
-   "inven:5974": 7547650,
-   "inven:2304": 48589,
+   "inven:5974": 7551976,
+   "inven:2304": 48596,
    "inven:2314": 11275,
    "inven:2316": 1786,
    "inven:2587": 2867,
@@ -178,6 +178,13 @@
    }
   ],
   "mabbak": [
+   {
+    "id": "inven:5974:7551976",
+    "title": "내일부터 시작되는 이벤트들 간략히 보기 / 점검 전후 유의사항",
+    "url": "https://www.inven.co.kr/board/maple/5974/7551976",
+    "date": "2026-12-16T19:50:00+09:00",
+    "board": "5974"
+   },
    {
     "id": "inven:5974:7547650",
     "title": "[12422] 내일 패치로 바뀌는 정말 많은 것들 : 메할일/보상 요약+@ : SELECTION 1차 업데이트",
