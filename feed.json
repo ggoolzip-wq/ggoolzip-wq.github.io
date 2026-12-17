@@ -1,40 +1,40 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T10:08:02+09:00",
+ "updatedAt": "2026-12-17T16:15:32+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
-   "ok": false,
-   "checkedAt": "2026-12-17T10:07:38+09:00",
-   "lastOkAt": "2026-12-17T04:42:31+09:00",
-   "error": "HTTP 400 https://open.api.nexon.com/maplestory/v1/notice {\"error\":{\"name\":\"OPENAPI00010\",\"message\":\"Please wait until the game maintenance is finished\"}}"
+   "ok": true,
+   "checkedAt": "2026-12-17T16:15:12+09:00",
+   "lastOkAt": "2026-12-17T16:15:12+09:00",
+   "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-17T10:07:38+09:00",
-   "lastOkAt": "2026-12-17T10:07:38+09:00",
+   "checkedAt": "2026-12-17T16:15:12+09:00",
+   "lastOkAt": "2026-12-17T16:15:12+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-17T10:07:38+09:00",
-   "lastOkAt": "2026-12-17T10:07:38+09:00",
+   "checkedAt": "2026-12-17T16:15:12+09:00",
+   "lastOkAt": "2026-12-17T16:15:12+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-17T10:08:02+09:00",
-   "lastOkAt": "2026-12-17T10:08:02+09:00",
+   "checkedAt": "2026-12-17T16:15:32+09:00",
+   "lastOkAt": "2026-12-17T16:15:32+09:00",
    "error": ""
   }
  },
  "state": {
   "watermarks": {
-   "notice": 150633,
-   "notice-event": 1425,
+   "notice": 150661,
+   "notice-event": 1439,
    "notice-update": 816,
    "test": 211,
    "inven:5974": 7551976,
