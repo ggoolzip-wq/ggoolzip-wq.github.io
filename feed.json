@@ -1,33 +1,33 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T23:28:21+09:00",
+ "updatedAt": "2026-12-18T04:14:24+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-17T23:28:02+09:00",
-   "lastOkAt": "2026-12-17T23:28:02+09:00",
+   "checkedAt": "2026-12-18T04:14:03+09:00",
+   "lastOkAt": "2026-12-18T04:14:03+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-17T23:28:02+09:00",
-   "lastOkAt": "2026-12-17T23:28:02+09:00",
+   "checkedAt": "2026-12-18T04:14:03+09:00",
+   "lastOkAt": "2026-12-18T04:14:03+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-17T23:28:03+09:00",
-   "lastOkAt": "2026-12-17T23:28:03+09:00",
+   "checkedAt": "2026-12-18T04:14:04+09:00",
+   "lastOkAt": "2026-12-18T04:14:04+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-17T23:28:21+09:00",
-   "lastOkAt": "2026-12-17T23:28:21+09:00",
+   "checkedAt": "2026-12-18T04:14:22+09:00",
+   "lastOkAt": "2026-12-18T04:14:22+09:00",
    "error": ""
   }
  },
@@ -35,7 +35,7 @@
   "watermarks": {
    "notice": 150661,
    "notice-event": 1439,
-   "notice-update": 816,
+   "notice-update": 819,
    "test": 211,
    "inven:5974": 7551976,
    "inven:2304": 48603,
@@ -65,6 +65,24 @@
    }
   ],
   "patch": [
+   {
+    "id": "update:819",
+    "title": "클라이언트 1.2.422 업데이트 안내 (이벤트)",
+    "url": "https://maplestory.nexon.com/news/update/819",
+    "date": "2026-12-17T09:00:00+09:00"
+   },
+   {
+    "id": "update:818",
+    "title": "클라이언트 1.2.422 업데이트 안내 (컨텐츠, 개선사항 및 오류 수정)",
+    "url": "https://maplestory.nexon.com/news/update/818",
+    "date": "2026-12-17T09:00:00+09:00"
+   },
+   {
+    "id": "update:817",
+    "title": "클라이언트 1.2.422 업데이트 안내 (메카닉 리마스터)",
+    "url": "https://maplestory.nexon.com/news/update/817",
+    "date": "2026-12-17T09:00:00+09:00"
+   },
    {
     "id": "minor:150506",
     "title": "[패치완료] 11/24(화) ver1.2.421 마이너버전(4) 패치 (16:05 적용)",
