@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-18T10:55:20+09:00",
+ "updatedAt": "2026-12-18T11:32:29+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
@@ -290,28 +290,51 @@
   ]
  },
  "sunday": {
-  "id": 1425,
-  "title": "썬데이 메이플",
-  "url": "https://maplestory.nexon.com/News/Event/1425",
-  "image": "https://lwi.nexon.com/maplestory/2026/1122_sundaymaple/261213_W3SKDJF2KDJFS.png",
-  "thumb": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4909016081659594240",
-  "start": "2026-12-13T00:00:00+09:00",
-  "end": "2026-12-13T23:59:00+09:00",
-  "date": "2026-12-11T10:00:00+09:00",
+  "id": 1450,
+  "title": "스페셜 썬데이 메이플",
+  "url": "https://maplestory.nexon.com/News/Event/1450",
+  "image": "https://lwi.nexon.com/maplestory/2026/1217_sundaymaple/261217_SS5FZD4XPAXS8X21.png",
+  "thumb": "https://file.nexon.com/NxFile/download/FileDownloader.aspx?oidFile=4692843479934435956",
+  "start": "2026-12-20T00:00:00+09:00",
+  "end": "2026-12-20T23:59:00+09:00",
+  "date": "2026-12-18T10:00:00+09:00",
+  "benefit": "솔 에르다 2배 증가",
+  "benefitSrc": "text",
   "via": "api",
   "ocr": {
-   "image": "https://lwi.nexon.com/maplestory/2026/1122_sundaymaple/261213_W3SKDJF2KDJFS.png",
+   "image": "https://lwi.nexon.com/maplestory/2026/1217_sundaymaple/261217_SS5FZD4XPAXS8X21.png",
    "ok": true,
-   "at": "2026-12-11T12:49:32+09:00",
+   "at": "2026-12-18T11:32:17+09:00",
    "tries": 1,
    "lines": [
-    "=, SSLECTION 호",
-    "= MAPLE",
-    "12 월 13 일의 썬데이 메이플 혜택은",
-    "12 월 12 일 SELECTION 쇼케이스에서공개 됩니다.",
-    "MAPLESTORY WINTER SHOWCASE"
-   ],
-   "lowConf": true
+    "' SPECIAL",
+    "ea",
+    "ee 6”",
+    "Ose “. a Oe",
+    "내 Pra 7 Ane",
+    "20264 1221 20 일 (일) OM OAl ~ 오후 11 시",
+    "59 분",
+    "트레져 헌터 경험치 3배 & 등장 확률 2배",
+    "트레져 헌터 보물 발견 가능 횟수 15회로 증가",
+    "ㆍ 트 레져 헌터 보물을 하루 최대 15회 까지 발견할수 있습니다.",
+    "룬 기본 지속 시간 50% 증가",
+    "ㆍ ' 룬퍼시스턴스 ' 스킬 효과와중복 으로 적용 되며, 기본 지속시간에곱 적용 됩니다.",
+    "룬 경험치 버프 효과",
+    "+ 100% (기본 경험치의 3배)",
+    "*",
+    "기본룬",
+    "기본 룬",
+    "100% 버프 100% 혜택 100% ae",
+    "축복의",
+    "100% 버프 200% 혜택 100% ae",
+    "콤보킬 경험치 획득량 +300%",
+    "ㆍ 기본 획득량에 썬데이 메이플 혜택 300% 를추가 로!",
+    "(' 콤보킬어드밴티지 ' 스킬 효과와중복 으로 적용 됩니다.)",
+    "사냥을 통해 획득할수 있는 솔에르다 2배 증가",
+    "MSS 통해 획득할수 있는 솔에르다 2배 증가",
+    "ㆍ 사냥 외방법 으로 획득한솔에르 다는 증가 하지 않습니다.",
+    "(ex. 보스 처치, 아이템 사용 등)"
+   ]
   }
  }
 }
