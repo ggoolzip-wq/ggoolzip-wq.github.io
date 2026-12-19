@@ -1,40 +1,40 @@
 {
  "version": 1,
- "updatedAt": "2026-12-19T07:51:32+09:00",
+ "updatedAt": "2026-12-19T10:48:42+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-19T07:51:11+09:00",
-   "lastOkAt": "2026-12-19T07:51:11+09:00",
+   "checkedAt": "2026-12-19T10:48:25+09:00",
+   "lastOkAt": "2026-12-19T10:48:25+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-19T07:51:11+09:00",
-   "lastOkAt": "2026-12-19T07:51:11+09:00",
+   "checkedAt": "2026-12-19T10:48:25+09:00",
+   "lastOkAt": "2026-12-19T10:48:25+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-19T07:51:12+09:00",
-   "lastOkAt": "2026-12-19T07:51:12+09:00",
+   "checkedAt": "2026-12-19T10:48:25+09:00",
+   "lastOkAt": "2026-12-19T10:48:25+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-19T07:51:32+09:00",
-   "lastOkAt": "2026-12-19T07:51:32+09:00",
+   "checkedAt": "2026-12-19T10:48:42+09:00",
+   "lastOkAt": "2026-12-19T10:48:42+09:00",
    "error": ""
   }
  },
  "state": {
   "watermarks": {
    "notice": 150670,
-   "notice-event": 1449,
+   "notice-event": 1450,
    "notice-update": 819,
    "test": 211,
    "inven:5974": 7551976,
