@@ -1,33 +1,33 @@
 {
  "version": 1,
- "updatedAt": "2026-12-30T05:33:08+09:00",
+ "updatedAt": "2026-12-30T10:33:47+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-30T05:32:42+09:00",
-   "lastOkAt": "2026-12-30T05:32:42+09:00",
+   "checkedAt": "2026-12-30T10:33:30+09:00",
+   "lastOkAt": "2026-12-30T10:33:30+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-30T05:32:43+09:00",
-   "lastOkAt": "2026-12-30T05:32:43+09:00",
+   "checkedAt": "2026-12-30T10:33:30+09:00",
+   "lastOkAt": "2026-12-30T10:33:30+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
-   "ok": true,
-   "checkedAt": "2026-12-30T05:32:43+09:00",
+   "ok": false,
+   "checkedAt": "2026-12-30T10:33:30+09:00",
    "lastOkAt": "2026-12-30T05:32:43+09:00",
-   "error": ""
+   "error": "HTTP 403 https://maplestory.nexon.com/Testworld/News/Update <!DOCTYPE html>\n<html lang=\"ko-kr\">\n<head>\n<meta charset=\"UTF-8\">\n<title>NEXON</title>\n</head>\n<body>\n<div style=\"text-align:center\">\n    <h1 style=\"margin:200p"
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-30T05:33:08+09:00",
-   "lastOkAt": "2026-12-30T05:33:08+09:00",
+   "checkedAt": "2026-12-30T10:33:47+09:00",
+   "lastOkAt": "2026-12-30T10:33:47+09:00",
    "error": ""
   }
  },
