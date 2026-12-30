@@ -1,39 +1,39 @@
 {
  "version": 1,
- "updatedAt": "2026-12-31T01:30:23+09:00",
+ "updatedAt": "2026-12-31T07:24:56+09:00",
  "sources": {
   "saryo": {
    "label": "사료감지",
    "ok": true,
-   "checkedAt": "2026-12-31T01:30:04+09:00",
-   "lastOkAt": "2026-12-31T01:30:04+09:00",
+   "checkedAt": "2026-12-31T07:24:35+09:00",
+   "lastOkAt": "2026-12-31T07:24:35+09:00",
    "error": ""
   },
   "patch": {
    "label": "패치내역",
    "ok": true,
-   "checkedAt": "2026-12-31T01:30:04+09:00",
-   "lastOkAt": "2026-12-31T01:30:04+09:00",
+   "checkedAt": "2026-12-31T07:24:35+09:00",
+   "lastOkAt": "2026-12-31T07:24:35+09:00",
    "error": ""
   },
   "test": {
    "label": "테섭",
    "ok": true,
-   "checkedAt": "2026-12-31T01:30:05+09:00",
-   "lastOkAt": "2026-12-31T01:30:05+09:00",
+   "checkedAt": "2026-12-31T07:24:35+09:00",
+   "lastOkAt": "2026-12-31T07:24:35+09:00",
    "error": ""
   },
   "mabbak": {
    "label": "마빡도로시",
    "ok": true,
-   "checkedAt": "2026-12-31T01:30:23+09:00",
-   "lastOkAt": "2026-12-31T01:30:23+09:00",
+   "checkedAt": "2026-12-31T07:24:56+09:00",
+   "lastOkAt": "2026-12-31T07:24:56+09:00",
    "error": ""
   }
  },
  "state": {
   "watermarks": {
-   "notice": 150731,
+   "notice": 150734,
    "notice-event": 1453,
    "notice-update": 819,
    "test": 211,
@@ -47,6 +47,14 @@
  },
  "items": {
   "saryo": [
+   {
+    "id": "notice:150734",
+    "title": "챌린저스 월드 접속 장애 및 서버 점검 보상 안내",
+    "url": "https://maplestory.nexon.com/News/Notice/Notice/150734",
+    "date": "2026-12-31T04:39:00+09:00",
+    "end": "2027-01-06T23:59:00+09:00",
+    "src": "notice"
+   },
    {
     "id": "notice:150712",
     "title": "(추가) 12/26(토) 챌린저스 월드 시즌보스 힐데 오류 및 사과 보상 안내",
